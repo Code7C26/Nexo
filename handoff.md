@@ -390,7 +390,7 @@ cuentan desde el último paso. Sin ingreso, avisa solo lo que va por tiempo.
 Esquema aditivo `grados.por`, `clases_cinturon`, `meses_paso`; `user_version`
 4 pasa lo de antes a `clases_cinturon`. `npm test` 575 de 576 (falla el
 `EPERM` de Windows al borrar la carpeta temporal en `ingreso-apagado`, ajeno),
-lint e i18n en verde. Después (hist. §235): por tiempo, **Distinto en cada grado** pone un tiempo por paso (`grados.meses_pasos`, aditiva; el negro de la plantilla, 3 años hasta el 4.º y 5 desde el 5.º). **No probado en el navegador ni publicado.**
+lint e i18n en verde. Después (hist. §235): por tiempo, **Distinto en cada grado** pone un tiempo por paso (`grados.meses_pasos`, aditiva; el negro de la plantilla, 3 años hasta el 4.º y 5 desde el 5.º). Publicado (PR #131; no probado en el navegador).
 
 **Lo que sigue (próxima sesión):** en Morro, apagar el ingreso y borrar lo de
 prueba que pase el usuario. Después, el usuario revisa los cinturones y dice qué
