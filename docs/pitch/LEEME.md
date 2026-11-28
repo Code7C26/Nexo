@@ -10,10 +10,12 @@
 | `QR/Probar Nexo.png` | Lleva a nexosystem.duckdns.org/app#/probar: entrar a un negocio de ejemplo sin registrarse. |
 | `QR/Repositorio en GitHub.png` | Lleva al código, el README y el manual. |
 | `QR/Instagram @nexosystem.app.png` | Lleva al Instagram de Nexo. |
+| `Tarjeta — Nexo.pdf` | La tarjeta para repartir al invitar a probar (9 × 5 cm, una cara por página): para mandar a una imprenta. Frente: "Probalo con tu negocio" con el QR de Probar Nexo. Dorso: el Instagram y el código. |
+| `Tarjetas para imprimir — Nexo.pdf` | La misma en una A4 con 10 por cara y marcas de corte. Se imprime en doble faz, girando por el borde largo y al 100 % (sin "Ajustar a la página"), y se corta por las marcas. |
 
 Nada de esta carpeta se edita a mano: se rearma desde las fuentes.
 
 - La presentación sale de `docs/pitch/fuentes/index.html`: `npm run presentacion` (en la raíz).
-- La guía, la factura y los QR salen de `redes/pitch/guia.html`, `docs/pitch/fuentes/factura-textil-norte.html` y `docs/pitch/fuentes/qr/`: `npm run guia` (en `redes/`, después de `npm install`).
+- La guía, la factura, los QR y la tarjeta salen de `redes/pitch/guia.html`, `docs/pitch/fuentes/factura-textil-norte.html`, `docs/pitch/fuentes/qr/` y `docs/pitch/fuentes/tarjeta.html`: `npm run guia` (en `redes/`, después de `npm install`).
 
 Si cambia una diapositiva, se corren los dos y se suben los archivos nuevos.

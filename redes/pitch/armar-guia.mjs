@@ -1,5 +1,6 @@
 // Arma la carpeta del pitch, docs/pitch/ (npm run guia, en redes/): la guía de
-// los que presentan, la factura de compra de ejemplo y los QR en PNG. La
+// los que presentan, la factura de compra de ejemplo, los QR en PNG y la
+// tarjeta para repartir. La
 // presentación en sí la arma `npm run presentacion` en la raíz.
 //
 // La guía: saca una miniatura de cada diapositiva de docs/pitch/fuentes/
@@ -102,6 +103,17 @@ try {
     await qr.screenshot({ path: join(carpeta, 'QR', `${nombre}.png`) });
   }
   console.log(`Factura de ejemplo y ${QR.length} QR → ${carpeta}`);
+
+  // La tarjeta para repartir: las dos caras de 9 × 5 cm para la imprenta, y
+  // la A4 con 10 por cara y marcas de corte para imprimir en casa.
+  // Una pestaña para cada una: ir a #hoja en la misma no recarga la página.
+  for (const [hash, archivo] of [['', 'Tarjeta — Nexo.pdf'], ['#hoja', 'Tarjetas para imprimir — Nexo.pdf']]) {
+    const tarjeta = await navegador.newPage();
+    await tarjeta.goto(`${servidor.base}/docs/pitch/fuentes/tarjeta.html${hash}`, { waitUntil: 'networkidle' });
+    await tarjeta.evaluate(() => document.fonts.ready);
+    await tarjeta.pdf({ path: join(carpeta, archivo), preferCSSPageSize: true, printBackground: true });
+  }
+  console.log(`Tarjeta → ${carpeta}`);
 } finally {
   await navegador.close();
   servidor.cerrar();
