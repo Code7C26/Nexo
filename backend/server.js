@@ -14796,6 +14796,97 @@ app.put('/api/medios-cobro/:id', soloAdmin, (req, res) => {
   res.json({ id: antes.id });
 });
 
+// "¿Cómo te cobran?" (hist. §236), el primer paso de la guía: las cuentas
+// adonde entra la plata y las formas de cobrar, todo junto. Cada cuenta trae
+// una `clave` para que los medios digan a cuál van (las que ya existían se
+// nombran por su id). Una cuenta con el nombre de una que ya está es esa, y un
+// medio con el nombre de uno que ya está se saltea: volver a contestarlo no
+// duplica nada. El efectivo no se manda: es la caja, que ya está. Contestarlo
+// con solo efectivo también lo deja hecho.
+const TIPOS_CUENTA_COBRO = ['banco', 'mercadopago', 'otro'];
+
+app.post('/api/medios-cobro/armar', soloAdmin, (req, res) => {
+  const org = req.usuario.organizacion_id;
+  const cuentasPedidas = Array.isArray(req.body?.cuentas) ? req.body.cuentas : [];
+  const mediosPedidos = Array.isArray(req.body?.medios) ? req.body.medios : [];
+  if (cuentasPedidas.length > 10 || mediosPedidos.length > 20) return res.status(400).json({ error: 'Son demasiadas cuentas o medios de una vez.' });
+  for (const cuenta of cuentasPedidas) {
+    const nombre = String(cuenta?.nombre ?? '').trim();
+    if (!nombre || nombre.length > 60) return res.status(400).json({ error: 'Cada cuenta necesita un nombre de hasta 60 letras.' });
+    if (!TIPOS_CUENTA_COBRO.includes(cuenta.tipo)) return res.status(400).json({ error: 'El tipo de cuenta no es válido.' });
+    if (typeof cuenta.clave !== 'string' || !cuenta.clave) return res.status(400).json({ error: 'Falta la clave de una cuenta.' });
+  }
+  if (new Set(cuentasPedidas.map((c) => c.clave)).size < cuentasPedidas.length) {
+    return res.status(400).json({ error: 'Hay dos cuentas con la misma clave.' });
+  }
+  if (mediosPedidos.some((m) => m?.tipo === 'efectivo')) {
+    return res.status(400).json({ error: 'El efectivo ya está: entra siempre en la caja del turno.' });
+  }
+  try {
+    const creados = withTransaction(() => {
+      const ids = new Map();
+      const cuentasNuevas = [];
+      for (const pedida of cuentasPedidas) {
+        const nombre = String(pedida.nombre).trim();
+        const ya = db.prepare('SELECT id, tipo FROM cuentas_tesoreria WHERE nombre = ? AND organizacion_id = ?').get(nombre, org);
+        if (ya?.tipo === 'efectivo') throw new ErrorValidacion(`"${nombre}" es una caja: elegí otro nombre para la cuenta.`);
+        if (ya) {
+          ids.set(pedida.clave, ya.id);
+          continue;
+        }
+        const id = Number(
+          db.prepare('INSERT INTO cuentas_tesoreria (nombre, tipo, organizacion_id) VALUES (?, ?, ?)').run(nombre, pedida.tipo, org).lastInsertRowid
+        );
+        ids.set(pedida.clave, id);
+        cuentasNuevas.push(nombre);
+        auditar(req, { accion: 'crear', entidad: 'cuenta_tesoreria', entidad_id: id, detalle: `Cuenta "${nombre}" (${pedida.tipo}) creada en "¿Cómo te cobran?"` });
+      }
+      const mediosNuevos = [];
+      for (const pedido of mediosPedidos) {
+        const nombre = String(pedido?.nombre ?? '').trim();
+        if (db.prepare('SELECT 1 FROM medios_cobro WHERE organizacion_id = ? AND nombre = ?').get(org, nombre)) continue;
+        const cuentaId = ids.get(pedido.cuenta) ?? Number(pedido.cuenta);
+        const { datos, error } = validarMedioCobro({ ...pedido, cuenta_tesoreria_id: cuentaId }, org);
+        if (error) throw new ErrorValidacion(error);
+        const { orden } = db.prepare('SELECT COALESCE(MAX(orden), 0) + 1 AS orden FROM medios_cobro WHERE organizacion_id = ?').get(org);
+        const id = Number(
+          db
+            .prepare(
+              `INSERT INTO medios_cobro (nombre, tipo, cuenta_tesoreria_id, comision_pct, dias_acreditacion, orden, organizacion_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?)`
+            )
+            .run(datos.nombre, datos.tipo, datos.cuenta_tesoreria_id, datos.comision_pct, datos.dias_acreditacion, orden, org).lastInsertRowid
+        );
+        guardarPlanesDelMedio(id, datos.planes);
+        mediosNuevos.push(datos.nombre);
+        auditar(req, {
+          accion: 'crear',
+          entidad: 'organizacion',
+          entidad_id: org,
+          operacion_tipo: 'medio_cobro',
+          operacion_id: id,
+          valor_nuevo: resumenMedioCobro(datos),
+          detalle: `Medio de cobro "${datos.nombre}" creado en "¿Cómo te cobran?"`
+        });
+      }
+      db.prepare("UPDATE organizaciones SET cobros_armados = datetime('now') WHERE id = ?").run(org);
+      auditar(req, {
+        accion: 'editar',
+        entidad: 'organizacion',
+        entidad_id: org,
+        detalle: mediosNuevos.length
+          ? `"¿Cómo te cobran?" contestado: ${mediosNuevos.join(', ')}`
+          : '"¿Cómo te cobran?" contestado: solo efectivo'
+      });
+      return { cuentas: cuentasNuevas, medios: mediosNuevos };
+    });
+    res.status(201).json(creados);
+  } catch (err) {
+    if (err instanceof ErrorValidacion) return res.status(400).json({ error: err.message });
+    throw err;
+  }
+});
+
 // Uno que ya cobró algo no se borra (cada cobro lo recuerda): se pausa.
 app.delete('/api/medios-cobro/:id', soloAdmin, (req, res) => {
   const org = req.usuario.organizacion_id;
@@ -20584,7 +20675,7 @@ app.get('/api/negocio', (req, res) => {
 app.get('/api/negocio/primeros-pasos', soloAdmin, (req, res) => {
   const id = req.usuario.organizacion_id;
   const contar = (sql, ...extra) => db.prepare(sql).get(id, ...extra).n;
-  const negocio = db.prepare('SELECT documento, direccion, telefono, ya_funcionaba FROM organizaciones WHERE id = ?').get(id);
+  const negocio = db.prepare('SELECT documento, direccion, telefono, ya_funcionaba, cobros_armados FROM organizaciones WHERE id = ?').get(id);
   // "Lo que ya tenías" (handoff 8c): el paso es de quien dijo en el alta que
   // su negocio ya venía funcionando, y queda hecho con cualquier parte cargada.
   const carga = estadoCargaInicial(id);
@@ -20611,6 +20702,11 @@ app.get('/api/negocio/primeros-pasos', soloAdmin, (req, res) => {
     con_stock: costos.con_stock,
     sin_costo: costos.sin_costo,
     ya_funcionaba: negocio.ya_funcionaba === 1,
+    // "¿Cómo te cobran?" (hist. §236): contestado, o un negocio que ya armó
+    // otra forma de cobrar a mano en Medios de cobro.
+    cobros:
+      Boolean(negocio.cobros_armados) ||
+      contar("SELECT COUNT(*) AS n FROM medios_cobro WHERE organizacion_id = ? AND tipo <> 'efectivo'") > 0,
     carga_inicial: Object.values(carga).some((parte) => parte.cantidad > 0),
     datos_negocio: Boolean(negocio.documento || negocio.direccion || negocio.telefono),
     catalogo: contar(
@@ -27208,6 +27304,33 @@ function cuentaParaLaTienda(organizacionId) {
   );
 }
 
+// Lo cobrado con Mercado Pago entra en su cuenta de Caja. Un negocio que no
+// la armó en "¿Cómo te cobran?" (hist. §236) la tiene al conectarse: si no,
+// caería en la caja del local. Dentro de una transacción.
+function cuentaDeMercadoPago(organizacionId, usuarioId) {
+  const ya = db
+    .prepare("SELECT id FROM cuentas_tesoreria WHERE organizacion_id = ? AND tipo = 'mercadopago' ORDER BY id LIMIT 1")
+    .get(organizacionId);
+  if (ya) return ya.id;
+  const nombre = ['Mercado Pago', 'Cuenta de Mercado Pago'].find(
+    (n) => !db.prepare('SELECT 1 FROM cuentas_tesoreria WHERE organizacion_id = ? AND nombre = ?').get(organizacionId, n)
+  );
+  if (!nombre) return cuentaParaLaTienda(organizacionId);
+  const id = Number(
+    db.prepare("INSERT INTO cuentas_tesoreria (nombre, tipo, organizacion_id) VALUES (?, 'mercadopago', ?)").run(nombre, organizacionId)
+      .lastInsertRowid
+  );
+  registrarAuditoria({
+    accion: 'crear',
+    entidad: 'cuenta_tesoreria',
+    entidad_id: id,
+    usuario_id: usuarioId,
+    organizacion_id: organizacionId,
+    detalle: `Cuenta "${nombre}" (mercadopago) creada al conectar Mercado Pago`
+  });
+  return id;
+}
+
 // El código de Tienda Nube a cambio del permiso, con el nombre de la tienda.
 async function tiendaDelCodigo(codigo) {
   const { token, tiendaId } = await canjearCodigo(codigo);
@@ -27285,7 +27408,18 @@ function guardarConexion({ plataforma, organizacionId, usuarioId, cuentaExterna,
               conectada_en, conectada_por, organizacion_id)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
-        .run(plataforma, cuentaExterna, nombre, url, tokenCifrado, cuentaParaLaTienda(organizacionId), ahora, ahora, usuarioId, organizacionId)
+        .run(
+          plataforma,
+          cuentaExterna,
+          nombre,
+          url,
+          tokenCifrado,
+          plataforma === 'mercadopago' ? cuentaDeMercadoPago(organizacionId, usuarioId) : cuentaParaLaTienda(organizacionId),
+          ahora,
+          ahora,
+          usuarioId,
+          organizacionId
+        )
         .lastInsertRowid;
     }
     registrarAuditoria({

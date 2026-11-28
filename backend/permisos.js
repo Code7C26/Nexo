@@ -369,6 +369,7 @@ export const RUTAS_PERMISOS = {
   // admin.
   'GET /api/medios-cobro': 'ambos',
   'POST /api/medios-cobro': 'admin',
+  'POST /api/medios-cobro/armar': 'admin',
   'PUT /api/medios-cobro/:id': 'admin',
   'DELETE /api/medios-cobro/:id': 'admin',
   'GET /api/tesoreria': 'ambos',

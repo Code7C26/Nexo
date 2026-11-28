@@ -16086,3 +16086,49 @@ unidad (años o meses). Columna aditiva `grados.meses_pasos` ("36 36 36 36 60
 60"; NULL = `meses_paso` para todos), `mesesDeCadaPaso` en `core/grados.js`.
 La plantilla de BJJ trae el negro así. `npm test` 575/576 (el `EPERM` de
 Windows de siempre), lint e i18n en verde. Sin probar en el navegador.
+
+## §236. "¿Cómo te cobran?": un negocio nuevo nace solo con efectivo (28 de noviembre de 2026)
+
+Decidido con el usuario el 23 de noviembre (de `ideas.md`): las cuentas Banco y
+Mercado Pago y sus medios no nacen solos; el negocio arranca con la caja y el
+medio Efectivo, y el primer paso de la guía arma lo demás.
+- **Siembra** (`sembrarCatalogosBase`, `db/index.js`): solo la cuenta Efectivo.
+  Los negocios que ya existen no cambian (la siembra corre solo sin cuentas).
+- **Esquema aditivo:** `organizaciones.cobros_armados` (cuándo se contestó;
+  NULL = todavía no). `user_version` 5 marca, una vez, a los que tienen más de
+  una cuenta o de un medio (todos los de antes); uno con solo la caja (el que
+  siembra una instalación nueva) queda sin marcar.
+- **`POST /api/medios-cobro/armar`** (admin): `{ cuentas: [{clave, nombre,
+  tipo}], medios: [{nombre, tipo, cuenta (clave o id), comision_pct, planes}] }`
+  en una transacción, con `validarMedioCobro` de siempre. Una cuenta con el
+  nombre de una existente es esa; un medio con un nombre que ya está se
+  saltea: contestarlo de nuevo no duplica. Sin medios = "solo efectivo", y
+  también lo deja hecho. Auditado.
+- **Guía:** `primeros-pasos` devuelve `cobros` (contestado, o algún medio que
+  no es efectivo armado a mano), y "Contanos cómo te cobran" es el paso 1.
+- **Pantalla** `#/configuracion/como-te-cobran` (`dominios/como-te-cobran.js`,
+  marca el ítem Medios de cobro, que suma "Armarlos paso a paso"): 1) de qué
+  otras formas te pagan (transferencia, débito, crédito, QR de Mercado Pago,
+  otra billetera); 2) adónde cae la plata (banco, Mercado Pago, otra; con
+  nombre); 3) cada medio con su cuenta, comisión y, en crédito, las cuotas
+  (1, 3, 6, 12); 4) el resumen. Solo efectivo salta del 1 al 4. El QR no es
+  un medio (hist. §172): obliga la cuenta Mercado Pago y suma Transferencia.
+- **Medios de cobro deja de ser solo del módulo punto de venta**: Ventas,
+  Cuotas y Abonos cobran con ellos.
+- **Mercado Pago:** al conectarlo sin cuenta de ese tipo, se crea "Mercado
+  Pago" (`cuentaDeMercadoPago`); si no, lo cobrado caía en la caja.
+- **Ejemplos, seed y pruebas:** `COBROS_DE_EJEMPLO` (`negocios-de-ejemplo.js`)
+  contesta con lo de antes (Banco con Débito, Crédito 1/3/6 y Transferencia, y
+  Mercado Pago). `registrarEmpresa` lo hace por defecto (`cobros: false` para
+  ver el negocio recién nacido); con un backend que no tiene la ruta (la
+  regresión contra HEAD) sigue de largo.
+- **Regresión:** se cortaba desde §226 con `/api/clases/:id/fechas/:fecha`;
+  ahora una ruta con otro parámetro además del id se avisa y no se prueba.
+- Test nuevo `como-te-cobran` (6 casos). `npm test` 582 de 582; lint, i18n,
+  `verificar-migracion` (24 de 24) y regresión (14 diferencias, justificadas:
+  `cobros` en la guía, `cobros_armados` en el exportar y las vueltas que
+  devuelven `index.html`). Probado en un Chrome sin ventana manejado por
+  DevTools (el de las herramientas estaba tomado), en la compu y a 390 px:
+  arreglados el número de pasos, las tarjetas fijas y el botón en el celular.
+- **Falta:** que la conexión de Mercado Pago cree la cuenta tiene código pero
+  no prueba propia.

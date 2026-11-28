@@ -9395,6 +9395,95 @@ a.segmento {
   border-radius: var(--r-xs);
 }
 
+/* "¿Cómo te cobran?" (hist. §236, dominios/como-te-cobran.js): en qué paso
+   va, cada cuenta con su nombre debajo, cada forma de pago y el resumen. */
+.config-pagina-head .cobran-paso-num {
+  margin: 0 0 2px;
+  font-size: var(--txt-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Lo que va sí o sí: elegida, sin poder sacarla. */
+.opciones-tarjetas .opcion-tarjeta.is-fija { cursor: default; }
+.opciones-tarjetas .opcion-tarjeta.is-fija:active { transform: none; }
+
+/* Solo en la compu: en el celular los botones del pie van uno abajo del otro. */
+@media (min-width: 861px) { #btnCobranSeguir { margin-left: auto; } }
+
+.cobran-cuentas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sp-3);
+}
+
+.cobran-cuenta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.cobran-cuenta .opciones-tarjetas { grid-template-columns: 1fr; }
+
+.cobran-medio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4) 0;
+  border-top: 1px solid var(--line);
+}
+
+.cobran-medio:first-of-type { border-top: 0; padding-top: var(--sp-2); }
+
+.cobran-medio-nombre {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cobran-medio .campo-ayuda { margin: 0; }
+.cobran-medio .cobran-medio-nombre + .campo-ayuda { margin-top: calc(var(--sp-2) * -1); }
+
+.cobran-cuotas {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cobran-cuotas legend {
+  margin-bottom: var(--sp-2);
+  font-size: var(--txt-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cobran-resumen-lista {
+  display: flex;
+  flex-direction: column;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.cobran-resumen-lista li {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--txt-sm);
+}
+
+.cobran-resumen-lista li + li { border-top: 1px solid var(--line); }
+.cobran-resumen-medio { font-weight: 600; color: var(--ink); }
+.cobran-resumen-flecha { display: inline-flex; color: var(--ink-faint); }
+.cobran-resumen-flecha .ico { width: 14px; height: 14px; }
+.cobran-resumen-cuenta { display: flex; flex-direction: column; color: var(--ink); }
+
 /* Configuración → Descuentos: los planes del combo, de a casilla. */
 .chips-elegir {
   display: flex;

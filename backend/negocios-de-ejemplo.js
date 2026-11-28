@@ -139,10 +139,27 @@ function azar(semilla) {
   };
 }
 
+// Cómo cobra un negocio de ejemplo: lo que contesta en "¿Cómo te cobran?"
+// (hist. §236). Es lo que traían todos los negocios antes de esa pregunta (el
+// banco con débito, crédito y transferencia, y Mercado Pago), y lo que usan
+// también las pruebas.
+export const COBROS_DE_EJEMPLO = {
+  cuentas: [
+    { clave: 'banco', nombre: 'Banco', tipo: 'banco' },
+    { clave: 'mp', nombre: 'Mercado Pago', tipo: 'mercadopago' }
+  ],
+  medios: [
+    { nombre: 'Débito', tipo: 'debito', cuenta: 'banco' },
+    { nombre: 'Crédito', tipo: 'credito', cuenta: 'banco', planes: [{ cuotas: 1 }, { cuotas: 3 }, { cuotas: 6 }] },
+    { nombre: 'Transferencia', tipo: 'transferencia', cuenta: 'banco' }
+  ]
+};
+
 // Lo que todos los negocios usan: catálogos, productos, compras, ventas y
 // gastos, sobre la sesión ya parada en el negocio.
 async function contexto(api, semilla, { saldoInicial = true } = {}) {
   const r = azar(semilla);
+  await api.post('/api/medios-cobro/armar', COBROS_DE_EJEMPLO);
   const cuentas = await api.get('/api/cuentas-tesoreria');
   const cuenta = (tipo) => cuentas.find((c) => c.tipo === tipo) ?? cuentas[0];
   const caja = cuenta('efectivo');

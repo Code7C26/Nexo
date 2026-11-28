@@ -433,12 +433,13 @@ const SECCIONES_ES = [
     grupo: "Vender",
     titulo: "Medios de cobro: tarjetas, cuotas y comisiones",
     pantalla: ["#/configuracion/medios-cobro", "Configuración › Medios de cobro"],
-    modulo: "pos",
     admin: true,
-    preguntas: ["cómo cargo la comisión de la tarjeta", "cómo ofrezco cuotas", "cómo agrego modo o cuenta dni", "a qué cuenta entra lo que cobro con débito", "cómo cargo el posnet"],
+    preguntas: ["cómo cargo la comisión de la tarjeta", "cómo ofrezco cuotas", "cómo agrego modo o cuenta dni", "a qué cuenta entra lo que cobro con débito", "cómo cargo el posnet", "por qué solo puedo cobrar en efectivo", "cómo agrego mi banco"],
     palabras: ["medio", "medios", "cobro", "tarjeta", "debito", "credito", "cuotas", "comision", "posnet", "modo", "billetera", "transferencia", "acredita"],
     bloques: [
-      "Los medios de cobro son las formas en que te pagan en el mostrador: efectivo, débito, crédito, transferencia, MODO… Cada uno dice a qué cuenta entra la plata.",
+      "Los medios de cobro son las formas en que te pagan en el mostrador, en Ventas y en las cuotas: efectivo, débito, crédito, transferencia, MODO… Cada uno dice a qué cuenta entra la plata.",
+      "Un negocio nuevo arranca cobrando solo en efectivo. Lo más rápido para sumar lo demás es **¿Cómo te cobran?**, el primer paso de la guía del Resumen (o **Armarlos paso a paso** en Medios de cobro): marcás de qué formas te pagan, adónde te cae la plata (tu banco, Mercado Pago, otra cuenta) y la comisión de cada una, y Nexo arma todo junto.",
+      "Para sumar uno suelto:",
       { pasos: [
         "Entrá a **Configuración › Medios de cobro** y tocá **Sumar un medio de cobro**.",
         "Poné el nombre, el tipo y a qué cuenta entra. El efectivo entra siempre en la caja del turno, así el arqueo cierra.",

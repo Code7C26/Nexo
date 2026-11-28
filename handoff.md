@@ -11,7 +11,7 @@
 
 - Al cerrar una etapa, se hacen tres cosas:
   - su relato completo se agrega al final de `docs/proyecto/handoff-historico.md` con el
-    siguiente número (hoy el último es §235);
+    siguiente número (hoy el último es §236);
   - acá se actualizan "Estado actual" y "Qué sigue";
   - si cambió alguna decisión vigente, se actualiza también esa lista.
 - Nunca apilar secciones "Última etapa" en este archivo: así fue como llegó a
@@ -392,11 +392,26 @@ Esquema aditivo `grados.por`, `clases_cinturon`, `meses_paso`; `user_version`
 `EPERM` de Windows al borrar la carpeta temporal en `ingreso-apagado`, ajeno),
 lint e i18n en verde. Después (hist. §235): por tiempo, **Distinto en cada grado** pone un tiempo por paso (`grados.meses_pasos`, aditiva; el negro de la plantilla, 3 años hasta el 4.º y 5 desde el 5.º). Publicado (PR #131; no probado en el navegador).
 
+**28 de noviembre, hist. §236: "¿Cómo te cobran?"** (decidido el 23 de
+noviembre, de `ideas.md`). Un negocio nuevo nace solo con la caja y Efectivo; el
+paso 1 de la guía es `#/configuracion/como-te-cobran` (también "Armarlos paso a
+paso" en Medios de cobro): de qué otras formas te pagan, adónde cae la plata
+(banco, Mercado Pago, otra), cada medio con su cuenta y comisión, y el resumen.
+`POST /api/medios-cobro/armar` crea todo junto; los negocios de antes ya lo
+tienen hecho (`organizaciones.cobros_armados`, `user_version` 5). Conectar
+Mercado Pago sin esa cuenta la crea. Medios de cobro ya no depende del punto de
+venta. Las pruebas, los ejemplos y el seed contestan con lo de antes
+(`COBROS_DE_EJEMPLO`). Test nuevo `como-te-cobran`; `npm test` 582 de 582,
+lint, i18n, migración 24 de 24 y la regresión, que volvió a correr (se cortaba
+desde §226). Probado en un Chrome sin ventana, compu y celular. **Sin
+publicar** (commiteado en `solla`).
+
 **Lo que sigue (próxima sesión):** en Morro, apagar el ingreso y borrar lo de
 prueba que pase el usuario. Después, el usuario revisa los cinturones y dice qué
 cambiar ("mañana seguimos y vemos qué cambiar"). Cargar los cinturones del dojo real (Morro: prender Cinturones, armar BJJ y cargar a
-los que ya venían, con lo que pase el profe). Después los medios de cobro (solo
-Efectivo al nacer + "¿Cómo te cobran?", también en `ideas.md`). Si da, el punto
+los que ya venían, con lo que pase el profe). Que el usuario mire "¿Cómo te
+cobran?" con un negocio nuevo. De `ideas.md`, lo que queda: "Dónde entró la
+plata" del Resumen por medio de cobro y no por cuenta. Si da, el punto
 10 (el resumen del día por WhatsApp o mail). Y lo que el usuario vea al probar
 los puntos en el mostrador y lo de §224 en su iPhone.
 
@@ -2637,7 +2652,7 @@ donde entrena el usuario (19 de noviembre); él habla con el dueño y lo que
 ese gimnasio no pueda trabajar sin tener, entra.
 
 **Decidido con el usuario el 23 de noviembre (de `ideas.md`):**
-- **Medios de cobro:** un negocio nuevo nace solo con la caja y el medio
+- ~~**Medios de cobro**~~ (hecho, hist. §236): un negocio nuevo nace solo con la caja y el medio
   Efectivo (sin Banco ni Mercado Pago). El primer punto de Primeros pasos es
   una página en pasos, "¿Cómo te cobran?", que crea los medios y las cuentas
   adonde entra la plata; hasta completarla, el mostrador cobra solo en

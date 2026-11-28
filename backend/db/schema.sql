@@ -1581,7 +1581,11 @@ CREATE TABLE IF NOT EXISTS organizaciones (
   -- suma nadie); puntos_vencen_meses NULL = no vencen. Cada venta se lleva su
   -- copia (ventas.puntos_cada): cambiar esto vale para lo que se vende después.
   puntos_cada REAL,
-  puntos_vencen_meses INTEGER
+  puntos_vencen_meses INTEGER,
+  -- Cuándo el negocio contestó "¿Cómo te cobran?" (hist. §236), el primer
+  -- paso de la guía: arma las cuentas adonde entra la plata y las formas de
+  -- cobrar que no son efectivo. NULL = todavía no (cobra solo en efectivo).
+  cobros_armados TEXT
 );
 
 -- nombre queda separado de usuario (el de login) porque la columna

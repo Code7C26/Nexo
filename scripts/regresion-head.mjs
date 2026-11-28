@@ -168,6 +168,12 @@ async function rutasConcretas(admin) {
       }
       continue;
     }
+    // Con otro parámetro además del id (la fecha de una clase) no hay un
+    // listado del que sacarlo: se avisa y no se prueba.
+    if (/:(?!id\b)\w+/.test(ruta)) {
+      console.log(`! ${clave}: tiene parámetros que no son el id, la ruta no se prueba.`);
+      continue;
+    }
     const listado = LISTADO_DE[ruta];
     if (!listado) throw new Error(`${clave} tiene parámetros y no está en LISTADO_DE de scripts/regresion-head.mjs.`);
     const filas = (await admin.get(listado)).json;

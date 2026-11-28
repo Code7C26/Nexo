@@ -92,6 +92,7 @@ import "./dominios/plataforma.js";
 import "./dominios/problema.js";
 import "./dominios/balanza.js";
 import "./dominios/medios-cobro.js";
+import "./dominios/como-te-cobran.js";
 import "./dominios/sucursales.js";
 import "./dominios/cierre.js";
 import "./dominios/horarios.js";

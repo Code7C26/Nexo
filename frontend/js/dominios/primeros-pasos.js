@@ -32,6 +32,13 @@ function deSuTipo(modulo) {
 // hay, el botón que abre el alta, o un hash con subruta).
 function pasos(c) {
   const lista = [
+    // Lo primero (hist. §236): el negocio nace cobrando solo en efectivo.
+    {
+      titulo: "Contanos cómo te cobran",
+      detalle: "Transferencia, tarjetas, el QR de Mercado Pago: de qué formas te pagan y adónde te cae la plata. Hasta entonces cobrás en efectivo.",
+      hecho: c.cobros,
+      hash: "#/configuracion/como-te-cobran"
+    },
     {
       titulo: "Completá los datos de tu negocio",
       detalle: "El CUIT, la dirección y el teléfono que salen en tus presupuestos y facturas.",
