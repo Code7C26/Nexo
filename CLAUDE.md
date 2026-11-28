@@ -1353,6 +1353,9 @@ cobro (Efectivo, Débito, Crédito, Transferencia, o los suyos). Mercado Pago no
 es un medio: es adónde cae la plata. La Transferencia elige la cuenta al cobrar
 (el banco, Mercado Pago…) y el QR de Mercado Pago es un botón aparte, con la
 cuenta conectada (hist. §172).
+Un negocio nuevo nace solo con la caja y el medio Efectivo: el primer paso de la
+guía, "¿Cómo te cobran?", arma de una vez las cuentas adonde entra la plata y
+los demás medios (hist. §236).
 Cada medio dice a qué cuenta entra la plata (el efectivo, siempre la caja del
 turno), su comisión, en cuántos días se acredita y, en el crédito, sus planes de
 cuotas con lo que le cuesta al negocio ofrecerlos. La comisión y ese costo se

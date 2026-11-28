@@ -119,6 +119,7 @@ const PRECACHE = [
   "/js/dominios/baja.js",
   "/js/dominios/balanza.js",
   "/js/dominios/medios-cobro.js",
+  "/js/dominios/como-te-cobran.js",
   "/js/dominios/sucursales.js",
   "/js/dominios/cierre.js",
   "/js/dominios/horarios.js",

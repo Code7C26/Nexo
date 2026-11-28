@@ -18,7 +18,7 @@ export const NEGOCIOS = {
   lola: {
     nombre: 'Lola Indumentaria',
     rubro: 'comercio',
-    muestra: 'Ropa con talles, punto de venta, ofertas y ventas por Instagram',
+    muestra: 'Ropa con talles, punto de venta, ofertas, puntos y ventas por Instagram',
     datos: { direccion: 'Rivera Indarte 182, Córdoba', telefono: '351 611-2040' },
     armar: armarLola
   },
@@ -32,7 +32,7 @@ export const NEGOCIOS = {
   gimnasio: {
     nombre: 'Gimnasio Fuerza',
     rubro: 'gimnasio',
-    muestra: 'Socios, planes, cuotas del mes y la barra',
+    muestra: 'Socios, cuotas del mes, clases con asistencia y la barra',
     datos: { direccion: 'Av. Vélez Sarsfield 2150, Córdoba', telefono: '351 466-1100' },
     armar: armarGimnasio
   },
@@ -139,10 +139,27 @@ function azar(semilla) {
   };
 }
 
+// Cómo cobra un negocio de ejemplo: lo que contesta en "¿Cómo te cobran?"
+// (hist. §236). Es lo que traían todos los negocios antes de esa pregunta (el
+// banco con débito, crédito y transferencia, y Mercado Pago), y lo que usan
+// también las pruebas.
+export const COBROS_DE_EJEMPLO = {
+  cuentas: [
+    { clave: 'banco', nombre: 'Banco', tipo: 'banco' },
+    { clave: 'mp', nombre: 'Mercado Pago', tipo: 'mercadopago' }
+  ],
+  medios: [
+    { nombre: 'Débito', tipo: 'debito', cuenta: 'banco' },
+    { nombre: 'Crédito', tipo: 'credito', cuenta: 'banco', planes: [{ cuotas: 1 }, { cuotas: 3 }, { cuotas: 6 }] },
+    { nombre: 'Transferencia', tipo: 'transferencia', cuenta: 'banco' }
+  ]
+};
+
 // Lo que todos los negocios usan: catálogos, productos, compras, ventas y
 // gastos, sobre la sesión ya parada en el negocio.
 async function contexto(api, semilla, { saldoInicial = true } = {}) {
   const r = azar(semilla);
+  await api.post('/api/medios-cobro/armar', COBROS_DE_EJEMPLO);
   const cuentas = await api.get('/api/cuentas-tesoreria');
   const cuenta = (tipo) => cuentas.find((c) => c.tipo === tipo) ?? cuentas[0];
   const caja = cuenta('efectivo');
@@ -281,20 +298,55 @@ async function contexto(api, semilla, { saldoInicial = true } = {}) {
         });
       }
     },
-    async gasto(categoria, importe, fecha, descripcion, cuenta = banco) {
-      if (!categoriasGasto.has(categoria)) {
-        categoriasGasto.set(categoria, (await api.post('/api/categorias-gasto', { nombre: categoria, tipo: 'operativo' })).id);
+    async categoriaGasto(nombre) {
+      if (!categoriasGasto.has(nombre)) {
+        categoriasGasto.set(nombre, (await api.post('/api/categorias-gasto', { nombre, tipo: 'operativo' })).id);
       }
-      await api.post('/api/gastos', { categoria_id: categoriasGasto.get(categoria), cuenta_tesoreria_id: cuenta.id, importe, fecha, descripcion });
+      return categoriasGasto.get(nombre);
+    },
+    async gasto(categoria, importe, fecha, descripcion, cuenta = banco) {
+      await api.post('/api/gastos', { categoria_id: await n.categoriaGasto(categoria), cuenta_tesoreria_id: cuenta.id, importe, fecha, descripcion });
     },
     // Los gastos de cada mes que pasó: el alquiler, la luz y los que se pasen.
+    // Con `modo`, es un gasto fijo que se repite cada mes (hist. §214): 'solo'
+    // se anota cada vez (el alquiler), 'aviso' deja el de este mes para
+    // cargar con lo que vino (la luz), en Gastos y en "Para revisar".
     async gastosDelMes(fijos) {
+      for (const [categoria, importe, descripcion, dia, modo] of fijos.filter((f) => f[4])) {
+        await api.post('/api/gastos-fijos', {
+          categoria_id: await n.categoriaGasto(categoria),
+          cuenta_tesoreria_id: banco.id,
+          importe,
+          descripcion,
+          fecha: diasAtras(60 - dia),
+          cada: 1,
+          unidad: 'mes',
+          modo
+        });
+      }
       for (const meses of [1, 0]) {
-        for (const [categoria, importe, descripcion, dia] of fijos) {
+        for (const [categoria, importe, descripcion, dia] of fijos.filter((f) => !f[4])) {
           const fecha = diasAtras(meses * 30 + 30 - dia);
           if (fecha <= diasAtras(0)) await n.gasto(categoria, importe, fecha, descripcion);
         }
       }
+    },
+    // La lista de las clases que ya pasaron (hist. §226): para cada fecha de
+    // los últimos `dias` en que tocaba cada horario, quiénes vinieron. Hoy no
+    // entra: queda para tomarla en vivo.
+    async asistencia(horarios, socios, { dias = 28, chance = 0.75 } = {}) {
+      let clases = 0;
+      for (let dia = dias; dia >= 1; dia -= 1) {
+        const fecha = diasAtras(dia);
+        const diaSemana = (new Date(`${fecha}T12:00:00Z`).getUTCDay() + 6) % 7;
+        for (const horario of horarios.filter((h) => h.dia_semana === diaSemana)) {
+          const vinieron = socios.filter(() => r.chance(chance)).map((s) => s.id);
+          if (!vinieron.length) continue;
+          await api.post(`/api/clases/${horario.id}/fechas/${fecha}/asistencias`, { socios: vinieron });
+          clases += 1;
+        }
+      }
+      return clases;
     },
     consulta: (datos) => api.post('/api/crm/oportunidades', datos),
     async seguimiento(consulta, tipo, descripcion, fecha) {
@@ -351,6 +403,18 @@ async function armarLola(n) {
   }
   const boutique = await n.cliente({ nombre: 'Boutique Arenas', documento: '30715558882', telefono: '3543 41-2200', condicion_pago: 30 });
 
+  // Puntos y premios (hist. §223), antes de la historia: así las clientas
+  // llegan con puntos para canjear en el mostrador.
+  const { modulos } = await n.api.get('/api/negocio');
+  await n.api.put('/api/negocio', { modulos: [...new Set([...modulos, 'puntos'])] });
+  await n.api.put('/api/puntos/programa', { puntos_cada: 1000, vencen_meses: 12 });
+  await n.api.post('/api/premios', { nombre: '10 % en tu próxima compra', puntos: 60, tipo: 'porcentaje', valor: 10 });
+  await n.api.post('/api/premios', { nombre: 'Medias x3 de regalo', puntos: 90, tipo: 'producto', producto_id: medias.id });
+
+  // En cuotas sin tarjeta (hist. §216): el jean y el buzo, en 3 pagos.
+  await n.api.put(`/api/productos/${jean.id}/planes-pago`, { planes: [{ cuotas: 3, importe_cuota: 15900 }] });
+  await n.api.put(`/api/productos/${buzo.id}/planes-pago`, { planes: [{ cuotas: 3, importe_cuota: 13500 }] });
+
   const ventas = await n.historia({
     porDia: [2, 6],
     clientes,
@@ -362,6 +426,13 @@ async function armarLola(n) {
   await n.vender({ items: [[buzo, 1, 'M'], [medias, 1]], cliente: clientes[0], canal: 'instagram', cuenta: n.mp });
   await n.vender({ items: [[jean, 1, '40']], cliente: clientes[2], canal: 'whatsapp', cuenta: n.mp });
   await n.vender({ items: [[remera, 6, 'M'], [remera, 6, 'L'], [oversize, 4, 'L']], cliente: boutique, cobrar: false });
+  // Un jean en 3 cuotas, con la primera cobrada: las otras dos en Cuotas.
+  const enCuotas = await n.api.post('/api/ventas', {
+    cliente_id: clientes[5].id,
+    items: [{ producto_id: jean.id, variante_id: jean.variantes['38'], cantidad: 1, precio_unitario: 47700, plan_cuotas: 3 }],
+    canal: 'local'
+  });
+  await n.api.post(`/api/ventas/${enCuotas.id}/cobros`, { importe: 15900, cuenta_tesoreria_id: n.mp.id });
   await n.mostrador([[[jogger, 1], [gorra, 1]], [[medias, 2]], [[totebag, 1], [medias, 1]]]);
   await ventaConCostos(n, { buzo, jean, cliente: clientes[1] });
 
@@ -393,11 +464,11 @@ async function armarLola(n) {
   await n.consulta({ nombre: 'Tienda Mía (Villa María)', telefono: '353 455-1209', interes: 'Revender remeras por mayor', origen: 'otro', valor_estimado: 300000 });
 
   await n.gastosDelMes([
-    ['Alquiler', 380000, 'Alquiler del local', 5],
-    ['Servicios', 46000, 'Luz e internet', 12],
+    ['Alquiler', 380000, 'Alquiler del local', 5, 'solo'],
+    ['Servicios', 46000, 'Luz e internet', 12, 'aviso'],
     ['Publicidad', 60000, 'Anuncios de Instagram', 15]
   ]);
-  return `${ventas} ventas de las últimas 6 semanas, talles, 2 ofertas, un presupuesto mayorista y 3 consultas`;
+  return `${ventas} ventas de las últimas 6 semanas, talles, 2 ofertas, puntos y premios, un jean en cuotas, un presupuesto mayorista y 3 consultas`;
 }
 
 // La venta para mostrar "Adónde fue la plata" (hist. §180): un buzo y un jean
@@ -529,7 +600,7 @@ async function armarMafaldas(n) {
   await n.vender({ items: [[clasica, 24]], cliente: clientes[0], cobrar: false });
 
   await n.gastosDelMes([
-    ['Servicios', 18000, 'Gas', 10],
+    ['Servicios', 18000, 'Gas', 10, 'aviso'],
     ['Publicidad', 25000, 'Anuncios de Instagram', 14],
     ['Envíos', 21000, 'Cadetería de los pedidos', 25]
   ]);
@@ -559,6 +630,7 @@ async function armarGimnasio(n) {
     ['Lucía Correa', musculacion.opciones[0], 25, true], ['Ignacio Reyna', pase.opciones[0], 60, true], ['Pilar Quiroga', funcional.opciones[0], 5, true]
   ];
   let alDia = 0;
+  const funcionales = [];
   // Con DNI, para entrar por la pantalla de entrada (hist. §144).
   for (const [i, [nombre, opcion, dias, paga]] of socios.entries()) {
     const socio = await n.api.post('/api/socios', {
@@ -566,6 +638,7 @@ async function armarGimnasio(n) {
       planes: [{ opcion_id: opcion.id }],
       fecha_alta: diasAtras(dias)
     });
+    if ([funcional.opciones[0], pase.opciones[0]].includes(opcion)) funcionales.push(socio);
     if (paga) {
       await n.api.post(`/api/socios/${socio.id}/cobros`, { cuenta_tesoreria_id: n.r.chance(0.5) ? n.caja.id : n.mp.id });
       alDia += 1;
@@ -588,15 +661,21 @@ async function armarGimnasio(n) {
   await n.consulta({ nombre: 'Melina Castro', telefono: '351 690-1123', interes: 'Funcional para ella y la hermana', origen: 'local', valor_estimado: 44000 });
 
   await n.gastosDelMes([
-    ['Alquiler', 520000, 'Alquiler del salón', 5],
-    ['Servicios', 98000, 'Luz', 12],
+    ['Alquiler', 520000, 'Alquiler del salón', 5, 'solo'],
+    ['Servicios', 98000, 'Luz', 12, 'aviso'],
     ['Mantenimiento', 45000, 'Service de las cintas', 20]
   ]);
 
   // La grilla de clases (hist. §200): la sala abierta todo el día y las
-  // clases con sus profes, algunas a la misma hora.
-  const profe = async (nombre) => (await n.api.post('/api/empleados', { nombre })).id;
-  const [vale, gonza, euge, pato] = [await profe('Vale Ríos'), await profe('Gonza Paz'), await profe('Euge Torres'), await profe('Pato Díaz')];
+  // clases con sus profes, algunas a la misma hora. Cada profe con su PIN,
+  // para fichar en la caja (hist. §199).
+  const profe = async (nombre, pin) => (await n.api.post('/api/empleados', { nombre, pin })).id;
+  const [vale, gonza, euge, pato] = [
+    await profe('Vale Ríos', '1111'),
+    await profe('Gonza Paz', '2222'),
+    await profe('Euge Torres', '3333'),
+    await profe('Pato Díaz', '4444')
+  ];
   const actividad = async (nombre, color, horario = 'fijo') => (await n.api.post('/api/actividades', { nombre, color, horario })).id;
   const sala = await actividad('Musculación', 'gris', 'libre');
   const func = await actividad('Funcional', 'naranja');
@@ -607,8 +686,8 @@ async function armarGimnasio(n) {
     n.api.post('/api/clases', { actividad_id, dias, desde, hasta, profes, ...extra });
   await clase(sala, [0, 1, 2, 3, 4], '07:00', '23:00', []);
   await clase(sala, [5], '09:00', '14:00', []);
-  await clase(func, [0, 2, 4], '08:00', '09:00', [vale], { cupo: 15 });
-  await clase(func, [0, 2, 4], '19:00', '20:00', [vale], { cupo: 15 });
+  const funcManana = await clase(func, [0, 2, 4], '08:00', '09:00', [vale], { cupo: 15 });
+  const funcTarde = await clase(func, [0, 2, 4], '19:00', '20:00', [vale], { cupo: 15 });
   await clase(cross, [1, 3], '18:00', '19:00', [gonza], { cupo: 12 });
   await clase(cross, [1, 3], '20:00', '21:00', [gonza], { cupo: 12, detalle: 'Avanzados' });
   await clase(spinning, [0, 2], '19:00', '19:45', [pato], { cupo: 20 });
@@ -616,7 +695,20 @@ async function armarGimnasio(n) {
   await clase(yoga, [1, 3], '19:00', '20:15', [euge], { detalle: 'Todos los niveles' });
   await clase(yoga, [5], '10:00', '11:15', [euge]);
   await clase(func, [5], '10:00', '11:00', [vale, gonza], { detalle: 'Clase abierta' });
-  return `${socios.length + 1} socios (${alDia + 1} al día, 2 deben), 3 planes y un combo, la grilla de clases y la barra con ${ventas} ventas`;
+
+  // La asistencia de Funcional de estas dos semanas (hist. §226), y el
+  // miércoles pasado de la tarde la dio Gonza: Vale estaba enferma.
+  const clasesTomadas = await n.asistencia([...funcManana, ...funcTarde], funcionales, { dias: 14, chance: 0.45 });
+  const miercoles = [...Array(7).keys()].map((i) => diasAtras(i + 1)).find((f) => new Date(`${f}T12:00:00Z`).getUTCDay() === 3);
+  await n.api.put(`/api/clases/${funcTarde.find((c) => c.dia_semana === 2).id}/fechas/${miercoles}`, {
+    profes: [gonza],
+    nota: 'Vale estaba enferma'
+  });
+
+  return (
+    `${socios.length + 1} socios (${alDia + 1} al día, 2 deben), 4 planes y un combo, la grilla de clases ` +
+    `con ${clasesTomadas} clases con lista y la barra con ${ventas} ventas`
+  );
 }
 
 /* ---------- Clima Sur: servicios con presupuestos, trabajos y abonos ---------- */
@@ -725,7 +817,7 @@ async function armarClima(n) {
   await n.gastosDelMes([
     ['Combustible', 85000, 'Nafta de la camioneta', 8],
     ['Herramientas', 40000, 'Repuestos y herramientas', 18],
-    ['Servicios', 22000, 'Celular e internet', 10]
+    ['Servicios', 22000, 'Celular e internet', 10, 'solo']
   ]);
   return `${ventas} servicios de 6 semanas con su mano de obra y materiales, 4 presupuestos, 3 trabajos (uno terminado y cobrado a medias) y 4 abonos`;
 }
@@ -777,8 +869,8 @@ async function armarCarniceria(n) {
   await n.api.post('/api/ofertas', { nombre: 'Pollo de la semana', tipo: 'porcentaje', valor: 10, alcance: 'categorias', categorias: [await n.categoria('Pollo')], desde: diasAtras(2), hasta: enDias(4) });
 
   await n.gastosDelMes([
-    ['Alquiler', 290000, 'Alquiler del local', 5],
-    ['Servicios', 135000, 'Luz (cámaras de frío)', 12],
+    ['Alquiler', 290000, 'Alquiler del local', 5, 'solo'],
+    ['Servicios', 135000, 'Luz (cámaras de frío)', 12, 'aviso'],
     ['Mantenimiento', 30000, 'Afilado y limpieza de la sierra', 22]
   ]);
   return `cortes por kilo con su código de balanza, ${ventas} ventas de 4 semanas, la caja abierta y 2 ofertas`;

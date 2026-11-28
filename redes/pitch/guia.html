@@ -693,21 +693,21 @@ tr.total td { font-weight: 650; border-bottom: 0; }
 </article>
 
 <article class="diapo">
-  <header><span class="num">25</span><h2>El gimnasio: la puerta y la recepción</h2><span class="tiempo">30 s</span><span class="quien">Presenta:</span></header>
+  <header><span class="num">25</span><h2>El gimnasio: horarios, cuotas y la entrada</h2><span class="tiempo">2 min</span><span class="quien">Presenta:</span></header>
   <div class="cuerpo">
     <img data-diapositiva="25" alt="">
     <div>
-      <p class="idea">El mismo sistema, configurado para otro rubro: el socio entra solo y la recepción sabe al instante quién debe.</p>
+      <p class="idea">El mismo sistema, configurado para otro rubro: el gimnasio lleva sus clases, sus cuotas y quién entra, todo junto.</p>
       <h3>Qué decir</h3>
       <ul class="decir">
-        <li><b>A la izquierda, la puerta:</b> una tablet o una compu en la entrada. El socio pone su DNI; si está al día, "¡Hola, Sofía!" y entra.</li>
-        <li><b>A la derecha, la recepción:</b> si debe, la pantalla de la puerta le dice que pase por recepción, y quien atiende lo ve al instante con lo que debe ("Tomás Villalba, debe $ 32.000"). Abajo, todos los que entraron hoy.</li>
-        <li>"Esto lo mostramos en vivo." Y siguen.</li>
+        <li><b>A la izquierda, los horarios:</b> cada actividad con sus días, sus horas y el profe que la da. Musculación es de horario libre, el resto tiene horario fijo. La grilla sale como imagen para Instagram o WhatsApp.</li>
+        <li><b>A la derecha, las cuotas del mes:</b> cuánto se cobró, cuánto falta, y cada socio con su plan. La cuota vencida se cobra de un toque o se le recuerda por WhatsApp con el mensaje armado.</li>
+        <li><b>En vivo, el ingreso:</b> en el celular (la entrada) un socio al día pone su DNI y entra; uno que debe queda esperando, y en la compu (la recepción) aparece con lo que debe. Después abren Clases y tocan una clase: el que entró quedó anotado en la de ahora.</li>
       </ul>
     </div>
   </div>
   <div class="extras una">
-    <div><h3>Lo técnico, simple</h3><p>Las cuotas de cada socio son ventas como cualquier otra: "al día" sale de si pagó la del período. La puerta y la recepción son dos ventanas de la misma compu que se avisan entre sí al instante, sin pasar por el servidor (en la demo, probar antes en el aparato que se use).</p></div>
+    <div><h3>Lo técnico, simple</h3><p>Las cuotas de cada socio son ventas como cualquier otra: "al día" sale de si pagó la del período. La entrada y la recepción se avisan entre sí al instante (en la demo, probar antes en los aparatos que se usen).</p></div>
   </div>
 </article>
 
@@ -754,7 +754,7 @@ tr.total td { font-weight: 650; border-bottom: 0; }
     <tr><td class="num">3</td><td>Punto de venta: una remera talle M (la oferta del 15 % entra sola) y medias (precio por cantidad). Se cobra con el QR de Mercado Pago desde un celular, o mixto (efectivo con vuelto y Mercado Pago) si el QR no está listo.</td><td>"Así se vende frente al cliente. Las ofertas solas, el stock baja solo, y el pago entra solo."</td><td class="num">1,5</td></tr>
     <tr><td class="num">4</td><td>La ficha de esa venta, y la de Valentina Ríos (el buzo y el jean de la 17): adónde fue la plata.</td><td>"Esto es lo que casi nadie sabe: cuánto le quedó de esta venta."</td><td class="num">1</td></tr>
     <tr><td class="num">5</td><td>El asistente: escribir o dictar "Vendí dos gorras a Camila Herrera, me pagó por transferencia", ver la propuesta y confirmar.</td><td>"La IA propone, la persona confirma."</td><td class="num">1,5</td></tr>
-    <tr><td class="num">6</td><td>El ingreso del gimnasio: un socio al día (verde) y uno que debe (aviso en la recepción).</td><td>"El mismo sistema, configurado para otro rubro."</td><td class="num">1</td></tr>
+    <tr><td class="num">6</td><td>El gimnasio, desde la 25: un socio al día entra con su DNI y uno que debe aparece en la recepción; después, Clases y la clase de ahora con quién entró.</td><td>"El mismo sistema, configurado para otro rubro."</td><td class="num">1</td></tr>
     <tr><td class="num">7</td><td>Si sobra tiempo: Mafaldas, la receta y el costo de producir.</td><td>"Y el que fabrica sabe cuánto le cuesta lo que hace."</td><td class="num">0,5</td></tr>
   </table>
   <div class="extras" style="margin-top:4mm">
@@ -780,7 +780,7 @@ tr.total td { font-weight: 650; border-bottom: 0; }
         <li><b>El servidor de Nexo</b>, en la nube de Oracle, tiene dos partes. <b>La aplicación</b> recibe cada pedido ("registrá esta venta") y hace la operación entera o no la hace. <b>La base de datos</b> es donde queda todo, con cada negocio separado de los demás.</li>
         <li><b>El respaldo:</b> cada noche, una copia de la base sale cifrada a otro proveedor (Backblaze). Si el servidor se rompe, se restaura desde ahí.</li>
         <li><b>Abajo, con qué se conecta:</b> ARCA para facturar, Mercado Pago para cobrar, Mercado Libre y Tienda Nube para vender online, WhatsApp, la IA y los mails.</li>
-        <li><b>Cómo llega una mejora:</b> el código está en GitHub; cada cambio pasa por 395 pruebas automáticas y, si todas dan bien, se publica solo en el servidor.</li>
+        <li><b>Cómo llega una mejora:</b> el código está en GitHub; cada cambio pasa por 576 pruebas automáticas y, si todas dan bien, se publica solo en el servidor.</li>
       </ul>
     </div>
   </div>
@@ -794,7 +794,7 @@ tr.total td { font-weight: 650; border-bottom: 0; }
         <li>Solo dos librerías externas (express y la de Gemini): ARCA, Mercado Pago, Mercado Libre, Tienda Nube, WhatsApp, los mails y los respaldos están hechos por nosotros.</li>
       </ul>
     </div>
-    <div><h3>Si preguntan</h3><dl class="preg"><dt>¿Por qué SQLite y no otra base?</dt><dd>Es gratis, no necesita un servidor aparte y alcanza de sobra para hoy. El código está preparado para pasar a Postgres cuando haya muchos negocios escribiendo a la vez (es "una base más grande" de la 32).</dd><dt>¿Y si se cae el servidor?</dt><dd>Está el respaldo de cada noche, y se probó restaurarlo. Y si una actualización falla al arrancar, el servidor vuelve solo a la versión anterior.</dd><dt>¿Qué es lo chiquito de abajo de cada cuadro?</dt><dd>Con qué está hecho. Todo el programa es JavaScript, y la base habla SQL. JSON y XML son los formatos en que Nexo se habla con los otros sistemas (ARCA usa XML). YAML es la receta que corre las pruebas en GitHub, y Bash el script que actualiza el servidor.</dd><dt>¿Cuánto código es?</dt><dd>Casi 100.000 líneas propias (sin contar las librerías) y casi 500 versiones guardadas (commits) desde mayo de 2026.</dd></dl></div>
+    <div><h3>Si preguntan</h3><dl class="preg"><dt>¿Por qué SQLite y no otra base?</dt><dd>Es gratis, no necesita un servidor aparte y alcanza de sobra para hoy. El código está preparado para pasar a Postgres cuando haya muchos negocios escribiendo a la vez (es "una base más grande" de la 32).</dd><dt>¿Y si se cae el servidor?</dt><dd>Está el respaldo de cada noche, y se probó restaurarlo. Y si una actualización falla al arrancar, el servidor vuelve solo a la versión anterior.</dd><dt>¿Qué es lo chiquito de abajo de cada cuadro?</dt><dd>Con qué está hecho. Todo el programa es JavaScript, y la base habla SQL. JSON y XML son los formatos en que Nexo se habla con los otros sistemas (ARCA usa XML). YAML es la receta que corre las pruebas en GitHub, y Bash el script que actualiza el servidor.</dd><dt>¿Cuánto código es?</dt><dd>Casi 100.000 líneas propias (sin contar las librerías) y más de 600 versiones guardadas (commits) desde mayo de 2026.</dd></dl></div>
   </div>
 </article>
 
@@ -820,7 +820,7 @@ tr.total td { font-weight: 650; border-bottom: 0; }
       <ul>
         <li><b>Una copia cada noche:</b> a las 3:30 sale una copia de la base, comprimida y cifrada, a otro proveedor (Backblaze). Se probó restaurarla.</li>
         <li><b>Permisos y registro:</b> dos roles, dueño y empleado. El servidor le saca al empleado los costos, márgenes y ganancias antes de mandárselos: no es que la pantalla los esconda, es que nunca le llegan. Y queda anotado quién hizo cada cosa y cuándo, incluso quién entró y salió.</li>
-        <li><b>Nada sale sin probar:</b> 395 pruebas automáticas, todas en verde, corren solas en cada cambio. Si una falla, no se publica.</li>
+        <li><b>Nada sale sin probar:</b> 576 pruebas automáticas, todas en verde, corren solas en cada cambio. Si una falla, no se publica.</li>
         <li>Si preguntan por la IA: propone y una persona confirma, y el proveedor que usamos no guarda lo que se le manda (lo de la 18).</li>
       </ul>
     </div>
@@ -883,7 +883,7 @@ tr.total td { font-weight: 650; border-bottom: 0; }
       <ul class="decir">
         <li><b>Quién hace qué:</b> acá cada uno dice en una frase su rol técnico (la consigna pide "equipo con roles técnicos": no lo salteen).</li>
         <li>Programamos con <b>Claude Code</b>, de Anthropic (el logo de arriba a la derecha): una IA que lee y escribe el código dentro del proyecto.</li>
-        <li>Recorran los cinco pasos con un ejemplo real, la venta con envío de la 17: <b>Decidimos</b> (hacía falta anotar el envío de una venta) → <b>Lo escribimos</b> (la regla: es un costo de esa venta y se anula con ella) → <b>La IA programa</b> el cambio → <b>Se prueba y se revisa</b> (pruebas nuevas, corren las 395 y lo revisamos) → <b>Se publica solo</b>.</li>
+        <li>Recorran los cinco pasos con un ejemplo real, la venta con envío de la 17: <b>Decidimos</b> (hacía falta anotar el envío de una venta) → <b>Lo escribimos</b> (la regla: es un costo de esa venta y se anula con ella) → <b>La IA programa</b> el cambio → <b>Se prueba y se revisa</b> (pruebas nuevas, corren las 576 y lo revisamos) → <b>Se publica solo</b>.</li>
         <li><b>Arriba a la derecha, cuánto nos ahorró:</b> <span class="cita">"Nexo tiene casi 100.000 líneas de código. Escritas a mano, a 50 líneas terminadas por día cada uno, nos hubiera llevado más de 4 años. Con IA lo hicimos en 6 meses."</span> Las barras están a escala: 6 meses es la décima parte.</li>
         <li>Abajo, las herramientas: <b>skills</b> (habilidades extra que se le suman a la IA para una tarea, como el diseño o los gráficos) y <b>agentes</b> (otras IA que revisan lo que hizo). No lean la lista: nombren dos o tres.</li>
       </ul>

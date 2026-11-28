@@ -1581,7 +1581,11 @@ CREATE TABLE IF NOT EXISTS organizaciones (
   -- suma nadie); puntos_vencen_meses NULL = no vencen. Cada venta se lleva su
   -- copia (ventas.puntos_cada): cambiar esto vale para lo que se vende después.
   puntos_cada REAL,
-  puntos_vencen_meses INTEGER
+  puntos_vencen_meses INTEGER,
+  -- Cuándo el negocio contestó "¿Cómo te cobran?" (hist. §236), el primer
+  -- paso de la guía: arma las cuentas adonde entra la plata y las formas de
+  -- cobrar que no son efectivo. NULL = todavía no (cobra solo en efectivo).
+  cobros_armados TEXT
 );
 
 -- nombre queda separado de usuario (el de login) porque la columna
@@ -1711,6 +1715,11 @@ CREATE TABLE IF NOT EXISTS usuario_organizaciones (
   -- secciones de arriba de todo, en orden, y las escondidas. NULL = el de
   -- siempre (frontend/js/core/menu.js).
   menu TEXT,
+  -- El resumen del día por mail (hist. §238): a qué hora le llega a esta
+  -- persona (12 a 23, en la zona del negocio; NULL = no lo pidió) y el último
+  -- día que salió, para mandarlo una vez por día.
+  resumen_hora INTEGER CHECK (resumen_hora IS NULL OR resumen_hora BETWEEN 12 AND 23),
+  resumen_enviado TEXT,
   PRIMARY KEY (usuario_id, organizacion_id)
 );
 CREATE INDEX IF NOT EXISTS idx_usuario_organizaciones_org ON usuario_organizaciones(organizacion_id);

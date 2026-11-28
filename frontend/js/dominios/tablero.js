@@ -36,7 +36,7 @@ const PIEZAS = {
   gimnasio: { nombre: "Socios y cuotas", descripcion: "Socios activos, altas y bajas, cuotas cobradas, entradas y los que no vienen.", modulo: "socios" },
   resultado: { nombre: "Resultado", descripcion: "Ventas, ganancia, gastos y lo que quedó, con su línea." },
   tendencia: { nombre: "Ventas y ganancia", descripcion: "El gráfico grande: cómo vienen las ventas y lo que te dejan." },
-  cobros: { nombre: "Dónde entró la plata", descripcion: "Lo cobrado en cada cuenta: la caja, el banco, Mercado Pago." },
+  cobros: { nombre: "Dónde entró la plata", descripcion: "Lo cobrado con cada medio: efectivo, débito, transferencia." },
   ventas: { nombre: "Qué se vende", descripcion: "Cuántas ventas, ticket promedio, unidades y lo cobrado." },
   cuando: { nombre: "Cuándo se vende", descripcion: "Por día de la semana y por hora." },
   pendiente: { nombre: "Para mirar hoy", descripcion: "Lo que te deben, lo que debés, lo que hay que reponer y lo que salió raro." },

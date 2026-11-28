@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarjeta de Nexo</title>
+<!--
+  La tarjeta para repartir en la presentación (9 × 5 cm, la medida de las
+  tarjetas personales). Una cara invita a probar Nexo con el QR grande; la otra
+  lleva el Instagram y el código. La arma `npm run guia` (en redes/):
+  - sin nada, las dos caras sueltas, para mandar a una imprenta;
+  - con #hoja, una A4 con 10 tarjetas por cara y marcas de corte, para
+    imprimir en casa en doble faz (girar por el borde largo). Las tarjetas son
+    iguales y la grilla está centrada, así que el dorso cae justo atrás.
+-->
+<style>
+@font-face { font-family: Inter; src: url("../../../frontend/fonts/inter.woff2"); font-weight: 100 900; }
+@font-face { font-family: Satoshi; src: url("../../../frontend/fonts/satoshi-500.woff2"); font-weight: 500; }
+@font-face { font-family: Satoshi; src: url("../../../frontend/fonts/satoshi-700.woff2"); font-weight: 700; }
+
+:root {
+  --fondo: #000000;
+  --texto: #f5f5f5;
+  --texto-2: #b4b4b4;
+  --texto-3: #7a7a7a;
+  --acento: #60a5fa;
+  --titulos: "Satoshi", "Inter", system-ui, sans-serif;
+  --ancho: 90mm;
+  --alto: 50mm;
+  /* El sangrado: el negro sigue 3 mm más allá del corte, para que un corte
+     corrido no deje un filo blanco. */
+  --sangrado: 3mm;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #2a2a2a; }
+body { font-family: Inter, system-ui, sans-serif; color: var(--texto); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* ===== Una cara ===== */
+.cara {
+  position: relative;
+  width: var(--ancho);
+  height: var(--alto);
+  background: var(--fondo);
+  overflow: hidden;
+  display: flex;
+  /* El margen de seguridad: nada importante a menos de 4 mm del corte. */
+  padding: 4.5mm 5mm;
+}
+/* El brillo azul de la marca, apenas, en una esquina. */
+.cara::before {
+  content: "";
+  position: absolute;
+  inset: auto -20mm -26mm auto;
+  width: 60mm;
+  height: 46mm;
+  background: radial-gradient(closest-side, rgba(96, 165, 250, 0.22), rgba(96, 165, 250, 0));
+  pointer-events: none;
+}
+.cara > * { position: relative; }
+
+.marca { display: flex; align-items: center; gap: 2.2mm; }
+.marca img { width: 8.5mm; height: auto; }
+.marca svg { width: 21mm; height: auto; color: var(--texto); }
+
+.qr { background: #fff; border-radius: 2.2mm; padding: 0.6mm; flex: none; }
+.qr img { display: block; width: 100%; height: 100%; border-radius: 1.7mm; }
+
+/* La cara para probar: el texto a la izquierda, el QR grande a la derecha. */
+.probar { justify-content: space-between; gap: 4mm; }
+.probar .texto { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.probar h1 { margin: 0; font: 700 5.1mm/1.02 var(--titulos); letter-spacing: -0.02em; }
+.probar h1 span { color: var(--acento); }
+.probar .bajada { margin: 1.4mm 0 0; font-size: 2.35mm; line-height: 1.35; color: var(--texto-2); }
+.probar .direccion { margin: 0; font-size: 2.2mm; font-weight: 600; color: var(--acento); letter-spacing: 0.01em; }
+.probar .qr { width: 33mm; height: 33mm; align-self: center; }
+
+/* La cara de las redes: la marca y la bajada arriba, los dos QR abajo. */
+.redes { flex-direction: column; justify-content: space-between; }
+.redes .arriba { display: flex; align-items: center; justify-content: space-between; }
+.redes .tagline { margin: 0; font: 500 1.75mm/1.3 var(--titulos); letter-spacing: 0.16em; text-transform: uppercase; color: var(--texto-2); text-align: right; }
+.redes .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.redes .uno { display: flex; flex-direction: column; align-items: center; gap: 1.6mm; }
+.redes .qr { width: 21mm; height: 21mm; }
+.redes .uno p { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.5mm; text-align: center; }
+.redes .uno b { display: flex; align-items: center; gap: 1mm; font: 700 2.6mm/1.1 var(--titulos); letter-spacing: -0.01em; }
+.redes .uno svg { width: 2.9mm; height: 2.9mm; color: var(--acento); flex: none; }
+.redes .codigo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.redes .uno span { font-size: 1.9mm; line-height: 1.3; color: var(--texto-2); }
+
+/* ===== Las caras sueltas (para la imprenta): una por página ===== */
+@page { size: 90mm 50mm; margin: 0; }
+.sueltas { display: flex; flex-direction: column; gap: 6mm; align-items: center; padding: 6mm 0; }
+@media print { .sueltas { gap: 0; padding: 0; } .sueltas .cara { break-after: page; } }
+
+/* ===== La hoja A4 para imprimir en casa ===== */
+.hoja { display: none; }
+body.en-hoja .sueltas { display: none; }
+body.en-hoja .hoja { display: block; }
+.pagina {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto 6mm;
+  background: #fff;
+  overflow: hidden;
+  break-after: page;
+}
+.grilla {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: repeat(2, var(--ancho));
+  grid-auto-rows: var(--alto);
+  /* El sangrado de toda la grilla: el negro sale 3 mm por fuera del corte. El
+     fondo tapa el filo claro que deja el suavizado entre tarjeta y tarjeta. */
+  outline: var(--sangrado) solid var(--fondo);
+  background: var(--fondo);
+}
+/* Las marcas de corte, en el margen blanco, frente a cada línea de corte. */
+.corte { position: absolute; background: #000; }
+.corte.v { width: 0.2mm; height: 5mm; }
+.corte.h { width: 5mm; height: 0.2mm; }
+.pie-hoja { position: absolute; left: 0; right: 0; bottom: 8mm; margin: 0; text-align: center; font: 2.6mm/1.4 Inter, sans-serif; color: #888; }
+@media print { body { background: #fff; } .pagina { margin: 0; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- El "NΞXO" de frontend/img/marca.svg -->
+  <symbol id="nexo" viewBox="0 0 668 106">
+    <g fill="currentColor">
+      <rect x="0" y="3" width="13" height="100" />
+      <rect x="97" y="3" width="13" height="100" />
+      <polygon points="0,3 20,3 110,103 90,103" />
+      <rect x="195" y="3" width="103" height="13" />
+      <rect x="195" y="47" width="103" height="13" />
+      <rect x="195" y="90" width="103" height="13" />
+      <polygon points="374,3 394,3 488,103 468,103" />
+      <polygon points="468,3 488,3 394,103 374,103" />
+    </g>
+    <ellipse cx="611.5" cy="52.5" rx="48.5" ry="45.5" fill="none" stroke="currentColor" stroke-width="14" />
+  </symbol>
+  <!-- La cámara de frontend/img/instagram.svg y el git de la presentación -->
+  <symbol id="instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></symbol>
+</svg>
+
+<div class="sueltas">
+  <section class="cara probar" aria-label="Frente: probar Nexo">
+    <div class="texto">
+      <div class="marca">
+        <img src="../../logos/01-icono/nexo-icono_blanco_fondo-transparente.png" alt="">
+        <svg viewBox="0 0 668 106" role="img" aria-label="Nexo"><use href="#nexo"/></svg>
+      </div>
+      <div>
+        <h1>Probalo con<br><span>tu negocio</span></h1>
+        <p class="bajada">Entrá a un negocio de ejemplo<br>sin registrarte y recorrelo.</p>
+      </div>
+      <p class="direccion">nexosystem.duckdns.org</p>
+    </div>
+    <div class="qr"><img src="qr/probar-nexo.svg" alt="QR a nexosystem.duckdns.org/app#/probar"></div>
+  </section>
+
+  <section class="cara redes" aria-label="Dorso: Instagram y el código">
+    <div class="arriba">
+      <div class="marca">
+        <img src="../../logos/01-icono/nexo-icono_blanco_fondo-transparente.png" alt="">
+        <svg viewBox="0 0 668 106" role="img" aria-label="Nexo"><use href="#nexo"/></svg>
+      </div>
+      <p class="tagline">Sistema de gestión<br>para pymes</p>
+    </div>
+    <div class="dos">
+      <div class="uno">
+        <div class="qr"><img src="qr/instagram-nexo.svg" alt="QR al Instagram de Nexo"></div>
+        <p><b><svg aria-hidden="true"><use href="#instagram"/></svg>@nexosystem.app</b><span>Seguinos en Instagram</span></p>
+      </div>
+      <div class="uno">
+        <div class="qr"><img src="qr/repositorio-nexo.svg" alt="QR al repositorio en GitHub"></div>
+        <p><b><svg class="codigo" aria-hidden="true"><use href="#git"/></svg>El código</b><span>En GitHub, con el manual</span></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="hoja"></div>
+
+<script>
+// #hoja: arma la A4 con 10 tarjetas de cada cara y las marcas de corte.
+if (location.hash === '#hoja') {
+  document.body.classList.add('en-hoja');
+  // Va después del @page de la tarjeta, así le gana: la hoja se imprime en A4.
+  const pagina = document.createElement('style');
+  pagina.textContent = '@page { size: A4; margin: 0; }';
+  document.head.append(pagina);
+  const caras = [...document.querySelectorAll('.sueltas .cara')];
+  const hoja = document.querySelector('.hoja');
+  const ANCHO = 90, ALTO = 50, COLS = 2, FILAS = 5;
+  const x0 = (210 - ANCHO * COLS) / 2, y0 = (297 - ALTO * FILAS) / 2;
+  const leyendas = [
+    'Frente. Imprimir en doble faz, girando por el borde largo, al 100 % (sin "Ajustar a la página").',
+    'Dorso. Cortar por las marcas: 9 × 5 cm.'
+  ];
+  caras.forEach((cara, i) => {
+    const pagina = document.createElement('div');
+    pagina.className = 'pagina';
+    const grilla = document.createElement('div');
+    grilla.className = 'grilla';
+    for (let n = 0; n < COLS * FILAS; n++) grilla.append(cara.cloneNode(true));
+    pagina.append(grilla);
+    // Arriba y abajo frente a cada línea vertical, a los costados frente a
+    // cada horizontal, a 4 mm del negro para no tocar el sangrado.
+    const marca = (clase, izq, arr) => {
+      const m = document.createElement('i');
+      m.className = `corte ${clase}`;
+      m.style.left = `${izq}mm`;
+      m.style.top = `${arr}mm`;
+      pagina.append(m);
+    };
+    for (let c = 0; c <= COLS; c++) {
+      const x = x0 + c * ANCHO - 0.1;
+      marca('v', x, y0 - 3 - 4 - 5);
+      marca('v', x, y0 + ALTO * FILAS + 3 + 4);
+    }
+    for (let f = 0; f <= FILAS; f++) {
+      const y = y0 + f * ALTO - 0.1;
+      marca('h', x0 - 3 - 4 - 5, y);
+      marca('h', x0 + ANCHO * COLS + 3 + 4, y);
+    }
+    const pie = document.createElement('p');
+    pie.className = 'pie-hoja';
+    pie.textContent = leyendas[i];
+    pagina.append(pie);
+    hoja.append(pagina);
+  });
+}
+</script>
+</body>
+</html>

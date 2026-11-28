@@ -11,7 +11,7 @@
 
 - Al cerrar una etapa, se hacen tres cosas:
   - su relato completo se agrega al final de `docs/proyecto/handoff-historico.md` con el
-    siguiente número (hoy el último es §235);
+    siguiente número (hoy el último es §238);
   - acá se actualizan "Estado actual" y "Qué sigue";
   - si cambió alguna decisión vigente, se actualiza también esa lista.
 - Nunca apilar secciones "Última etapa" en este archivo: así fue como llegó a
@@ -390,14 +390,42 @@ cuentan desde el último paso. Sin ingreso, avisa solo lo que va por tiempo.
 Esquema aditivo `grados.por`, `clases_cinturon`, `meses_paso`; `user_version`
 4 pasa lo de antes a `clases_cinturon`. `npm test` 575 de 576 (falla el
 `EPERM` de Windows al borrar la carpeta temporal en `ingreso-apagado`, ajeno),
-lint e i18n en verde. Después (hist. §235): por tiempo, **Distinto en cada grado** pone un tiempo por paso (`grados.meses_pasos`, aditiva; el negro de la plantilla, 3 años hasta el 4.º y 5 desde el 5.º). **No probado en el navegador ni publicado.**
+lint e i18n en verde. Después (hist. §235): por tiempo, **Distinto en cada grado** pone un tiempo por paso (`grados.meses_pasos`, aditiva; el negro de la plantilla, 3 años hasta el 4.º y 5 desde el 5.º). Publicado (PR #131; no probado en el navegador).
+
+**28 de noviembre, hist. §236: "¿Cómo te cobran?"** (decidido el 23 de
+noviembre, de `ideas.md`). Un negocio nuevo nace solo con la caja y Efectivo; el
+paso 1 de la guía es `#/configuracion/como-te-cobran` (también "Armarlos paso a
+paso" en Medios de cobro): de qué otras formas te pagan, adónde cae la plata
+(banco, Mercado Pago, otra), cada medio con su cuenta y comisión, y el resumen.
+`POST /api/medios-cobro/armar` crea todo junto; los negocios de antes ya lo
+tienen hecho (`organizaciones.cobros_armados`, `user_version` 5). Conectar
+Mercado Pago sin esa cuenta la crea. Medios de cobro ya no depende del punto de
+venta. Las pruebas, los ejemplos y el seed contestan con lo de antes
+(`COBROS_DE_EJEMPLO`). Test nuevo `como-te-cobran`; `npm test` 582 de 582,
+lint, i18n, migración 24 de 24 y la regresión, que volvió a correr (se cortaba
+desde §226). Probado en un Chrome sin ventana, compu y celular. **Sin
+publicar** (commiteado en `solla`).
+
+**28 de noviembre, hist. §237: "Dónde entró la plata" va por medio de cobro**
+(de `ideas.md`): Efectivo, Débito, Transferencia…; lo cobrado sin medio, con
+el nombre de su cuenta. Test en `tablero`; `npm test` 583 de 583. **Sin
+publicar** (commiteado en `solla`, con §236).
+
+**28 de noviembre, hist. §238: el resumen del día por mail** (punto 10 del
+plan). Configuración › Notificaciones: cada admin elige a qué hora le llega
+(12 a 23, apagado de partida) y "Mandarme el de hoy". Sale solo los días con
+movimiento, una vez, con la comparación contra el mismo día de la semana
+pasada (como Square). Esquema aditivo en `usuario_organizaciones`
+(`resumen_hora`, `resumen_enviado`). `backend/resumen-dia.js`, test
+`resumen-dia`. **Sin publicar** (commiteado en `solla`, con §236 y §237).
+Por WhatsApp no: pide la API de Meta (§40).
 
 **Lo que sigue (próxima sesión):** en Morro, apagar el ingreso y borrar lo de
 prueba que pase el usuario. Después, el usuario revisa los cinturones y dice qué
 cambiar ("mañana seguimos y vemos qué cambiar"). Cargar los cinturones del dojo real (Morro: prender Cinturones, armar BJJ y cargar a
-los que ya venían, con lo que pase el profe). Después los medios de cobro (solo
-Efectivo al nacer + "¿Cómo te cobran?", también en `ideas.md`). Si da, el punto
-10 (el resumen del día por WhatsApp o mail). Y lo que el usuario vea al probar
+los que ya venían, con lo que pase el profe). Que el usuario mire "¿Cómo te
+cobran?" con un negocio nuevo. Publicar §236, §237 y §238 cuando el usuario lo pida. Que el usuario pruebe
+el resumen del día con su mail en el servidor. Y lo que el usuario vea al probar
 los puntos en el mostrador y lo de §224 en su iPhone.
 
 **19 de noviembre, hist. §205 (publicado, PR #106):** en Planes se elimina un plan que nunca hizo
@@ -2637,7 +2665,7 @@ donde entrena el usuario (19 de noviembre); él habla con el dueño y lo que
 ese gimnasio no pueda trabajar sin tener, entra.
 
 **Decidido con el usuario el 23 de noviembre (de `ideas.md`):**
-- **Medios de cobro:** un negocio nuevo nace solo con la caja y el medio
+- ~~**Medios de cobro**~~ (hecho, hist. §236): un negocio nuevo nace solo con la caja y el medio
   Efectivo (sin Banco ni Mercado Pago). El primer punto de Primeros pasos es
   una página en pasos, "¿Cómo te cobran?", que crea los medios y las cuentas
   adonde entra la plata; hasta completarla, el mostrador cobra solo en
@@ -2751,14 +2779,46 @@ datos reales; la demo no la necesita.
    compra y puntos);
    ~~"Para revisar" en el Resumen~~ (hecho, hist. §213); ~~gastos
    fijos que se repiten~~ (hecho, hist. §214).
-10. Si da: **el resumen del día** por WhatsApp o mail, y **vender sin
+10. Si da: ~~**el resumen del día**~~ (hecho por mail, hist. §238), y **vender sin
     conexión** (de Praxia; detalle en "Para más adelante": choca con §39 y
     sin internet no hay CAE).
 Es mucho para dos o tres semanas: si no entra todo, se corta desde abajo.
 Después de presentar, revisar los planes con lo nuevo: Praxia suma precio por
 cada sucursal y cada caja (`plan-para-vender.md`, punto 7).
-Y en la presentación: completar la 33, recortar las capturas de la 14 a la 26
-para el tele y la captura del chat de WhatsApp de la 19.
+**28 de noviembre, hecho (en `solla`, sin publicar):**
+- **La tarjeta para repartir** al invitar a probar (pedido del usuario):
+  `docs/pitch/fuentes/tarjeta.html`, 9 × 5 cm, negro y azul de la marca.
+  Frente: "Probalo con tu negocio" con el QR de Probar Nexo; dorso: el
+  Instagram y el código. `npm run guia` arma `Tarjeta — Nexo.pdf` (para la
+  imprenta) y `Tarjetas para imprimir — Nexo.pdf` (A4 con 10 por cara y
+  marcas de corte, doble faz por el borde largo, al 100 %).
+- **Los negocios de ejemplo con lo nuevo** (`backend/negocios-de-ejemplo.js`):
+  Gimnasio Fuerza trae lista en las clases de estas semanas
+  (el miércoles pasado de Funcional lo dio Gonza de suplente), los profes con
+  PIN para fichar (Vale 1111, Gonza 2222, Euge 3333, Pato 4444) y el
+  alquiler y la luz como gastos fijos (la luz queda "para cargar"). Lola trae
+  puntos y premios (Valentina Ríos tiene 79 puntos: canjea el 10 %), el jean y
+  el buzo en 3 cuotas propias y un jean en cuotas a Julieta Molina. Los demás,
+  sus gastos fijos. El horario de los empleados no se carga: los fichajes
+  viejos no se pueden anotar y el informe mostraría faltas; se ficha en vivo.
+- **Falta:** publicar (Probar toma lo nuevo al actualizar el servidor) y
+  rearmar la demo de la cuenta de los que presentan: `npm run demo` saltea los
+  negocios que ya existen, así que el Gimnasio Fuerza viejo no se actualiza
+  solo (borrarlo y rearmarlo lo decide el usuario).
+
+**Decidido por el usuario el 28 de noviembre:** las frases en inglés de Tosi
+quedan como están (hay subtítulos); el ticket no se imprime (no hay impresora
+térmica): se muestra que sale para imprimir; la captura del chat de WhatsApp
+de la 19 no es necesaria (si puede, la hace él); los negocios reales de la 33
+los va completando él. **Los cinturones no van en la presentación ni en la
+demo** (los usa por ahora en su gimnasio y se presentan más adelante): se
+sacaron del Gimnasio Fuerza de ejemplo y de la guía.
+
+Y en la presentación: completar la 33 (faltan los negocios reales: nombre,
+rubro y ciudad, los pasa el usuario), ~~recortar las capturas de la 14 a la 26
+para el tele~~ (hecho el 28 de noviembre: las de la 14, 15, 16, 18, 23, 25 y 26
+van sin el menú, en `capturas/*-tele.webp`; los originales siguen para los
+carruseles) y la captura del chat de WhatsApp de la 19 (la saca el usuario).
 
 **Para más adelante (lista del usuario del 16 de noviembre, más lo que sumé
 yo).** Sin orden fijo; cada uno se planifica al arrancarlo:

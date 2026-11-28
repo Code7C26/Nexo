@@ -2373,7 +2373,13 @@ for (const [tabla, columna] of [
   ['grados', 'clases_cinturon INTEGER CHECK (clases_cinturon IS NULL OR clases_cinturon > 0)'],
   ['grados', 'meses_paso INTEGER CHECK (meses_paso IS NULL OR meses_paso > 0)'],
   // Un tiempo distinto para cada paso (hist. §235): NULL, el mismo para todos.
-  ['grados', 'meses_pasos TEXT']
+  ['grados', 'meses_pasos TEXT'],
+  // Cuándo el negocio contestó "¿Cómo te cobran?" (hist. §236): NULL, todavía
+  // no. Los de antes se marcan abajo, una vez.
+  ['organizaciones', 'cobros_armados TEXT'],
+  // El resumen del día por mail (hist. §238): nadie lo tiene prendido de antes.
+  ['usuario_organizaciones', 'resumen_hora INTEGER CHECK (resumen_hora IS NULL OR resumen_hora BETWEEN 12 AND 23)'],
+  ['usuario_organizaciones', 'resumen_enviado TEXT']
 ]) {
   if (!db.prepare(`PRAGMA table_info(${tabla})`).all().some((col) => col.name === columna.split(' ')[0])) {
     db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${columna}`);
@@ -2536,7 +2542,7 @@ export function crearMediosDeCuenta(cuenta, organizacionId) {
 }
 
 // Catálogos base de cada organización: el depósito y la lista de precios
-// predeterminados, y las cuentas Efectivo/Banco/Mercado Pago. No son datos de
+// predeterminados, y la caja (la cuenta Efectivo). No son datos de
 // ejemplo (los seeds de clientes/facturas/productos/proveedores de ejemplo
 // que existían acá se sacaron a pedido del usuario): son infraestructura que
 // el sistema necesita para operar — sin depósito predeterminado una venta sin
@@ -2559,11 +2565,11 @@ export function sembrarCatalogosBase(organizacionId) {
       organizacionId
     );
   }
+  // Solo la caja (hist. §236): el banco, Mercado Pago y las formas de cobrar
+  // que no son efectivo las arma el negocio en "¿Cómo te cobran?", el primer
+  // paso de la guía. Hasta entonces se cobra en efectivo.
   if (contar('cuentas_tesoreria') === 0) {
-    const insertCuenta = db.prepare('INSERT INTO cuentas_tesoreria (nombre, tipo, organizacion_id) VALUES (?, ?, ?)');
-    insertCuenta.run('Efectivo', 'efectivo', organizacionId);
-    insertCuenta.run('Banco', 'banco', organizacionId);
-    insertCuenta.run('Mercado Pago', 'mercadopago', organizacionId);
+    db.prepare('INSERT INTO cuentas_tesoreria (nombre, tipo, organizacion_id) VALUES (?, ?, ?)').run('Efectivo', 'efectivo', organizacionId);
   }
   // Los medios de cobro, a partir de las cuentas que tiene (hist. §171). Solo
   // si todavía no tiene ninguno: uno que el negocio borró no vuelve.
@@ -2702,6 +2708,20 @@ if (db.prepare('PRAGMA user_version').get().user_version < 4) {
     throw err;
   }
   db.exec('PRAGMA user_version = 4');
+}
+
+// "¿Cómo te cobran?" (hist. §236): los negocios de antes nacieron con el banco,
+// Mercado Pago y sus medios armados, y ese paso de la guía ya lo tienen hecho.
+// Una vez. Uno que tiene solo la caja y el efectivo (el que se acaba de
+// sembrar en una instalación nueva) lo contesta como cualquiera.
+if (db.prepare('PRAGMA user_version').get().user_version < 5) {
+  db.exec(
+    `UPDATE organizaciones SET cobros_armados = datetime('now')
+      WHERE cobros_armados IS NULL
+        AND ((SELECT COUNT(*) FROM cuentas_tesoreria c WHERE c.organizacion_id = organizaciones.id) > 1
+             OR (SELECT COUNT(*) FROM medios_cobro m WHERE m.organizacion_id = organizaciones.id) > 1)`
+  );
+  db.exec('PRAGMA user_version = 5');
 }
 
 // A cada cobro de antes se le deduce su medio (hist. §171): el efectivo, el de

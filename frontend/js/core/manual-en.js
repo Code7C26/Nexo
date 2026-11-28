@@ -363,7 +363,8 @@ export const SECCIONES_EN = {
     palabras: ["account", "debt", "debts", "owes", "owe", "balance", "due", "overdue", "collect", "pay", "credit", "money"],
     bloques: [
       "In **Accounts** you have two lists: **Receivable** (what your customers owe you) and **Payable** (what you owe your suppliers), with what's overdue and what's coming due.",
-      "The balance comes from the sales, purchases, payments received and payments made you recorded: it can't be edited by hand. To lower a debt, record the payment."
+      "The balance comes from the sales, purchases, payments received and payments made you recorded: it can't be edited by hand. To lower a debt, record the payment.",
+      "**Remind** opens WhatsApp with the debt message already written. When you come back, Nexo asks **Did you send it?**: if you say yes, it's recorded (\"You reminded them 3 days ago\"). The **Over a month ago** filter shows the oldest debts. The messages are changed in Settings › WhatsApp messages."
     ]
   },
   puntos: {
@@ -613,7 +614,8 @@ export const SECCIONES_EN = {
       "In **Fees** you see this month's: how much you collected, how much is left and how much is overdue, and you collect each one with a tap with the method they pay with (cash, debit, credit, transfer: the ones in **Settings › Payment methods**). **Another amount** is for a partial payment or the Mercado Pago QR. Fees don't show up in **Sales**, which is for what you sell at the counter.",
       "If you add a plan to a member mid-month, the first time they only pay the days left until their fee is due, and from then on it goes in the same fee.",
       "On the **Dashboard**, the **Members and fees** piece shows active members, sign-ups and cancellations, fees collected apart from counter sales, check-ins per day and who stopped coming.",
-      "In **Check-in**, the front desk looks up the member when they arrive: Nexo warns you if they owe the fee.",
+      "In **Check-in**, the front desk looks up the member when they arrive: Nexo warns you if they owe the fee. If there's no computer at the entrance, turn off **Member check-in** in Settings → Features: Check-in and the entry screen go away, and belts only count time.",
+      "In **Fees**, an overdue fee has **Remind**: it opens WhatsApp with the message ready and, if you say you sent it, it's recorded.",
       "A **bundle** lowers the price when a member combines plans: by a percentage, or with a **fixed monthly price** (BJJ + MMA for $80,000). It can also lower just one plan if the member also does one of several others: functional training at half price if they do a martial art.",
       "In **Members**, the **Not coming** filter shows active members who haven't come in for two weeks or more, so you can call them before they quit. For someone who was already coming, the sign-up form takes the last time they came.",
       "**Seem to have quit** groups members who haven't come in a month and haven't paid the fee for a month they didn't come: most likely they quit without telling you. Nexo doesn't deactivate them on its own: in their record you choose to deactivate them clearing that debt or keeping it. If they come back, reactivate them and they pay from that day."
@@ -650,7 +652,7 @@ export const SECCIONES_EN = {
     bloques: [
       "For martial arts: each student's belt and stripes, the classes they've done and who's ready to be promoted. First turn on **Belts** in Settings → Features (it goes with Members and fees).",
       { pasos: [
-        "In **Belts**, choose the activity and start from a ready-made list (adult BJJ, kids BJJ, judo or karate) or from scratch. Each belt has its stripes and what it asks for: classes per stripe, classes to get there and months at the previous one. Reorder them by dragging the three lines.",
+        "In **Belts**, choose the activity and start from a ready-made list (adult BJJ, kids BJJ, judo or karate) or from scratch. Each belt has its stripes and how students move up: **By classes** (the classes at that belt, which Nexo splits between its stripes and the step to the next belt) or **By time** (how often a stripe comes, like the BJJ black belt, every 3 years). With **Different for each stripe** you set a time for each step. Reorder them by dragging the three lines.",
         "Tap **Add your current students**: each one's belt, since when they've had it and how many classes they've done since their last promotion. Nexo keeps counting from there.",
         "Classes are counted from each class's attendance (the check-in screen or the class in **Classes**). When someone reaches what their next step asks for, they show up in **Ready to promote** and on the Overview.",
         "Check the ones you promote, enter the grading date and tap **Promote**. You can also promote one at a time from the member's page."
@@ -756,7 +758,7 @@ export const SECCIONES_EN = {
         "For the password, enter the current one and the new one twice. For the email, the new one and your password, and then the code we send to that email.",
         "When you're done you go back to My account."
       ] },
-      "There you also sign out on this device.",
+      "Tapping your name at the bottom left (on a phone, in \"More\") opens your account menu: My account, Settings, light or dark theme, **Report a problem**, **Sign in with another account** and **Sign out**.",
       "If you forgot your password, on the sign-in screen tap **Forgot your password?**: you get a link by email to choose a new one."
     ]
   },
@@ -833,6 +835,21 @@ export const SECCIONES_EN = {
         "At the gym, when a member is waiting at the entrance."
       ] },
       "Stock, online sales and payment alerts go to whoever runs the business. Logging out turns them off on that device."
+    ]
+  },
+  "resumen-dia": {
+    titulo: "The daily summary by email",
+    pantalla: "Settings › Notifications",
+    preguntas: ["can it send me a daily summary", "how do i get today's sales by email", "i want the end of day by email", "how do i turn off the summary email"],
+    palabras: ["summary", "daily", "email", "mail", "close", "night", "report"],
+    bloques: [
+      "Every night you get an email with what you sold, compared with the same day last week, where the money came in, the expenses, the best sellers and what to check tomorrow: who owes you, what ran out of stock and what's in **To review**.",
+      { pasos: [
+        "Go to **Settings › Notifications**.",
+        "In **The daily summary by email**, choose **At what time** it arrives (from 12 to 23).",
+        "With **Send me today's** you see how it arrives."
+      ] },
+      "It goes to your account email, only on days with sales, payments or expenses. It's for whoever runs the business, and each one picks their own. To turn it off, choose **Don't send it**."
     ]
   },
   whatsapp: {
@@ -984,7 +1001,8 @@ export const SECCIONES_EN = {
       { lista: [
         "**Voiding a sale**: if the person serving isn't a supervisor, a supervisor authorizes it with their PIN.",
         "**Sign in with my account**: from the till, the owner signs in to their account; after signing out, the computer goes back to being the till.",
-        "**Unlink**: from your account, in the same spot of the point of sale."
+        "**Unlink**: from your account, in the same spot of the point of sale. It disconnects every computer of that till.",
+        "**Stop using this computer as a till**: in your account menu (your name, bottom left). It removes only this computer and leaves the others as they were."
       ] }
     ]
   },

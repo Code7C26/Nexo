@@ -9,6 +9,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { COBROS_DE_EJEMPLO } from '../negocios-de-ejemplo.js';
 
 const backendPropio = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -198,7 +199,16 @@ export async function confirmarMailDeAlta(servidor, email) {
 // alta confirma el mail con el código que le llega (hist. §108).
 export async function registrarEmpresa(
   servidor,
-  { empresa, usuario, email = `${usuario}@nexo.test`, nombre = 'Admin', password = 'clave-segura-1', plan = 'pro', extra = {} }
+  {
+    empresa,
+    usuario,
+    email = `${usuario}@nexo.test`,
+    nombre = 'Admin',
+    password = 'clave-segura-1',
+    plan = 'pro',
+    extra = {},
+    cobros = true
+  }
 ) {
   const comprobante = await confirmarMailDeAlta(servidor, email);
   const cliente = crearCliente(servidor.url);
@@ -214,6 +224,14 @@ export async function registrarEmpresa(
     ...extra
   });
   if (r.status !== 201) throw new Error(`Registro falló (${r.status}): ${r.texto}`);
+  // Un negocio nuevo nace solo con la caja (hist. §236). Las pruebas lo
+  // arrancan como venían todos antes, con el banco y Mercado Pago, salvo las
+  // que miran el negocio recién nacido (`cobros: false`). Un backend de antes
+  // (la regresión contra HEAD) no tiene la ruta: ya nacía con todo eso.
+  if (cobros) {
+    const armado = await cliente.post('/api/medios-cobro/armar', COBROS_DE_EJEMPLO);
+    if (armado.status !== 201 && armado.status !== 404) throw new Error(`Armar los cobros falló (${armado.status}): ${armado.texto}`);
+  }
   return cliente;
 }
 

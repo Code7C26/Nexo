@@ -7,6 +7,7 @@ import db, { withTransaction, registrarAuditoria, resembrarEtapasCrm, sembrarCat
 import { corregir, interpretar, InterpreteError, leerComprobante, leerListaDePrecios, transcribir, vozDisponible } from './interprete.js';
 import { ayudaSeguraDelManual, respuestaDeAyuda as respuestaDeAyudaWhatsApp } from './ayuda-whatsapp.js';
 import { consultaParaWhatsApp, responderConsulta } from './consultas.js';
+import { armarResumenDelDia, huboMovimiento } from './resumen-dia.js';
 import {
   alicuotaNumerica,
   buscarEnCatalogo,
@@ -14796,6 +14797,97 @@ app.put('/api/medios-cobro/:id', soloAdmin, (req, res) => {
   res.json({ id: antes.id });
 });
 
+// "¿Cómo te cobran?" (hist. §236), el primer paso de la guía: las cuentas
+// adonde entra la plata y las formas de cobrar, todo junto. Cada cuenta trae
+// una `clave` para que los medios digan a cuál van (las que ya existían se
+// nombran por su id). Una cuenta con el nombre de una que ya está es esa, y un
+// medio con el nombre de uno que ya está se saltea: volver a contestarlo no
+// duplica nada. El efectivo no se manda: es la caja, que ya está. Contestarlo
+// con solo efectivo también lo deja hecho.
+const TIPOS_CUENTA_COBRO = ['banco', 'mercadopago', 'otro'];
+
+app.post('/api/medios-cobro/armar', soloAdmin, (req, res) => {
+  const org = req.usuario.organizacion_id;
+  const cuentasPedidas = Array.isArray(req.body?.cuentas) ? req.body.cuentas : [];
+  const mediosPedidos = Array.isArray(req.body?.medios) ? req.body.medios : [];
+  if (cuentasPedidas.length > 10 || mediosPedidos.length > 20) return res.status(400).json({ error: 'Son demasiadas cuentas o medios de una vez.' });
+  for (const cuenta of cuentasPedidas) {
+    const nombre = String(cuenta?.nombre ?? '').trim();
+    if (!nombre || nombre.length > 60) return res.status(400).json({ error: 'Cada cuenta necesita un nombre de hasta 60 letras.' });
+    if (!TIPOS_CUENTA_COBRO.includes(cuenta.tipo)) return res.status(400).json({ error: 'El tipo de cuenta no es válido.' });
+    if (typeof cuenta.clave !== 'string' || !cuenta.clave) return res.status(400).json({ error: 'Falta la clave de una cuenta.' });
+  }
+  if (new Set(cuentasPedidas.map((c) => c.clave)).size < cuentasPedidas.length) {
+    return res.status(400).json({ error: 'Hay dos cuentas con la misma clave.' });
+  }
+  if (mediosPedidos.some((m) => m?.tipo === 'efectivo')) {
+    return res.status(400).json({ error: 'El efectivo ya está: entra siempre en la caja del turno.' });
+  }
+  try {
+    const creados = withTransaction(() => {
+      const ids = new Map();
+      const cuentasNuevas = [];
+      for (const pedida of cuentasPedidas) {
+        const nombre = String(pedida.nombre).trim();
+        const ya = db.prepare('SELECT id, tipo FROM cuentas_tesoreria WHERE nombre = ? AND organizacion_id = ?').get(nombre, org);
+        if (ya?.tipo === 'efectivo') throw new ErrorValidacion(`"${nombre}" es una caja: elegí otro nombre para la cuenta.`);
+        if (ya) {
+          ids.set(pedida.clave, ya.id);
+          continue;
+        }
+        const id = Number(
+          db.prepare('INSERT INTO cuentas_tesoreria (nombre, tipo, organizacion_id) VALUES (?, ?, ?)').run(nombre, pedida.tipo, org).lastInsertRowid
+        );
+        ids.set(pedida.clave, id);
+        cuentasNuevas.push(nombre);
+        auditar(req, { accion: 'crear', entidad: 'cuenta_tesoreria', entidad_id: id, detalle: `Cuenta "${nombre}" (${pedida.tipo}) creada en "¿Cómo te cobran?"` });
+      }
+      const mediosNuevos = [];
+      for (const pedido of mediosPedidos) {
+        const nombre = String(pedido?.nombre ?? '').trim();
+        if (db.prepare('SELECT 1 FROM medios_cobro WHERE organizacion_id = ? AND nombre = ?').get(org, nombre)) continue;
+        const cuentaId = ids.get(pedido.cuenta) ?? Number(pedido.cuenta);
+        const { datos, error } = validarMedioCobro({ ...pedido, cuenta_tesoreria_id: cuentaId }, org);
+        if (error) throw new ErrorValidacion(error);
+        const { orden } = db.prepare('SELECT COALESCE(MAX(orden), 0) + 1 AS orden FROM medios_cobro WHERE organizacion_id = ?').get(org);
+        const id = Number(
+          db
+            .prepare(
+              `INSERT INTO medios_cobro (nombre, tipo, cuenta_tesoreria_id, comision_pct, dias_acreditacion, orden, organizacion_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?)`
+            )
+            .run(datos.nombre, datos.tipo, datos.cuenta_tesoreria_id, datos.comision_pct, datos.dias_acreditacion, orden, org).lastInsertRowid
+        );
+        guardarPlanesDelMedio(id, datos.planes);
+        mediosNuevos.push(datos.nombre);
+        auditar(req, {
+          accion: 'crear',
+          entidad: 'organizacion',
+          entidad_id: org,
+          operacion_tipo: 'medio_cobro',
+          operacion_id: id,
+          valor_nuevo: resumenMedioCobro(datos),
+          detalle: `Medio de cobro "${datos.nombre}" creado en "¿Cómo te cobran?"`
+        });
+      }
+      db.prepare("UPDATE organizaciones SET cobros_armados = datetime('now') WHERE id = ?").run(org);
+      auditar(req, {
+        accion: 'editar',
+        entidad: 'organizacion',
+        entidad_id: org,
+        detalle: mediosNuevos.length
+          ? `"¿Cómo te cobran?" contestado: ${mediosNuevos.join(', ')}`
+          : '"¿Cómo te cobran?" contestado: solo efectivo'
+      });
+      return { cuentas: cuentasNuevas, medios: mediosNuevos };
+    });
+    res.status(201).json(creados);
+  } catch (err) {
+    if (err instanceof ErrorValidacion) return res.status(400).json({ error: err.message });
+    throw err;
+  }
+});
+
 // Uno que ya cobró algo no se borra (cada cobro lo recuerda): se pausa.
 app.delete('/api/medios-cobro/:id', soloAdmin, (req, res) => {
   const org = req.usuario.organizacion_id;
@@ -17377,18 +17469,24 @@ const SQL_TABLERO_VENTAS = db.prepare(
              ventas.empleado_id, empleados.nombre`
 );
 
-// Dónde entró la plata: los cobros del período por cuenta (la caja, el banco,
-// Mercado Pago). Un cobro no tiene empresa propia: la hereda de su venta.
+// Dónde entró la plata: los cobros del período por medio de cobro (Efectivo,
+// Débito, Transferencia…; pedido del usuario en ideas.md). El cobro sin medio
+// (lo cobrado antes de Nexo, una cuenta con varios medios) va con el nombre de
+// su cuenta. Un cobro no tiene empresa propia: la hereda de su venta.
 const SQL_TABLERO_COBROS = db.prepare(
-  `SELECT cuentas_tesoreria.id, cuentas_tesoreria.nombre, cuentas_tesoreria.tipo,
+  `SELECT medios_cobro.id AS medio_cobro_id,
+          CASE WHEN medios_cobro.id IS NULL THEN cuentas_tesoreria.id END AS cuenta_tesoreria_id,
+          COALESCE(medios_cobro.nombre, cuentas_tesoreria.nombre) AS nombre,
           COUNT(*) AS cantidad, SUM(cobros.importe) AS importe
      FROM cobros
      JOIN ventas ON ventas.id = cobros.venta_id
      JOIN cuentas_tesoreria ON cuentas_tesoreria.id = cobros.cuenta_tesoreria_id
+     LEFT JOIN medios_cobro ON medios_cobro.id = cobros.medio_cobro_id
     WHERE ventas.estado = 'activa'
       AND cobros.fecha >= ? AND cobros.fecha <= ?
       AND ventas.organizacion_id = ?
-    GROUP BY cuentas_tesoreria.id, cuentas_tesoreria.nombre, cuentas_tesoreria.tipo
+    GROUP BY medios_cobro.id, CASE WHEN medios_cobro.id IS NULL THEN cuentas_tesoreria.id END,
+             COALESCE(medios_cobro.nombre, cuentas_tesoreria.nombre)
     ORDER BY importe DESC`
 );
 
@@ -20584,7 +20682,7 @@ app.get('/api/negocio', (req, res) => {
 app.get('/api/negocio/primeros-pasos', soloAdmin, (req, res) => {
   const id = req.usuario.organizacion_id;
   const contar = (sql, ...extra) => db.prepare(sql).get(id, ...extra).n;
-  const negocio = db.prepare('SELECT documento, direccion, telefono, ya_funcionaba FROM organizaciones WHERE id = ?').get(id);
+  const negocio = db.prepare('SELECT documento, direccion, telefono, ya_funcionaba, cobros_armados FROM organizaciones WHERE id = ?').get(id);
   // "Lo que ya tenías" (handoff 8c): el paso es de quien dijo en el alta que
   // su negocio ya venía funcionando, y queda hecho con cualquier parte cargada.
   const carga = estadoCargaInicial(id);
@@ -20611,6 +20709,11 @@ app.get('/api/negocio/primeros-pasos', soloAdmin, (req, res) => {
     con_stock: costos.con_stock,
     sin_costo: costos.sin_costo,
     ya_funcionaba: negocio.ya_funcionaba === 1,
+    // "¿Cómo te cobran?" (hist. §236): contestado, o un negocio que ya armó
+    // otra forma de cobrar a mano en Medios de cobro.
+    cobros:
+      Boolean(negocio.cobros_armados) ||
+      contar("SELECT COUNT(*) AS n FROM medios_cobro WHERE organizacion_id = ? AND tipo <> 'efectivo'") > 0,
     carga_inicial: Object.values(carga).some((parte) => parte.cantidad > 0),
     datos_negocio: Boolean(negocio.documento || negocio.direccion || negocio.telefono),
     catalogo: contar(
@@ -23867,6 +23970,153 @@ app.post('/api/notificaciones/probar', (req, res) => {
     etiqueta: 'prueba'
   });
   res.json({ aparatos: suscripciones.length });
+});
+
+/* ---------- El resumen del día por mail (hist. §238) ---------- */
+//
+// Cada admin elige a qué hora le llega (Configuración → Notificaciones; NULL
+// = no lo pidió). Sale de la casilla de Nexo, que es la de los mails de Nexo
+// (hist. §218), solo los días con movimiento y una vez por día: el día se
+// marca antes de mandarlo, así un reinicio a mitad de camino no lo repite.
+// Los números, los mismos del Resumen; las frases, resumen-dia.js.
+
+function datosDelResumenDelDia(organizacionId, hoy) {
+  const { modulos } = perfilDeEmpresa(organizacionId);
+  ponerAbonosAlDia(organizacionId);
+  ponerGastosFijosAlDia(organizacionId);
+  const reporte = reporteVentas(hoy, hoy, organizacionId);
+  const stock = modulos.includes('stock')
+    ? db
+        .prepare(`${SELECT_PRODUCTO} WHERE productos.organizacion_id = ? AND productos.tipo = 'producto' AND productos.activo = 1`)
+        .all(organizacionId)
+        .map(decorarProducto)
+    : [];
+  const entradas = modulos.includes('socios')
+    ? db
+        .prepare(
+          `SELECT COUNT(*) AS n FROM ingresos_socio JOIN socios ON socios.id = ingresos_socio.socio_id
+            WHERE socios.organizacion_id = ? AND ingresos_socio.fecha >= ?`
+        )
+        .get(organizacionId, inicioDeHoyUTC()).n
+    : null;
+  return {
+    negocio: db.prepare('SELECT nombre FROM organizaciones WHERE id = ?').get(organizacionId).nombre,
+    hoy,
+    ventas: reporte.totales,
+    antes: reporteVentas(sumarDias(hoy, -7), sumarDias(hoy, -7), organizacionId).totales,
+    resultado: calcularResultado(hoy, hoy, organizacionId),
+    cobros: SQL_TABLERO_COBROS.all(hoy, hoy, organizacionId).map((c) => ({ nombre: c.nombre, importe: redondear2(c.importe) })),
+    masVendidos: reporte.productos,
+    socios: entradas === null ? null : { entradas },
+    pendiente: {
+      por_cobrar: deudaDelTablero(saldosPorOperacion('movimientos_cc_clientes', 'cliente_id', 'venta_id', 'ventas', organizacionId), hoy),
+      sin_stock: stock.filter((p) => p.estado_stock === 'sin_stock').length,
+      stock_bajo: stock.filter((p) => p.estado_stock === 'bajo').length
+    },
+    revisar: paraRevisar(organizacionId, hoy).length
+  };
+}
+
+// Devuelve si salió: sin movimiento no se manda, salvo el de prueba.
+async function mandarResumenDelDia({ organizacion_id: organizacionId, email }, hoy, { aunqueVacio = false } = {}) {
+  const datos = datosDelResumenDelDia(organizacionId, hoy);
+  if (!aunqueVacio && !huboMovimiento(datos)) return false;
+  const { asunto, ...cuerpo } = armarResumenDelDia({ ...datos, url: `${contactoPush()}/app#/dashboard` });
+  const { texto, html } = plantillaMail(cuerpo);
+  await mandarMail({ para: email, asunto, texto, html });
+  return true;
+}
+
+// Las personas de verdad (no la cuenta de una caja), con el mail confirmado,
+// en negocios abiertos que no son de ejemplo, cuya hora ya pasó hoy.
+const SQL_RESUMENES_PENDIENTES = db.prepare(
+  `SELECT usuario_organizaciones.usuario_id, usuario_organizaciones.organizacion_id, usuarios.email
+     FROM usuario_organizaciones
+     JOIN usuarios ON usuarios.id = usuario_organizaciones.usuario_id
+     JOIN organizaciones ON organizaciones.id = usuario_organizaciones.organizacion_id
+    WHERE usuario_organizaciones.resumen_hora IS NOT NULL AND usuario_organizaciones.resumen_hora <= ?
+      AND (usuario_organizaciones.resumen_enviado IS NULL OR usuario_organizaciones.resumen_enviado < ?)
+      AND usuario_organizaciones.activo = 1 AND usuario_organizaciones.rol = 'admin'
+      AND usuarios.baja IS NULL AND usuarios.caja_id IS NULL
+      AND usuarios.email IS NOT NULL AND usuarios.email_verificado IS NOT NULL
+      AND organizaciones.baja_pedida IS NULL AND organizaciones.ejemplo IS NULL`
+);
+const SQL_MARCAR_RESUMEN = db.prepare(
+  `UPDATE usuario_organizaciones SET resumen_enviado = ?
+    WHERE usuario_id = ? AND organizacion_id = ? AND (resumen_enviado IS NULL OR resumen_enviado < ?)`
+);
+
+let mandandoResumenes = false;
+async function mandarResumenesDelDia() {
+  if (mandandoResumenes || !mailConfigurado()) return;
+  mandandoResumenes = true;
+  try {
+    const hoy = fechaDeHoy();
+    for (const fila of SQL_RESUMENES_PENDIENTES.all(Number(HORA_DEL_NEGOCIO.format(new Date())) % 24, hoy)) {
+      if (!SQL_MARCAR_RESUMEN.run(hoy, fila.usuario_id, fila.organizacion_id, hoy).changes) continue;
+      try {
+        await mandarResumenDelDia(fila, hoy);
+      } catch (err) {
+        console.error(`[resumen del día] negocio ${fila.organizacion_id}:`, err?.message ?? err);
+      }
+    }
+  } finally {
+    mandandoResumenes = false;
+  }
+}
+
+function estadoDelResumen(usuario) {
+  const fila = db
+    .prepare(
+      `SELECT usuario_organizaciones.resumen_hora AS hora, usuarios.email, usuarios.email_verificado
+         FROM usuario_organizaciones JOIN usuarios ON usuarios.id = usuario_organizaciones.usuario_id
+        WHERE usuario_organizaciones.usuario_id = ? AND usuario_organizaciones.organizacion_id = ?`
+    )
+    .get(usuario.id, usuario.organizacion_id);
+  return {
+    hora: fila?.hora ?? null,
+    email: fila?.email ?? null,
+    email_verificado: Boolean(fila?.email_verificado),
+    mail_listo: mailConfigurado()
+  };
+}
+
+app.get('/api/resumen-dia', soloAdmin, (req, res) => {
+  res.json(estadoDelResumen(req.usuario));
+});
+
+app.put('/api/resumen-dia', soloAdmin, (req, res) => {
+  const hora = req.body?.hora ?? null;
+  if (hora !== null && !(Number.isInteger(hora) && hora >= 12 && hora <= 23)) {
+    throw new ErrorValidacion('Elegí una hora entre las 12 y las 23.');
+  }
+  db.prepare('UPDATE usuario_organizaciones SET resumen_hora = ? WHERE usuario_id = ? AND organizacion_id = ?').run(
+    hora,
+    req.usuario.id,
+    req.usuario.organizacion_id
+  );
+  res.json(estadoDelResumen(req.usuario));
+});
+
+// El de hoy, ahora mismo, aunque no haya habido movimiento: para ver cómo
+// llega. Uno por minuto por persona.
+const ultimoResumenDePrueba = new Map();
+app.post('/api/resumen-dia/probar', soloAdmin, async (req, res) => {
+  const estado = estadoDelResumen(req.usuario);
+  if (!estado.mail_listo) return res.status(409).json({ error: 'Este servidor todavía no tiene el mail configurado.' });
+  if (!estado.email || !estado.email_verificado) return res.status(409).json({ error: 'Confirmá tu mail en Mi cuenta primero.' });
+  const ahora = Date.now();
+  if (ahora - (ultimoResumenDePrueba.get(req.usuario.id) ?? 0) < 60_000) {
+    return res.status(429).json({ error: 'Ya te mandamos uno recién. Probá de nuevo en un minuto.' });
+  }
+  ultimoResumenDePrueba.set(req.usuario.id, ahora);
+  try {
+    await mandarResumenDelDia({ organizacion_id: req.usuario.organizacion_id, email: estado.email }, fechaDeHoy(), { aunqueVacio: true });
+  } catch (err) {
+    console.error('[resumen del día] prueba:', err?.message ?? err);
+    return res.status(502).json({ error: 'No se pudo mandar el mail. Probá de nuevo en un rato.' });
+  }
+  res.json({ email: estado.email });
 });
 
 /* ---------- La pantalla de entrada (hist. §144) ---------- */
@@ -27208,6 +27458,33 @@ function cuentaParaLaTienda(organizacionId) {
   );
 }
 
+// Lo cobrado con Mercado Pago entra en su cuenta de Caja. Un negocio que no
+// la armó en "¿Cómo te cobran?" (hist. §236) la tiene al conectarse: si no,
+// caería en la caja del local. Dentro de una transacción.
+function cuentaDeMercadoPago(organizacionId, usuarioId) {
+  const ya = db
+    .prepare("SELECT id FROM cuentas_tesoreria WHERE organizacion_id = ? AND tipo = 'mercadopago' ORDER BY id LIMIT 1")
+    .get(organizacionId);
+  if (ya) return ya.id;
+  const nombre = ['Mercado Pago', 'Cuenta de Mercado Pago'].find(
+    (n) => !db.prepare('SELECT 1 FROM cuentas_tesoreria WHERE organizacion_id = ? AND nombre = ?').get(organizacionId, n)
+  );
+  if (!nombre) return cuentaParaLaTienda(organizacionId);
+  const id = Number(
+    db.prepare("INSERT INTO cuentas_tesoreria (nombre, tipo, organizacion_id) VALUES (?, 'mercadopago', ?)").run(nombre, organizacionId)
+      .lastInsertRowid
+  );
+  registrarAuditoria({
+    accion: 'crear',
+    entidad: 'cuenta_tesoreria',
+    entidad_id: id,
+    usuario_id: usuarioId,
+    organizacion_id: organizacionId,
+    detalle: `Cuenta "${nombre}" (mercadopago) creada al conectar Mercado Pago`
+  });
+  return id;
+}
+
 // El código de Tienda Nube a cambio del permiso, con el nombre de la tienda.
 async function tiendaDelCodigo(codigo) {
   const { token, tiendaId } = await canjearCodigo(codigo);
@@ -27285,7 +27562,18 @@ function guardarConexion({ plataforma, organizacionId, usuarioId, cuentaExterna,
               conectada_en, conectada_por, organizacion_id)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
-        .run(plataforma, cuentaExterna, nombre, url, tokenCifrado, cuentaParaLaTienda(organizacionId), ahora, ahora, usuarioId, organizacionId)
+        .run(
+          plataforma,
+          cuentaExterna,
+          nombre,
+          url,
+          tokenCifrado,
+          plataforma === 'mercadopago' ? cuentaDeMercadoPago(organizacionId, usuarioId) : cuentaParaLaTienda(organizacionId),
+          ahora,
+          ahora,
+          usuarioId,
+          organizacionId
+        )
         .lastInsertRowid;
     }
     registrarAuditoria({
@@ -30963,6 +31251,11 @@ setInterval(() => {
 // hora, además de al mirar los gastos, la tesorería o el Resumen.
 setTimeout(ponerTodosLosGastosFijosAlDia, 30_000).unref();
 setInterval(ponerTodosLosGastosFijosAlDia, 30 * 60 * 1000).unref();
+// El resumen del día por mail (hist. §238): cada 10 minutos, a quien ya le
+// tocó la hora (las pruebas lo apuran con NEXO_RESUMEN_CADA_MS).
+const RESUMEN_CADA_MS = Number(process.env.NEXO_RESUMEN_CADA_MS) || 10 * 60 * 1000;
+setTimeout(mandarResumenesDelDia, Math.min(60_000, RESUMEN_CADA_MS)).unref();
+setInterval(mandarResumenesDelDia, RESUMEN_CADA_MS).unref();
 // Las tiendas conectadas (CLAUDE.md §32): pedidos, stock y precio.
 setInterval(() => sincronizarTodas().catch((err) => console.error('[integraciones]', err)), SINCRONIZAR_CADA_MS).unref();
 

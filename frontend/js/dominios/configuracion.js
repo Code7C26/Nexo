@@ -750,7 +750,10 @@ const PAGINAS = {
   // Las etiquetas de la balanza: dominios/balanza.js (hist. §132).
   balanza: { admin: true, modulo: "pos", alEntrar: () => invocar("pintar:balanza") },
   // Cómo pagan los clientes y a qué cuenta entra: dominios/medios-cobro.js (hist. §171).
-  "medios-cobro": { admin: true, modulo: "pos", alEntrar: () => invocar("pintar:mediosCobro") },
+  // No es solo del mostrador: Ventas, Cuotas y Abonos cobran con ellos.
+  "medios-cobro": { admin: true, alEntrar: () => invocar("pintar:mediosCobro") },
+  // "¿Cómo te cobran?", el primer paso de la guía: dominios/como-te-cobran.js (hist. §236).
+  "como-te-cobran": { admin: true, menu: "medios-cobro", alEntrar: () => invocar("pintar:como-te-cobran") },
   // Cada local con su depósito, sus cajas y su gente: dominios/sucursales.js (hist. §193).
   sucursales: { admin: true, alEntrar: () => invocar("pintar:sucursales") },
   comprobantes: { admin: true, form: formComprobantes, alEntrar: pintarComprobantes },
