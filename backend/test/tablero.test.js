@@ -101,7 +101,7 @@ test('las piezas nuevas: cuándo se vende, dónde entró la plata, quién vendi�
   );
   assert.deepEqual(
     datos.cobros.map((c) => [c.nombre, c.cantidad, c.importe]),
-    [[caja.nombre, 1, 2000]]
+    [['Efectivo', 1, 2000]]
   );
   // Lo que te deben, todo vencido; el stock está bien.
   assert.deepEqual(datos.pendiente.por_cobrar, { total: 3000, vencido: 3000, cantidad: 1 });
@@ -205,4 +205,22 @@ test('Qué se compra se compara con el período anterior', async () => {
   assert.equal(datos.delta.unidades.abs, 5);
   // Sin el inicio fijado no hay contra qué comparar.
   assert.equal((await kiosco.get('/api/reportes/compras')).json.delta, null);
+});
+
+// Dónde entró la plata va por medio de cobro (ideas.md): el débito por un lado,
+// aunque entre al banco, y lo cobrado al banco sin medio (tiene varios) con el
+// nombre de la cuenta.
+test('dónde entró la plata: por medio de cobro, y sin medio con su cuenta', async () => {
+  const hoy = fechaDeHoy();
+  const venta = await vender('Ana', 3);
+  assert.equal(venta.status, 201, venta.texto);
+  const debito = (await kiosco.get('/api/medios-cobro')).json.find((m) => m.nombre === 'Débito');
+  const banco = (await kiosco.get('/api/cuentas-tesoreria')).json.find((c) => c.tipo === 'banco');
+  assert.equal((await kiosco.post(`/api/ventas/${venta.json.id}/cobros`, { importe: 1000, medio_cobro_id: debito.id })).status, 201);
+  assert.equal((await kiosco.post(`/api/ventas/${venta.json.id}/cobros`, { importe: 500, cuenta_tesoreria_id: banco.id })).status, 201);
+  const { cobros } = (await kiosco.get(`/api/reportes/tablero?desde=${hoy}&hasta=${hoy}`)).json;
+  const de = (nombre) => cobros.find((c) => c.nombre === nombre);
+  assert.deepEqual([de('Débito').cantidad, de('Débito').importe, de('Débito').medio_cobro_id], [1, 1000, debito.id]);
+  assert.deepEqual([de('Banco').importe, de('Banco').medio_cobro_id, de('Banco').cuenta_tesoreria_id], [500, null, banco.id]);
+  assert.equal(de('Efectivo').importe, 2000);
 });

@@ -17468,18 +17468,24 @@ const SQL_TABLERO_VENTAS = db.prepare(
              ventas.empleado_id, empleados.nombre`
 );
 
-// Dónde entró la plata: los cobros del período por cuenta (la caja, el banco,
-// Mercado Pago). Un cobro no tiene empresa propia: la hereda de su venta.
+// Dónde entró la plata: los cobros del período por medio de cobro (Efectivo,
+// Débito, Transferencia…; pedido del usuario en ideas.md). El cobro sin medio
+// (lo cobrado antes de Nexo, una cuenta con varios medios) va con el nombre de
+// su cuenta. Un cobro no tiene empresa propia: la hereda de su venta.
 const SQL_TABLERO_COBROS = db.prepare(
-  `SELECT cuentas_tesoreria.id, cuentas_tesoreria.nombre, cuentas_tesoreria.tipo,
+  `SELECT medios_cobro.id AS medio_cobro_id,
+          CASE WHEN medios_cobro.id IS NULL THEN cuentas_tesoreria.id END AS cuenta_tesoreria_id,
+          COALESCE(medios_cobro.nombre, cuentas_tesoreria.nombre) AS nombre,
           COUNT(*) AS cantidad, SUM(cobros.importe) AS importe
      FROM cobros
      JOIN ventas ON ventas.id = cobros.venta_id
      JOIN cuentas_tesoreria ON cuentas_tesoreria.id = cobros.cuenta_tesoreria_id
+     LEFT JOIN medios_cobro ON medios_cobro.id = cobros.medio_cobro_id
     WHERE ventas.estado = 'activa'
       AND cobros.fecha >= ? AND cobros.fecha <= ?
       AND ventas.organizacion_id = ?
-    GROUP BY cuentas_tesoreria.id, cuentas_tesoreria.nombre, cuentas_tesoreria.tipo
+    GROUP BY medios_cobro.id, CASE WHEN medios_cobro.id IS NULL THEN cuentas_tesoreria.id END,
+             COALESCE(medios_cobro.nombre, cuentas_tesoreria.nombre)
     ORDER BY importe DESC`
 );
 

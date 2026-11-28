@@ -16132,3 +16132,22 @@ medio Efectivo, y el primer paso de la guía arma lo demás.
   arreglados el número de pasos, las tarjetas fijas y el botón en el celular.
 - **Falta:** que la conexión de Mercado Pago cree la cuenta tiene código pero
   no prueba propia.
+
+
+## §237 — Dónde entró la plata, por medio de cobro (28 de noviembre de 2026)
+
+Pedido del usuario en `ideas.md`: la pieza "Dónde entró la plata" del Resumen
+debería ir por los cobros y no por las cuentas.
+- `SQL_TABLERO_COBROS` (`server.js`) agrupa por `cobros.medio_cobro_id`
+  (Efectivo, Débito, Transferencia…). El cobro sin medio (lo cobrado antes de
+  Nexo, o a una cuenta con varios medios, que no se puede deducir) va con el
+  nombre de su cuenta ("Banco", "Mercado Pago"). Cada fila trae
+  `medio_cobro_id` o, sin medio, `cuenta_tesoreria_id`; ya no `id` ni `tipo`
+  (nadie los usaba).
+- El título queda; cambian la descripción de Personalizar y la nota de la
+  pieza (y su inglés).
+- El turno del mostrador sigue por cuenta (`cobros_por_cuenta`): el arqueo es
+  de la caja.
+- Test nuevo en `tablero` (débito y banco sin medio) y el de las piezas espera
+  "Efectivo". `npm test` 583 de 583, lint e i18n. Sin esquema. No se miró en
+  el navegador (la dona no cambia, solo los nombres).

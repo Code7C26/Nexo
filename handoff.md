@@ -11,7 +11,7 @@
 
 - Al cerrar una etapa, se hacen tres cosas:
   - su relato completo se agrega al final de `docs/proyecto/handoff-historico.md` con el
-    siguiente número (hoy el último es §236);
+    siguiente número (hoy el último es §237);
   - acá se actualizan "Estado actual" y "Qué sigue";
   - si cambió alguna decisión vigente, se actualiza también esa lista.
 - Nunca apilar secciones "Última etapa" en este archivo: así fue como llegó a
@@ -406,12 +406,16 @@ lint, i18n, migración 24 de 24 y la regresión, que volvió a correr (se cortab
 desde §226). Probado en un Chrome sin ventana, compu y celular. **Sin
 publicar** (commiteado en `solla`).
 
+**28 de noviembre, hist. §237: "Dónde entró la plata" va por medio de cobro**
+(de `ideas.md`): Efectivo, Débito, Transferencia…; lo cobrado sin medio, con
+el nombre de su cuenta. Test en `tablero`; `npm test` 583 de 583. **Sin
+publicar** (commiteado en `solla`, con §236).
+
 **Lo que sigue (próxima sesión):** en Morro, apagar el ingreso y borrar lo de
 prueba que pase el usuario. Después, el usuario revisa los cinturones y dice qué
 cambiar ("mañana seguimos y vemos qué cambiar"). Cargar los cinturones del dojo real (Morro: prender Cinturones, armar BJJ y cargar a
 los que ya venían, con lo que pase el profe). Que el usuario mire "¿Cómo te
-cobran?" con un negocio nuevo. De `ideas.md`, lo que queda: "Dónde entró la
-plata" del Resumen por medio de cobro y no por cuenta. Si da, el punto
+cobran?" con un negocio nuevo. Publicar §236 y §237 cuando el usuario lo pida. Si da, el punto
 10 (el resumen del día por WhatsApp o mail). Y lo que el usuario vea al probar
 los puntos en el mostrador y lo de §224 en su iPhone.
 

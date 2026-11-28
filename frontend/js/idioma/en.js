@@ -1488,7 +1488,7 @@ export default {
   "Ventas por categoría": "Sales by category",
   "Categoría": "Category",
   "Dónde entró la plata": "Where the money went in",
-  "Lo cobrado en el período en cada cuenta de Caja, de ventas de ahora o de antes.": "What was collected in the period in each Cash account, from current or earlier sales.",
+  "Lo cobrado en el período con cada medio de cobro, de ventas de ahora o de antes.": "What was collected in the period with each payment method, from current or earlier sales.",
   "Quién vendió": "Who sold",
   "Mejores clientes": "Top customers",
   "Cliente": "Customer",
@@ -4220,7 +4220,7 @@ export default {
   // frontend/js/dominios/tablero.js
   "Ventas, ganancia, gastos y lo que quedó, con su línea.": "Sales, profit, expenses and what was left, with their trend.",
   "El gráfico grande: cómo vienen las ventas y lo que te dejan.": "The big chart: how sales are going and what they leave you.",
-  "Lo cobrado en cada cuenta: la caja, el banco, Mercado Pago.": "What was collected in each account: the register, the bank, Mercado Pago.",
+  "Lo cobrado con cada medio: efectivo, débito, transferencia.": "What was collected with each method: cash, debit, transfer.",
   "Qué se vende": "What sells",
   "Cuántas ventas, ticket promedio, unidades y lo cobrado.": "How many sales, average ticket, units and what was collected.",
   "Por día de la semana y por hora.": "By day of the week and by hour.",
