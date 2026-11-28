@@ -7,6 +7,7 @@ import db, { withTransaction, registrarAuditoria, resembrarEtapasCrm, sembrarCat
 import { corregir, interpretar, InterpreteError, leerComprobante, leerListaDePrecios, transcribir, vozDisponible } from './interprete.js';
 import { ayudaSeguraDelManual, respuestaDeAyuda as respuestaDeAyudaWhatsApp } from './ayuda-whatsapp.js';
 import { consultaParaWhatsApp, responderConsulta } from './consultas.js';
+import { armarResumenDelDia, huboMovimiento } from './resumen-dia.js';
 import {
   alicuotaNumerica,
   buscarEnCatalogo,
@@ -23971,6 +23972,153 @@ app.post('/api/notificaciones/probar', (req, res) => {
   res.json({ aparatos: suscripciones.length });
 });
 
+/* ---------- El resumen del día por mail (hist. §238) ---------- */
+//
+// Cada admin elige a qué hora le llega (Configuración → Notificaciones; NULL
+// = no lo pidió). Sale de la casilla de Nexo, que es la de los mails de Nexo
+// (hist. §218), solo los días con movimiento y una vez por día: el día se
+// marca antes de mandarlo, así un reinicio a mitad de camino no lo repite.
+// Los números, los mismos del Resumen; las frases, resumen-dia.js.
+
+function datosDelResumenDelDia(organizacionId, hoy) {
+  const { modulos } = perfilDeEmpresa(organizacionId);
+  ponerAbonosAlDia(organizacionId);
+  ponerGastosFijosAlDia(organizacionId);
+  const reporte = reporteVentas(hoy, hoy, organizacionId);
+  const stock = modulos.includes('stock')
+    ? db
+        .prepare(`${SELECT_PRODUCTO} WHERE productos.organizacion_id = ? AND productos.tipo = 'producto' AND productos.activo = 1`)
+        .all(organizacionId)
+        .map(decorarProducto)
+    : [];
+  const entradas = modulos.includes('socios')
+    ? db
+        .prepare(
+          `SELECT COUNT(*) AS n FROM ingresos_socio JOIN socios ON socios.id = ingresos_socio.socio_id
+            WHERE socios.organizacion_id = ? AND ingresos_socio.fecha >= ?`
+        )
+        .get(organizacionId, inicioDeHoyUTC()).n
+    : null;
+  return {
+    negocio: db.prepare('SELECT nombre FROM organizaciones WHERE id = ?').get(organizacionId).nombre,
+    hoy,
+    ventas: reporte.totales,
+    antes: reporteVentas(sumarDias(hoy, -7), sumarDias(hoy, -7), organizacionId).totales,
+    resultado: calcularResultado(hoy, hoy, organizacionId),
+    cobros: SQL_TABLERO_COBROS.all(hoy, hoy, organizacionId).map((c) => ({ nombre: c.nombre, importe: redondear2(c.importe) })),
+    masVendidos: reporte.productos,
+    socios: entradas === null ? null : { entradas },
+    pendiente: {
+      por_cobrar: deudaDelTablero(saldosPorOperacion('movimientos_cc_clientes', 'cliente_id', 'venta_id', 'ventas', organizacionId), hoy),
+      sin_stock: stock.filter((p) => p.estado_stock === 'sin_stock').length,
+      stock_bajo: stock.filter((p) => p.estado_stock === 'bajo').length
+    },
+    revisar: paraRevisar(organizacionId, hoy).length
+  };
+}
+
+// Devuelve si salió: sin movimiento no se manda, salvo el de prueba.
+async function mandarResumenDelDia({ organizacion_id: organizacionId, email }, hoy, { aunqueVacio = false } = {}) {
+  const datos = datosDelResumenDelDia(organizacionId, hoy);
+  if (!aunqueVacio && !huboMovimiento(datos)) return false;
+  const { asunto, ...cuerpo } = armarResumenDelDia({ ...datos, url: `${contactoPush()}/app#/dashboard` });
+  const { texto, html } = plantillaMail(cuerpo);
+  await mandarMail({ para: email, asunto, texto, html });
+  return true;
+}
+
+// Las personas de verdad (no la cuenta de una caja), con el mail confirmado,
+// en negocios abiertos que no son de ejemplo, cuya hora ya pasó hoy.
+const SQL_RESUMENES_PENDIENTES = db.prepare(
+  `SELECT usuario_organizaciones.usuario_id, usuario_organizaciones.organizacion_id, usuarios.email
+     FROM usuario_organizaciones
+     JOIN usuarios ON usuarios.id = usuario_organizaciones.usuario_id
+     JOIN organizaciones ON organizaciones.id = usuario_organizaciones.organizacion_id
+    WHERE usuario_organizaciones.resumen_hora IS NOT NULL AND usuario_organizaciones.resumen_hora <= ?
+      AND (usuario_organizaciones.resumen_enviado IS NULL OR usuario_organizaciones.resumen_enviado < ?)
+      AND usuario_organizaciones.activo = 1 AND usuario_organizaciones.rol = 'admin'
+      AND usuarios.baja IS NULL AND usuarios.caja_id IS NULL
+      AND usuarios.email IS NOT NULL AND usuarios.email_verificado IS NOT NULL
+      AND organizaciones.baja_pedida IS NULL AND organizaciones.ejemplo IS NULL`
+);
+const SQL_MARCAR_RESUMEN = db.prepare(
+  `UPDATE usuario_organizaciones SET resumen_enviado = ?
+    WHERE usuario_id = ? AND organizacion_id = ? AND (resumen_enviado IS NULL OR resumen_enviado < ?)`
+);
+
+let mandandoResumenes = false;
+async function mandarResumenesDelDia() {
+  if (mandandoResumenes || !mailConfigurado()) return;
+  mandandoResumenes = true;
+  try {
+    const hoy = fechaDeHoy();
+    for (const fila of SQL_RESUMENES_PENDIENTES.all(Number(HORA_DEL_NEGOCIO.format(new Date())) % 24, hoy)) {
+      if (!SQL_MARCAR_RESUMEN.run(hoy, fila.usuario_id, fila.organizacion_id, hoy).changes) continue;
+      try {
+        await mandarResumenDelDia(fila, hoy);
+      } catch (err) {
+        console.error(`[resumen del día] negocio ${fila.organizacion_id}:`, err?.message ?? err);
+      }
+    }
+  } finally {
+    mandandoResumenes = false;
+  }
+}
+
+function estadoDelResumen(usuario) {
+  const fila = db
+    .prepare(
+      `SELECT usuario_organizaciones.resumen_hora AS hora, usuarios.email, usuarios.email_verificado
+         FROM usuario_organizaciones JOIN usuarios ON usuarios.id = usuario_organizaciones.usuario_id
+        WHERE usuario_organizaciones.usuario_id = ? AND usuario_organizaciones.organizacion_id = ?`
+    )
+    .get(usuario.id, usuario.organizacion_id);
+  return {
+    hora: fila?.hora ?? null,
+    email: fila?.email ?? null,
+    email_verificado: Boolean(fila?.email_verificado),
+    mail_listo: mailConfigurado()
+  };
+}
+
+app.get('/api/resumen-dia', soloAdmin, (req, res) => {
+  res.json(estadoDelResumen(req.usuario));
+});
+
+app.put('/api/resumen-dia', soloAdmin, (req, res) => {
+  const hora = req.body?.hora ?? null;
+  if (hora !== null && !(Number.isInteger(hora) && hora >= 12 && hora <= 23)) {
+    throw new ErrorValidacion('Elegí una hora entre las 12 y las 23.');
+  }
+  db.prepare('UPDATE usuario_organizaciones SET resumen_hora = ? WHERE usuario_id = ? AND organizacion_id = ?').run(
+    hora,
+    req.usuario.id,
+    req.usuario.organizacion_id
+  );
+  res.json(estadoDelResumen(req.usuario));
+});
+
+// El de hoy, ahora mismo, aunque no haya habido movimiento: para ver cómo
+// llega. Uno por minuto por persona.
+const ultimoResumenDePrueba = new Map();
+app.post('/api/resumen-dia/probar', soloAdmin, async (req, res) => {
+  const estado = estadoDelResumen(req.usuario);
+  if (!estado.mail_listo) return res.status(409).json({ error: 'Este servidor todavía no tiene el mail configurado.' });
+  if (!estado.email || !estado.email_verificado) return res.status(409).json({ error: 'Confirmá tu mail en Mi cuenta primero.' });
+  const ahora = Date.now();
+  if (ahora - (ultimoResumenDePrueba.get(req.usuario.id) ?? 0) < 60_000) {
+    return res.status(429).json({ error: 'Ya te mandamos uno recién. Probá de nuevo en un minuto.' });
+  }
+  ultimoResumenDePrueba.set(req.usuario.id, ahora);
+  try {
+    await mandarResumenDelDia({ organizacion_id: req.usuario.organizacion_id, email: estado.email }, fechaDeHoy(), { aunqueVacio: true });
+  } catch (err) {
+    console.error('[resumen del día] prueba:', err?.message ?? err);
+    return res.status(502).json({ error: 'No se pudo mandar el mail. Probá de nuevo en un rato.' });
+  }
+  res.json({ email: estado.email });
+});
+
 /* ---------- La pantalla de entrada (hist. §144) ---------- */
 //
 // Dos pantallas para el ingreso, en la misma compu y con la misma sesión
@@ -31103,6 +31251,11 @@ setInterval(() => {
 // hora, además de al mirar los gastos, la tesorería o el Resumen.
 setTimeout(ponerTodosLosGastosFijosAlDia, 30_000).unref();
 setInterval(ponerTodosLosGastosFijosAlDia, 30 * 60 * 1000).unref();
+// El resumen del día por mail (hist. §238): cada 10 minutos, a quien ya le
+// tocó la hora (las pruebas lo apuran con NEXO_RESUMEN_CADA_MS).
+const RESUMEN_CADA_MS = Number(process.env.NEXO_RESUMEN_CADA_MS) || 10 * 60 * 1000;
+setTimeout(mandarResumenesDelDia, Math.min(60_000, RESUMEN_CADA_MS)).unref();
+setInterval(mandarResumenesDelDia, RESUMEN_CADA_MS).unref();
 // Las tiendas conectadas (CLAUDE.md §32): pedidos, stock y precio.
 setInterval(() => sincronizarTodas().catch((err) => console.error('[integraciones]', err)), SINCRONIZAR_CADA_MS).unref();
 

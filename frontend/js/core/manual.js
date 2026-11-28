@@ -168,7 +168,7 @@ const SECCIONES_ES = [
     grupo: "Empezar",
     titulo: "Notificaciones en el celular y la compu",
     pantalla: ["#/configuracion/notificaciones", "Configuración › Notificaciones"],
-    preguntas: ["cómo prendo las notificaciones", "me puede avisar cuando se acaba el stock", "cómo me entero de una venta online", "no me llegan las notificaciones"],
+    preguntas: ["cómo prendo las notificaciones", "me puede avisar cuando se acaba el stock", "cómo me entero de una venta online", "no me llegan las notificaciones", "qué hago para que me lleguen los avisos"],
     palabras: ["notificaciones", "notificacion", "alerta", "alertas", "push", "celular"],
     bloques: [
       "Nexo te puede avisar en el celular o en la compu aunque no lo tengas abierto.",
@@ -185,7 +185,25 @@ const SECCIONES_ES = [
       ] },
       "Los de stock, ventas online y pagos le llegan a quien administra el negocio. Cerrar sesión los apaga en ese aparato."
     ],
-    ver: ["celular"]
+    ver: ["celular", "resumen-dia"]
+  },
+  {
+    id: "resumen-dia",
+    grupo: "Empezar",
+    titulo: "El resumen del día por mail",
+    pantalla: ["#/configuracion/notificaciones", "Configuración › Notificaciones"],
+    preguntas: ["me puede mandar un resumen del día", "quiero recibir lo que vendí hoy por mail", "quiero el cierre del día en el mail", "cómo apago el mail del resumen"],
+    palabras: ["resumen", "diario", "mail", "correo", "cierre", "noche", "email"],
+    bloques: [
+      "Cada noche Nexo te manda un mail con lo que vendiste, contra el mismo día de la semana pasada, dónde entró la plata, los gastos, lo más vendido y lo que hay que mirar mañana: quién te debe, lo que se quedó sin stock y lo de **Para revisar**.",
+      { pasos: [
+        "Entrá a **Configuración › Notificaciones**.",
+        "En **El resumen del día por mail**, elegí **A qué hora** sale (de las 12 a las 23).",
+        "Con **Mandarme el de hoy** lo ves en el momento."
+      ] },
+      "Sale a tu mail de la cuenta, solo los días que hubo ventas, cobros o gastos. Es de quien administra el negocio, y cada uno elige el suyo. Para apagarlo, elegí **No mandarlo**."
+    ],
+    ver: ["notificaciones"]
   },
   {
     id: "whatsapp",

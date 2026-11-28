@@ -11,7 +11,7 @@
 
 - Al cerrar una etapa, se hacen tres cosas:
   - su relato completo se agrega al final de `docs/proyecto/handoff-historico.md` con el
-    siguiente número (hoy el último es §237);
+    siguiente número (hoy el último es §238);
   - acá se actualizan "Estado actual" y "Qué sigue";
   - si cambió alguna decisión vigente, se actualiza también esa lista.
 - Nunca apilar secciones "Última etapa" en este archivo: así fue como llegó a
@@ -411,12 +411,21 @@ publicar** (commiteado en `solla`).
 el nombre de su cuenta. Test en `tablero`; `npm test` 583 de 583. **Sin
 publicar** (commiteado en `solla`, con §236).
 
+**28 de noviembre, hist. §238: el resumen del día por mail** (punto 10 del
+plan). Configuración › Notificaciones: cada admin elige a qué hora le llega
+(12 a 23, apagado de partida) y "Mandarme el de hoy". Sale solo los días con
+movimiento, una vez, con la comparación contra el mismo día de la semana
+pasada (como Square). Esquema aditivo en `usuario_organizaciones`
+(`resumen_hora`, `resumen_enviado`). `backend/resumen-dia.js`, test
+`resumen-dia`. **Sin publicar** (commiteado en `solla`, con §236 y §237).
+Por WhatsApp no: pide la API de Meta (§40).
+
 **Lo que sigue (próxima sesión):** en Morro, apagar el ingreso y borrar lo de
 prueba que pase el usuario. Después, el usuario revisa los cinturones y dice qué
 cambiar ("mañana seguimos y vemos qué cambiar"). Cargar los cinturones del dojo real (Morro: prender Cinturones, armar BJJ y cargar a
 los que ya venían, con lo que pase el profe). Que el usuario mire "¿Cómo te
-cobran?" con un negocio nuevo. Publicar §236 y §237 cuando el usuario lo pida. Si da, el punto
-10 (el resumen del día por WhatsApp o mail). Y lo que el usuario vea al probar
+cobran?" con un negocio nuevo. Publicar §236, §237 y §238 cuando el usuario lo pida. Que el usuario pruebe
+el resumen del día con su mail en el servidor. Y lo que el usuario vea al probar
 los puntos en el mostrador y lo de §224 en su iPhone.
 
 **19 de noviembre, hist. §205 (publicado, PR #106):** en Planes se elimina un plan que nunca hizo
@@ -2770,7 +2779,7 @@ datos reales; la demo no la necesita.
    compra y puntos);
    ~~"Para revisar" en el Resumen~~ (hecho, hist. §213); ~~gastos
    fijos que se repiten~~ (hecho, hist. §214).
-10. Si da: **el resumen del día** por WhatsApp o mail, y **vender sin
+10. Si da: ~~**el resumen del día**~~ (hecho por mail, hist. §238), y **vender sin
     conexión** (de Praxia; detalle en "Para más adelante": choca con §39 y
     sin internet no hay CAE).
 Es mucho para dos o tres semanas: si no entra todo, se corta desde abajo.

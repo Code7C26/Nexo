@@ -175,7 +175,68 @@ botonApagar.addEventListener("click", async () => {
   }
 });
 
-registrar("pintar:notificaciones", pintar);
+/* ---------- El resumen del día por mail (hist. §238) ---------- */
+
+// No depende del aparato: es de la persona en este negocio, y solo del admin
+// (son los números del Resumen).
+const resumenHora = document.getElementById("resumenDiaHora");
+const resumenEstado = document.getElementById("resumenDiaEstado");
+const resumenProbar = document.getElementById("resumenDiaProbar");
+const resumenIcono = document.getElementById("resumenDiaIcono");
+
+resumenHora.innerHTML = [
+  `<option value="">${esc("No mandarlo")}</option>`,
+  ...Array.from({ length: 12 }, (_, i) => `<option value="${i + 12}">${esc(`A las ${i + 12}`)}</option>`)
+].join("");
+
+let puedeProbar = false;
+function pintarEstadoDelResumen(r) {
+  puedeProbar = r.mail_listo && r.email_verificado;
+  resumenHora.value = r.hora === null ? "" : String(r.hora);
+  resumenIcono.classList.toggle("notif-icono-on", r.hora !== null);
+  resumenProbar.disabled = !puedeProbar;
+  if (!r.mail_listo) resumenEstado.textContent = "Este servidor todavía no tiene el mail configurado: por ahora no sale.";
+  else if (!r.email || !r.email_verificado) resumenEstado.textContent = "Confirmá tu mail en Mi cuenta para recibirlo.";
+  else if (r.hora === null) resumenEstado.textContent = `Apagado. Te llegaría a ${r.email}.`;
+  else resumenEstado.textContent = `Te llega a ${r.email} a las ${r.hora}, los días que hubo ventas, cobros o gastos.`;
+}
+
+async function pintarResumen() {
+  if (!esAdmin()) return;
+  pintarEstadoDelResumen(await api("/api/resumen-dia", { error: "No se pudo cargar el resumen del día." }));
+}
+
+resumenHora.addEventListener("change", async () => {
+  resumenHora.disabled = true;
+  try {
+    const hora = resumenHora.value === "" ? null : Number(resumenHora.value);
+    pintarEstadoDelResumen(
+      await api("/api/resumen-dia", { method: "PUT", body: { hora }, error: "No se pudo guardar la hora del resumen." })
+    );
+    avisar(hora === null ? "Listo: ya no te llega el resumen del día." : `Listo: el resumen te llega a las ${hora}.`, "ok");
+  } catch {
+    await pintarResumen().catch(() => {});
+  } finally {
+    resumenHora.disabled = false;
+  }
+});
+
+resumenProbar.addEventListener("click", async () => {
+  resumenProbar.disabled = true;
+  try {
+    const { email } = await api("/api/resumen-dia/probar", { method: "POST", error: "No se pudo mandar el resumen." });
+    avisar(`Mandado a ${email}: en un rato te llega.`, "ok");
+  } catch {
+    // api() ya avisó qué pasó.
+  } finally {
+    resumenProbar.disabled = !puedeProbar;
+  }
+});
+
+registrar("pintar:notificaciones", () => {
+  pintarResumen().catch(() => {});
+  return pintar();
+});
 
 /* ---------- Al entrar y al tocar un aviso ---------- */
 

@@ -837,6 +837,21 @@ export const SECCIONES_EN = {
       "Stock, online sales and payment alerts go to whoever runs the business. Logging out turns them off on that device."
     ]
   },
+  "resumen-dia": {
+    titulo: "The daily summary by email",
+    pantalla: "Settings › Notifications",
+    preguntas: ["can it send me a daily summary", "how do i get today's sales by email", "i want the end of day by email", "how do i turn off the summary email"],
+    palabras: ["summary", "daily", "email", "mail", "close", "night", "report"],
+    bloques: [
+      "Every night you get an email with what you sold, compared with the same day last week, where the money came in, the expenses, the best sellers and what to check tomorrow: who owes you, what ran out of stock and what's in **To review**.",
+      { pasos: [
+        "Go to **Settings › Notifications**.",
+        "In **The daily summary by email**, choose **At what time** it arrives (from 12 to 23).",
+        "With **Send me today's** you see how it arrives."
+      ] },
+      "It goes to your account email, only on days with sales, payments or expenses. It's for whoever runs the business, and each one picks their own. To turn it off, choose **Don't send it**."
+    ]
+  },
   whatsapp: {
     titulo: "Recording through WhatsApp",
     pantalla: "Settings › WhatsApp",

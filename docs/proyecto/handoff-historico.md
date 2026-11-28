@@ -16151,3 +16151,42 @@ debería ir por los cobros y no por las cuentas.
 - Test nuevo en `tablero` (débito y banco sin medio) y el de las piezas espera
   "Efectivo". `npm test` 583 de 583, lint e i18n. Sin esquema. No se miró en
   el navegador (la dona no cambia, solo los nombres).
+
+
+## §238 — El resumen del día por mail (28 de noviembre de 2026)
+
+Punto 10 del plan ("si da: el resumen del día"), de lo que tiene Praxia.
+Investigado antes en `docs/investigaciones/investigacion-resumen-del-dia.md`
+(Square lo manda solo los días con ventas y compara contra el mismo día de la
+semana pasada; Shopify y Loyverse no lo traen).
+- **Configuración › Notificaciones** suma la tarjeta "El resumen del día por
+  mail" (solo admin): **A qué hora** (No mandarlo, o de las 12 a las 23) y
+  **Mandarme el de hoy**. Es de cada persona en cada negocio, apagado de
+  partida. Sin el mail configurado en el servidor o sin el mail confirmado, lo
+  dice y no deja probar.
+- **Esquema (aditivo):** `usuario_organizaciones.resumen_hora` (NULL = no lo
+  pidió, CHECK 12–23) y `resumen_enviado` (último día que salió). Lo de antes,
+  apagado.
+- **`backend/resumen-dia.js`** arma las frases sin tocar la base, como
+  `consultas.js`: ventas con la comparación contra el mismo día de la semana
+  pasada, "Cómo te fue" (ventas, ticket, costo, ganancia bruta y gastos con su
+  %, lo que quedó o se perdió), dónde entró la plata por medio de cobro (§237),
+  lo más vendido, las entradas de socios y "Para mirar mañana" (te deben, sin
+  stock, quedan pocos, Para revisar). Los números salen de `server.js`
+  (`datosDelResumenDelDia`) con las funciones del Resumen.
+- **La tarea** (`mandarResumenesDelDia`) corre cada 10 minutos
+  (`NEXO_RESUMEN_CADA_MS` en las pruebas): a cada admin real (no la cuenta de
+  una caja), con el mail confirmado, en negocios abiertos y que no son de
+  ejemplo, cuya hora ya pasó y que hoy no lo recibió. Marca el día antes de
+  mandar (no se repite aunque se reinicie) y no manda los días sin ventas,
+  cobros ni gastos. Sale de la casilla de Nexo (§218).
+- `plantillaMail` suma `bloques` (tablas de nombre y valor). Rutas
+  `GET`/`PUT /api/resumen-dia` y `POST /api/resumen-dia/probar` (uno por minuto),
+  admin en `permisos.js`. Manual: "El resumen del día por mail" (y su inglés);
+  a "Notificaciones" se le sumó una pregunta para que la siga encontrando.
+- Test nuevo `resumen-dia` (4 casos, con una zona horaria donde ya pasaron
+  las 12). Lint, i18n y `verificar-migracion` (24 de 24). Probado con
+  Playwright en la compu y a 390 px, y el HTML del mail en Chrome.
+- **Por WhatsApp no:** escribir primero pide la API de WhatsApp Business,
+  plantillas aprobadas y el costo de Meta (§40). Quedan para después el
+  resumen semanal o mensual y mandarlo a otra persona (un socio, el contador).

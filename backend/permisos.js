@@ -306,6 +306,10 @@ export const RUTAS_PERMISOS = {
   'POST /api/notificaciones/suscripcion': 'ambos',
   'POST /api/notificaciones/apagar': 'ambos',
   'POST /api/notificaciones/probar': 'ambos',
+  // El resumen del día por mail (hist. §238): los números del Resumen.
+  'GET /api/resumen-dia': 'admin',
+  'PUT /api/resumen-dia': 'admin',
+  'POST /api/resumen-dia/probar': 'admin',
   'POST /api/socios/entrada': 'ambos',
   // El ingreso por clase (hist. §228): la pantalla de entrada usa la sesión
   // del negocio, de cualquier rol. Marcar a un socio como profe, del admin.

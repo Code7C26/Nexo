@@ -150,12 +150,20 @@ const escaparHtml = (texto) =>
 // { texto, url }; `codigo`, uno de los que se tipean en Nexo (hist. §108), que
 // va grande y separado para leerlo de un vistazo. `marca` va arriba y al
 // final: Nexo, o el negocio cuando sale desde su propio mail (hist. §187).
-export function plantillaMail({ titulo, parrafos, codigo, boton, pie, marca = 'Nexo' }) {
+// `bloques` (el resumen del día, hist. §238) son tablas cortas después de los
+// párrafos: { titulo, filas: [{ nombre, valor }], nota }.
+export function plantillaMail({ titulo, parrafos, bloques = [], codigo, boton, pie, marca = 'Nexo' }) {
   const pieTexto = pie ?? 'Si no fuiste vos, podés ignorar este mail.';
   const texto = [
     titulo,
     '',
     ...parrafos.flatMap((p) => [p, '']),
+    ...bloques.flatMap((b) => [
+      b.titulo.toUpperCase(),
+      ...b.filas.map((f) => `${f.nombre}: ${f.valor}`),
+      ...(b.nota ? [b.nota] : []),
+      ''
+    ]),
     ...(codigo ? [codigo, ''] : []),
     ...(boton ? [`${boton.texto}: ${boton.url}`, ''] : []),
     pieTexto,
@@ -168,6 +176,17 @@ export function plantillaMail({ titulo, parrafos, codigo, boton, pie, marca = 'N
 <div style="padding:24px">
 <h1 style="margin:0 0 16px;font-size:20px">${escaparHtml(titulo)}</h1>
 ${parrafos.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.5">${escaparHtml(p)}</p>`).join('\n')}
+${bloques
+  .map(
+    (b) => `<h2 style="margin:24px 0 8px;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:#555">${escaparHtml(b.titulo)}</h2>
+<table role="presentation" style="width:100%;border-collapse:collapse;font-size:15px">${b.filas
+      .map(
+        (f) =>
+          `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${escaparHtml(f.nombre)}</td><td style="padding:6px 0 6px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap;font-weight:bold">${escaparHtml(f.valor)}</td></tr>`
+      )
+      .join('')}</table>${b.nota ? `\n<p style="margin:8px 0 0;font-size:13px;color:#555">${escaparHtml(b.nota)}</p>` : ''}`
+  )
+  .join('\n')}
 ${
   codigo
     ? `<p style="margin:20px 0;padding:16px;background:#f5f5f5;border-radius:8px;text-align:center;font-size:32px;font-weight:bold;letter-spacing:8px;font-family:'Courier New',monospace">${escaparHtml(codigo)}</p>`

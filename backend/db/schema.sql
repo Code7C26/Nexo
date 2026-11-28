@@ -1715,6 +1715,11 @@ CREATE TABLE IF NOT EXISTS usuario_organizaciones (
   -- secciones de arriba de todo, en orden, y las escondidas. NULL = el de
   -- siempre (frontend/js/core/menu.js).
   menu TEXT,
+  -- El resumen del día por mail (hist. §238): a qué hora le llega a esta
+  -- persona (12 a 23, en la zona del negocio; NULL = no lo pidió) y el último
+  -- día que salió, para mandarlo una vez por día.
+  resumen_hora INTEGER CHECK (resumen_hora IS NULL OR resumen_hora BETWEEN 12 AND 23),
+  resumen_enviado TEXT,
   PRIMARY KEY (usuario_id, organizacion_id)
 );
 CREATE INDEX IF NOT EXISTS idx_usuario_organizaciones_org ON usuario_organizaciones(organizacion_id);
