@@ -36,7 +36,8 @@ optimizar procesos clave como:
 - Tesorería, gastos y facturación
 - Reportes y dashboard de rentabilidad
 - Punto de venta de mostrador con turno de caja
-- CRM, trabajos, abonos y socios con cuotas, según el tipo de negocio
+- CRM, trabajos, abonos, socios con cuotas, clases y cinturones, según el
+  tipo de negocio
 
 Todo en un solo sistema que se adapta al tipo de negocio (comercio,
 emprendimiento, tienda online, carnicería, verdulería, kiosco, servicios,
@@ -135,7 +136,7 @@ Los dos corren en GitHub Actions en cada PR (`.github/workflows/ci.yml`).
 ```plaintext
 /Nexo
 ├── /backend   → servidor Express, esquema y acceso a datos SQLite
-│   ├── server.js       → rutas de la API (un solo archivo, ~21.000 líneas)
+│   ├── server.js       → rutas de la API (un solo archivo, ~31.000 líneas)
 │   ├── permisos.js     → tabla versionada de permisos por rol y endpoint
 │   ├── perfiles.js     → tipos de negocio y módulos que trae cada uno
 │   ├── planes.js       → planes de Nexo (precios y topes)
@@ -167,7 +168,7 @@ Los dos corren en GitHub Actions en cada PR (`.github/workflows/ci.yml`).
   puede leer sin cuenta entrando a un
   [negocio de ejemplo](https://nexosystem.duckdns.org/app#/probar).
 - **Reglas de negocio y arquitectura:** [`CLAUDE.md`](CLAUDE.md), con cada
-  decisión numerada (§1 a §39) y citada desde el código.
+  decisión numerada (§1 a §40) y citada desde el código.
 - **Estado y decisiones, sesión a sesión:** [`handoff.md`](handoff.md), y el
   relato completo de cada etapa en
   [`docs/proyecto/handoff-historico.md`](docs/proyecto/handoff-historico.md).
@@ -189,8 +190,8 @@ Los dos corren en GitHub Actions en cada PR (`.github/workflows/ci.yml`).
 🚧 En desarrollo activo y **publicado** en https://nexosystem.duckdns.org
 (sin indexar en buscadores hasta cerrar los textos legales). El MVP original
 (`CLAUDE.md §25`) está completo: es un sistema funcional de punta a punta, no
-un prototipo. Lo cubren 319 tests automáticos (`npm test`) que corren en cada
-Pull Request junto con el lint.
+un prototipo. Lo cubren 576 tests automáticos (`npm test`, en 79 archivos) que
+corren en cada Pull Request junto con el lint.
 
 **Construido y funcionando:**
 - Productos y servicios con atributos y variantes, unidades fraccionables (kg,
@@ -200,12 +201,27 @@ Pull Request junto con el lint.
   proveedor), con costo promedio ponderado y prorrateo de costos adicionales.
 - Clientes, proveedores y sus cuentas corrientes, con vencimientos y aging.
 - Tesorería, gastos, presupuestos y facturación de monto simple.
-- **Punto de venta** de mostrador: lector de código de barras o cámara, cobro
-  con varios medios y turno de caja con arqueo.
-- **Tipos de negocio** (comercio, emprendimiento, carnicería, verdulería,
-  kiosco, servicios, gimnasio) y funciones que se suman o se sacan: CRM con
-  embudo de consultas, trabajos con agenda, abonos mensuales, y socios con
-  planes, cuotas e ingreso.
+- **Punto de venta** de mostrador: lector de código de barras, cámara o
+  etiqueta de balanza, ofertas solas, descuento a mano, cobro con los medios
+  del negocio (con sus comisiones y cuotas), factura A, B o C y ticket de 80 mm
+  al cobrar, y turno de caja con arqueo, gastos de caja y cobros a cuenta.
+- **Sucursales** con su depósito y sus cajas, y el **cierre de caja** del día
+  y del mes. La compu de la caja tiene su cuenta y los empleados atienden con
+  su PIN, con horarios y fichaje.
+- **Tipos de negocio** (comercio, emprendimiento, tienda online, carnicería,
+  verdulería, kiosco, servicios, gimnasio) y funciones que se suman o se
+  sacan: CRM con embudo de consultas, trabajos con agenda, abonos mensuales, y
+  socios con planes, combos, cuotas e ingreso con DNI.
+- **Gimnasio:** la grilla de clases con sus profes, la asistencia por clase
+  (con suplentes) y los cinturones y grados de artes marciales, con los
+  alumnos listos para graduar.
+- **Puntos y premios** para clientes, **ventas en cuotas** con financiación
+  propia y **gastos fijos** que se anotan solos cada mes.
+- **Recordatorios por WhatsApp** de deudas y cuotas, con el mensaje armado.
+- **Lo que ya tenías:** productos, clientes y proveedores desde la planilla
+  del negocio (.xlsx o CSV), y los socios que ya venían, con su cuota y su
+  deuda.
+- **Logo y colores** del negocio en el menú, la factura y el ticket.
 - **Multi-empresa:** varios negocios por instalación con los datos aislados,
   y varios negocios por cuenta con su rol en cada uno.
 - **Cuentas:** se entra con el mail (confirmado con un código), se invita a
@@ -235,18 +251,20 @@ Pull Request junto con el lint.
   **por WhatsApp**, siempre con confirmación humana antes de ejecutar. La IA
   propone y nunca escribe en la base (`backend/interprete.js` ni siquiera la
   importa). Las preguntas de cómo se usa Nexo las contesta con el manual, en
-  el navegador y sin la IA.
+  el navegador y sin la IA, y las de los números ("¿cuánto vendí este mes?",
+  "¿quién me debe?") con los mismos datos del Resumen.
 - **Manual de uso** dentro de la app (Configuración › Ayuda), con buscador.
 - IVA discriminado por renglón, letra de comprobante automática, libro IVA, y
-  factura electrónica con CAE de ARCA en el ambiente de homologación.
+  factura electrónica con CAE de ARCA en el ambiente de homologación, que se
+  manda por mail desde el Gmail del negocio.
 - **Panel de la plataforma** para quien administra Nexo: las cuentas, los
   negocios y cómo crecen, sin ver los datos de ningún negocio.
 
 **Todavía no construido**, para no prometer de más (roadmap real en
 `CLAUDE.md §38`): facturación electrónica en producción (hoy, homologación de
-ARCA), la retención de Mercado Pago, preguntas al asistente sobre los números
-del negocio, publicar desde Nexo en Mercado Libre, notificaciones push y
-entrar con Google.
+ARCA), la retención de Mercado Pago, permisos por sección, vender sin
+conexión, publicar desde Nexo en Mercado Libre, notificaciones push y entrar
+con Google.
 
 ## 🗺️ Roadmap
 
@@ -257,14 +275,14 @@ autorización para empezarla (`CLAUDE.md §27`).
 | Etapa | Qué | Estado |
 |---|---|---|
 | A | Multi-empresa (`organizacion_id`, aislamiento, alta de negocios) | Hecha, con varios negocios por cuenta |
-| B | Modularizar `app.js` por dominio + PWA | PWA hecha; la modularización sigue en curso (28 dominios ya están en `frontend/js/dominios/`) |
+| B | Modularizar `app.js` por dominio + PWA | PWA hecha; la modularización sigue en curso (46 módulos ya están en `frontend/js/dominios/`) |
 | C | IVA discriminado y categoría fiscal | Hecha (falta la retención de Mercado Pago) |
 | D | Punto de venta (POS) y turno de caja | Hecha |
 | E | Facturación electrónica ARCA (homologación → producción) | Homologación hecha; falta producción |
 | F | Perfiles de rubro y unidad de medida fraccionable | Hecha |
 | G | Integraciones: Mercado Libre, Tienda Nube, Mercado Pago | Hecha |
 | H | Reportes avanzados y dashboard por rubro | En curso: Resumen personalizable con preset por tipo de negocio y Venta online |
-| I | IA: voz y WhatsApp | Hecha; faltan las preguntas sobre los números |
+| I | IA: voz, WhatsApp y preguntas sobre los números | Hecha; falta la app de Meta para el WhatsApp real |
 | J | Producción básica: recetas, producir, packaging | En curso: falta "¿cuántas puedo hacer?" |
 
 Respaldos: cada arranque del servidor respalda la base antes de abrirla (con

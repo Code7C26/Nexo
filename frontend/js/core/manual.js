@@ -530,7 +530,8 @@ const SECCIONES_ES = [
       { lista: [
         "**Anular una venta**: si quien atiende no es encargado, la autoriza un encargado con su PIN.",
         "**Entrar con mi cuenta**: desde la caja, el dueño entra a su cuenta; al salir, la compu vuelve a ser la caja.",
-        "**Desvincular**: desde tu cuenta, en el mismo lugar del punto de venta."
+        "**Desvincular**: desde tu cuenta, en el mismo lugar del punto de venta. Corta todas las compus de esa caja.",
+        "**Dejar de usar esta compu como caja**: en el menú de tu cuenta (tu nombre, abajo a la izquierda). Saca solo esta compu y deja las demás como estaban."
       ] }
     ],
     ver: ["horarios", "turno-mostrador", "punto-de-venta"]
@@ -809,7 +810,8 @@ const SECCIONES_ES = [
     palabras: ["cuenta", "corriente", "deuda", "deudas", "debe", "deben", "debo", "saldo", "vencimiento", "vencidas", "cobrar", "pagar", "fiado", "plata"],
     bloques: [
       "En **Cuentas corrientes** tenés dos listas: **Por cobrar** (lo que te deben tus clientes) y **Por pagar** (lo que les debés a tus proveedores), con lo vencido y lo que está por vencer.",
-      "El saldo sale de las ventas, compras, cobros y pagos que cargaste: no se edita a mano. Para bajar una deuda, cargá el cobro o el pago."
+      "El saldo sale de las ventas, compras, cobros y pagos que cargaste: no se edita a mano. Para bajar una deuda, cargá el cobro o el pago.",
+      "**Recordar** abre WhatsApp con el mensaje de la deuda ya escrito. Cuando volvés, Nexo pregunta **¿Lo mandaste?**: si decís que sí, queda anotado (\"Le recordaste hace 3 días\"). El filtro **Hace más de un mes** muestra las deudas más viejas. Los mensajes se cambian en Configuración › Mensajes de WhatsApp."
     ],
     ver: ["cobrar", "pagar-proveedor"]
   },
@@ -1129,7 +1131,8 @@ const SECCIONES_ES = [
       "En **Cuotas** ves las del mes: cuánto cobraste, cuánto falta y cuánto está vencido, y cobrás cada una de un toque con el medio con que paga (efectivo, débito, crédito, transferencia: los de **Configuración › Medios de cobro**). **Otro importe** sirve para un pago parcial o el QR de Mercado Pago. Las cuotas no aparecen en **Ventas**, que queda para lo que vendés en el mostrador.",
       "Si a un socio le sumás un plan a mitad de mes, la primera vez paga solo los días que faltan hasta el vencimiento de su cuota, y desde ahí va en la misma cuota.",
       "En el **Resumen**, la pieza **Socios y cuotas** muestra los socios activos, las altas y las bajas, lo cobrado de cuotas aparte de las ventas del mostrador, las entradas por día y los que no vienen.",
-      "En **Ingreso**, la recepción busca al socio cuando llega: Nexo avisa si debe la cuota.",
+      "En **Ingreso**, la recepción busca al socio cuando llega: Nexo avisa si debe la cuota. Si no tenés compu en la entrada, apagá **Ingreso de socios** en Configuración → Funciones: se van el Ingreso y la pantalla de entrada, y los cinturones cuentan solo el tiempo.",
+      "En **Cuotas**, una cuota vencida tiene **Recordar**: abre WhatsApp con el mensaje armado y, si decís que lo mandaste, queda anotado.",
       "Un **combo** baja el precio cuando el socio combina planes: con un porcentaje, o con un **precio fijo por mes** (BJJ + MMA a $80.000). También puede bajar un solo plan si el socio hace además alguno de otros: el funcional a mitad de precio si hace alguna marcial.",
       "En **Socios**, el filtro **No vienen** muestra a los activos que hace dos semanas o más no entran, para llamarlos antes de que se den de baja. De alguien que ya venía, en el alta se carga la última vez que vino.",
       "**Parece que dejaron** junta a los que hace un mes no vienen y no pagaron la cuota de un mes que no vinieron: lo más común es que hayan dejado sin avisar. Nexo no los da de baja solo: en la ficha elegís darlo de baja borrando esa deuda o dejándola. Si vuelve, se lo reactiva y paga desde ese día."
@@ -1174,7 +1177,7 @@ const SECCIONES_ES = [
     bloques: [
       "Para artes marciales: el cinturón y los grados de cada alumno, las clases que lleva y quién está listo para graduarse. Primero prendé **Cinturones** en Configuración → Funciones (va con Socios y cuotas).",
       { pasos: [
-        "En **Cinturones**, elegí la actividad y empezá con una lista armada (BJJ adultos, BJJ chicos, judo o karate) o de cero. Cada cinturón tiene sus grados y cómo se sube: **por clases** (las clases en ese cinturón, que Nexo reparte entre sus grados y el paso al siguiente) o **por tiempo** (cada cuánto un grado, como el negro de BJJ, cada 3 años). Ordenalos arrastrando desde las tres rayas.",
+        "En **Cinturones**, elegí la actividad y empezá con una lista armada (BJJ adultos, BJJ chicos, judo o karate) o de cero. Cada cinturón tiene sus grados y cómo se sube: **por clases** (las clases en ese cinturón, que Nexo reparte entre sus grados y el paso al siguiente) o **por tiempo** (cada cuánto un grado, como el negro de BJJ, cada 3 años). Con **Distinto en cada grado** ponés un tiempo para cada paso. Ordenalos arrastrando desde las tres rayas.",
         "Tocá **Cargar los que ya venían**: el cinturón de cada uno, desde cuándo lo tiene y cuántas clases lleva desde su último ascenso. Nexo sigue contando desde ahí.",
         "Las clases se cuentan solas con la lista de cada clase (la pantalla de entrada o la clase en **Clases**). Cuando alguien llega a lo que pide su próximo paso, aparece en **Listos para graduar** y en el Resumen.",
         "Marcá a los que gradúes, poné la fecha del examen y tocá **Graduar**. También se gradúa de a uno desde la ficha del socio."
@@ -1328,7 +1331,7 @@ const SECCIONES_ES = [
         "Para la contraseña escribís la actual y la nueva dos veces. Para el mail, el nuevo y tu contraseña, y después el código que te mandamos a ese mail.",
         "Al terminar volvés solo a Mi cuenta."
       ] },
-      "Ahí también cerrás la sesión en este aparato.",
+      "Tocando tu nombre, abajo a la izquierda (en el celular, en \"Más\"), se abre el menú de tu cuenta: Mi cuenta, Configuración, el tema claro u oscuro, **Avisar un problema**, **Entrar con otra cuenta** y **Cerrar sesión**.",
       "Si te olvidaste la contraseña, en la pantalla de ingreso tocá **¿Te olvidaste la contraseña?**: te llega un enlace por mail para elegir una nueva."
     ]
   },
