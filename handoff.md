@@ -2785,8 +2785,11 @@ datos reales; la demo no la necesita.
 Es mucho para dos o tres semanas: si no entra todo, se corta desde abajo.
 Después de presentar, revisar los planes con lo nuevo: Praxia suma precio por
 cada sucursal y cada caja (`plan-para-vender.md`, punto 7).
-Y en la presentación: completar la 33, recortar las capturas de la 14 a la 26
-para el tele y la captura del chat de WhatsApp de la 19.
+Y en la presentación: completar la 33 (faltan los negocios reales: nombre,
+rubro y ciudad, los pasa el usuario), ~~recortar las capturas de la 14 a la 26
+para el tele~~ (hecho el 28 de noviembre: las de la 14, 15, 16, 18, 23, 25 y 26
+van sin el menú, en `capturas/*-tele.webp`; los originales siguen para los
+carruseles) y la captura del chat de WhatsApp de la 19 (la saca el usuario).
 
 **Para más adelante (lista del usuario del 16 de noviembre, más lo que sumé
 yo).** Sin orden fijo; cada uno se planifica al arrancarlo:
