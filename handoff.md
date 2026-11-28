@@ -2793,10 +2793,9 @@ cada sucursal y cada caja (`plan-para-vender.md`, punto 7).
   imprenta) y `Tarjetas para imprimir — Nexo.pdf` (A4 con 10 por cara y
   marcas de corte, doble faz por el borde largo, al 100 %).
 - **Los negocios de ejemplo con lo nuevo** (`backend/negocios-de-ejemplo.js`):
-  Gimnasio Fuerza trae Jiu-jitsu con cinturones de BJJ (Agustina Pérez y
-  Lautaro Bustos, listos para graduar), lista en las clases de estas semanas
+  Gimnasio Fuerza trae lista en las clases de estas semanas
   (el miércoles pasado de Funcional lo dio Gonza de suplente), los profes con
-  PIN para fichar (Vale 1111, Gonza 2222, Euge 3333, Pato 4444, Leo 5555) y el
+  PIN para fichar (Vale 1111, Gonza 2222, Euge 3333, Pato 4444) y el
   alquiler y la luz como gastos fijos (la luz queda "para cargar"). Lola trae
   puntos y premios (Valentina Ríos tiene 79 puntos: canjea el 10 %), el jean y
   el buzo en 3 cuotas propias y un jean en cuotas a Julieta Molina. Los demás,
@@ -2811,7 +2810,9 @@ cada sucursal y cada caja (`plan-para-vender.md`, punto 7).
 quedan como están (hay subtítulos); el ticket no se imprime (no hay impresora
 térmica): se muestra que sale para imprimir; la captura del chat de WhatsApp
 de la 19 no es necesaria (si puede, la hace él); los negocios reales de la 33
-los va completando él.
+los va completando él. **Los cinturones no van en la presentación ni en la
+demo** (los usa por ahora en su gimnasio y se presentan más adelante): se
+sacaron del Gimnasio Fuerza de ejemplo y de la guía.
 
 Y en la presentación: completar la 33 (faltan los negocios reales: nombre,
 rubro y ciudad, los pasa el usuario), ~~recortar las capturas de la 14 a la 26

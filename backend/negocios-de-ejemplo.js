@@ -11,8 +11,6 @@
 // el circuito completo: punto de venta con la caja abierta, ventas cobradas,
 // presupuestos, trabajos y socios.
 
-import { PLANTILLAS_GRADOS } from '../frontend/js/core/grados.js';
-
 // La dirección y el teléfono dan por hecho "Completá los datos de tu negocio"
 // en la guía de Primeros pasos, y salen en los presupuestos. `muestra` es lo
 // que se ve al elegirlo en "Probar sin registrarse".
@@ -34,7 +32,7 @@ export const NEGOCIOS = {
   gimnasio: {
     nombre: 'Gimnasio Fuerza',
     rubro: 'gimnasio',
-    muestra: 'Socios, cuotas del mes, clases con asistencia, cinturones y la barra',
+    muestra: 'Socios, cuotas del mes, clases con asistencia y la barra',
     datos: { direccion: 'Av. Vélez Sarsfield 2150, Córdoba', telefono: '351 466-1100' },
     armar: armarGimnasio
   },
@@ -707,48 +705,9 @@ async function armarGimnasio(n) {
     nota: 'Vale estaba enferma'
   });
 
-  // Jiu-jitsu con cinturones (hist. §230, §234): la lista de BJJ adultos con
-  // las clases que pide cada cinturón, los alumnos con el que traían y lo que
-  // vinieron estas semanas. Dos quedan listos para graduar.
-  await n.api.put('/api/negocio', { modulos: [...new Set([...(await n.api.get('/api/negocio')).modulos, 'grados'])] });
-  const leo = await profe('Leo Martínez', '5555');
-  const bjj = await actividad('Jiu-jitsu', 'violeta');
-  const bjjClases = [
-    ...(await clase(bjj, [0, 2], '20:30', '22:00', [leo], { cupo: 20 })),
-    ...(await clase(bjj, [5], '11:30', '13:00', [leo], { detalle: 'Open mat' }))
-  ];
-  const planBjj = await n.api.post('/api/planes-socio', { nombre: 'Jiu-jitsu', opciones: [{ meses: 1, precio: 30000 }] });
-  const clasesPorCinturon = { Blanco: 80, Azul: 160, Violeta: 200, Marrón: 200 };
-  const { grados } = await n.api.put(`/api/actividades/${bjj}/grados`, {
-    grados: PLANTILLAS_GRADOS.bjj.grados.map((g) => (clasesPorCinturon[g.nombre] ? { ...g, clases_cinturon: clasesPorCinturon[g.nombre] } : g))
-  });
-  const cinturon = (nombre) => grados.find((g) => g.nombre === nombre).id;
-  // [nombre, cinturón, grados, clases que ya llevaba en ese grado]. Cada paso
-  // del blanco pide 16 clases y cada uno del azul, 32.
-  const alumnos = [
-    ['Lautaro Bustos', 'Blanco', 2, 12],
-    ['Agustina Pérez', 'Azul', 1, 29],
-    ['Joaquín Rivero', 'Blanco', 0, 0],
-    ['Micaela Díaz', 'Violeta', 3, 10],
-    ['Santiago Ledesma', 'Blanco', 4, 1],
-    ['Bruno Cáceres', 'Marrón', 1, 15]
-  ];
-  const deBjj = [];
-  for (const [i, [nombre, nombreCinturon, raya, clasesAntes]] of alumnos.entries()) {
-    const socio = await n.api.post('/api/socios', {
-      cliente: { nombre, documento: String(35200000 + i * 418277), telefono: `351 7${n.r.entre(10, 99)}-${n.r.entre(1000, 9999)}` },
-      planes: [{ opcion_id: planBjj.opciones[0].id }],
-      fecha_alta: diasAtras(40)
-    });
-    await n.api.post(`/api/socios/${socio.id}/cobros`, { cuenta_tesoreria_id: n.r.chance(0.5) ? n.caja.id : n.mp.id });
-    deBjj.push({ id: socio.id, paso: { socio_id: socio.id, grado_id: cinturon(nombreCinturon), raya, fecha: diasAtras(40), clases_antes: clasesAntes } });
-  }
-  await n.api.post('/api/grados/pasos', { pasos: deBjj.map((a) => a.paso) });
-  const clasesBjj = await n.asistencia(bjjClases, deBjj, { dias: 28, chance: 0.8 });
-
   return (
-    `${socios.length + alumnos.length + 1} socios (${alDia + alumnos.length + 1} al día, 2 deben), 4 planes y un combo, la grilla de clases ` +
-    `con ${clasesTomadas + clasesBjj} clases con lista, Jiu-jitsu con cinturones y la barra con ${ventas} ventas`
+    `${socios.length + 1} socios (${alDia + 1} al día, 2 deben), 4 planes y un combo, la grilla de clases ` +
+    `con ${clasesTomadas} clases con lista y la barra con ${ventas} ventas`
   );
 }
 
