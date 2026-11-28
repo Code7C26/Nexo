@@ -2785,6 +2785,34 @@ datos reales; la demo no la necesita.
 Es mucho para dos o tres semanas: si no entra todo, se corta desde abajo.
 Después de presentar, revisar los planes con lo nuevo: Praxia suma precio por
 cada sucursal y cada caja (`plan-para-vender.md`, punto 7).
+**28 de noviembre, hecho (en `solla`, sin publicar):**
+- **La tarjeta para repartir** al invitar a probar (pedido del usuario):
+  `docs/pitch/fuentes/tarjeta.html`, 9 × 5 cm, negro y azul de la marca.
+  Frente: "Probalo con tu negocio" con el QR de Probar Nexo; dorso: el
+  Instagram y el código. `npm run guia` arma `Tarjeta — Nexo.pdf` (para la
+  imprenta) y `Tarjetas para imprimir — Nexo.pdf` (A4 con 10 por cara y
+  marcas de corte, doble faz por el borde largo, al 100 %).
+- **Los negocios de ejemplo con lo nuevo** (`backend/negocios-de-ejemplo.js`):
+  Gimnasio Fuerza trae Jiu-jitsu con cinturones de BJJ (Agustina Pérez y
+  Lautaro Bustos, listos para graduar), lista en las clases de estas semanas
+  (el miércoles pasado de Funcional lo dio Gonza de suplente), los profes con
+  PIN para fichar (Vale 1111, Gonza 2222, Euge 3333, Pato 4444, Leo 5555) y el
+  alquiler y la luz como gastos fijos (la luz queda "para cargar"). Lola trae
+  puntos y premios (Valentina Ríos tiene 79 puntos: canjea el 10 %), el jean y
+  el buzo en 3 cuotas propias y un jean en cuotas a Julieta Molina. Los demás,
+  sus gastos fijos. El horario de los empleados no se carga: los fichajes
+  viejos no se pueden anotar y el informe mostraría faltas; se ficha en vivo.
+- **Falta:** publicar (Probar toma lo nuevo al actualizar el servidor) y
+  rearmar la demo de la cuenta de los que presentan: `npm run demo` saltea los
+  negocios que ya existen, así que el Gimnasio Fuerza viejo no se actualiza
+  solo (borrarlo y rearmarlo lo decide el usuario).
+
+**Decidido por el usuario el 28 de noviembre:** las frases en inglés de Tosi
+quedan como están (hay subtítulos); el ticket no se imprime (no hay impresora
+térmica): se muestra que sale para imprimir; la captura del chat de WhatsApp
+de la 19 no es necesaria (si puede, la hace él); los negocios reales de la 33
+los va completando él.
+
 Y en la presentación: completar la 33 (faltan los negocios reales: nombre,
 rubro y ciudad, los pasa el usuario), ~~recortar las capturas de la 14 a la 26
 para el tele~~ (hecho el 28 de noviembre: las de la 14, 15, 16, 18, 23, 25 y 26
