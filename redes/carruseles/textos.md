@@ -63,8 +63,9 @@ Link en la bio 👆
 
 Vender no es ganar.
 
-Entre la mercadería, las comisiones, los envíos y los gastos fijos, de cada
-$ 100 que entran a muchos negocios les quedan $ 10. Y casi nadie hace la cuenta.
+Vendiste $ 2 millones. Le restás la mercadería, las comisiones, los envíos y
+los gastos fijos y te pueden quedar $ 200.000: $ 10 de cada $ 100. Y casi
+nadie hace la cuenta.
 
 Los tres errores más comunes:
 1️⃣ Calcular con el costo viejo
