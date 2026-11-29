@@ -1,8 +1,10 @@
 // Saca las imágenes de Instagram (npm run carruseles, en redes/): una PNG de
-// 1080 × 1440 por lámina, en carruseles/salida/. Las páginas son
-// carruseles.html (los tres fijados, en carrusel-N/) y contenido.html (las
-// publicaciones, una carpeta cada una). Las portadas de los fijados salen de
-// .panorama, cortada en tres para que una al lado de la otra formen el logo.
+// 1080 × 1440 por lámina (1080 × 1920 por historia), en carruseles/salida/.
+// Las páginas son carruseles.html (los tres fijados, en carrusel-N/),
+// contenido.html (las publicaciones, una carpeta cada una), historias.html y
+// destacadas.html (las portadas cuadradas de 1080 × 1080, en .cuadrada).
+// Las portadas de los fijados salen de .panorama, cortada en tres para que
+// una al lado de la otra formen el logo.
 //
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,7 +15,8 @@ import { servirRepo } from '../servidor.mjs';
 const salida = join(dirname(fileURLToPath(import.meta.url)), 'salida');
 const ANCHO = 1080;
 const ALTO = 1440;
-const PAGINAS = ['carruseles.html', 'contenido.html'];
+const PAGINAS = ['carruseles.html', 'contenido.html', 'historias.html', 'destacadas.html'];
+const altoDe = (el) => (el.matches('.historia') ? 1920 : el.matches('.cuadrada') ? 1080 : 1440);
 
 const servidor = await servirRepo();
 
@@ -66,11 +69,12 @@ try {
       }
     }
 
-    // El resto, una lámina por imagen.
-    for (const lamina of await pagina.locator('.lamina').all()) {
+    // El resto, una lámina (o una historia, o una portada) por imagen.
+    for (const lamina of await pagina.locator('.lamina, .historia, .cuadrada').all()) {
       const archivo = await lamina.getAttribute('data-archivo');
       const { x, y, width, height } = await lamina.evaluate(enLaPagina);
-      if (width !== ANCHO || height !== ALTO) throw new Error(`${archivo} mide ${width} × ${height}`);
+      const alto = await lamina.evaluate(altoDe);
+      if (width !== ANCHO || height !== alto) throw new Error(`${archivo} mide ${width} × ${height}`);
       if (await lamina.evaluate(seCorta)) console.warn(`Ojo: en ${archivo} algo se pasa del borde de abajo`);
       await guardar(archivo, { x, y, width, height });
       total++;

@@ -150,3 +150,27 @@ Para pastelería, velas, jabones y todo lo que fabricás vos.
 Link en la bio 👆
 
 #emprendedores #pasteleria #emprendimientoargentino #hechoamano #nexo
+
+---
+
+## Historias (`historias/`)
+
+Dos o tres por día, de domingo a jueves. El sticker se pone en la app, en el
+lugar vacío que deja cada una (más o menos en el medio de abajo).
+
+| Día | Historia | Sticker |
+|---|---|---|
+| Domingo | 01 ¿Cómo llevás las cuentas? | Encuesta: Cuaderno · Excel · En la cabeza · Un sistema |
+| Domingo | 02 De cada $ 100… | Encuesta: $ 40 · $ 25 · $ 10 · Ni idea |
+| Domingo | 03 $ 10 de cada $ 100 | Ninguno (o compartí encima el post "Vendiste $ 2 millones") |
+| Lunes | 04 "Después te paso." | Deslizador con 😅 |
+| Lunes | 05 Nexo se acuerda por vos | Ninguno |
+| Martes | 06 ¿Qué se come tu ganancia? | Encuesta: Comisiones · Envíos · Alquiler · El costo viejo |
+| Martes | 07 Consejo de precios | Ninguno |
+| Miércoles | 08 ¿Qué te complica? | Preguntas ("Contanos acá") |
+| Miércoles | 09 Negocio de ejemplo | Link: nexosystem.duckdns.org, texto "Probar Nexo" |
+| Jueves | 10 La caja | Ninguno |
+| Jueves | 11 Empezá gratis | Link: nexosystem.duckdns.org, texto "Empezar gratis" |
+
+Las respuestas de las encuestas y de la cajita de preguntas sirven para las
+próximas publicaciones: lo que más complica a la gente es el próximo carrusel.

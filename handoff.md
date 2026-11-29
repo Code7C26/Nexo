@@ -2799,6 +2799,16 @@ cada sucursal y cada caja (`plan-para-vender.md`, punto 7).
   `npm run carruseles` arma las dos páginas (36 PNG) y avisa si algo se corta
   abajo. Los montos van con espacio que no corta ("$ 10" nunca en dos renglones).
   **Falta:** que el usuario las suba (fijados en orden 3, 2, 1).
+  Después se sumaron **11 historias** para repartir de domingo a jueves
+  (`historias.html`, con el lugar del sticker libre) y las **portadas de 7
+  destacadas** (`destacadas.html`: Nexo, Funciones, Rubros, Planes, Probalo,
+  Preguntas, Novedades; ícono blanco sobre negro, cuadrada y en formato
+  historia). **Todo está también en Google Drive**, en `G:\Mi unidad\Nexo`,
+  ordenado como el de Vrader (`1 Para publicar` con una carpeta por
+  publicación y por día de historias, cada una con su `guia.txt`;
+  `2 Publicado`, `3 Reels`, `4 Capturas y videos`, `5 Marca`, `Destacadas`).
+  Sigue: **videos animados con voz**, cuando el usuario mande los de
+  referencia del estilo que le gusta.
 - **Sonidos propios para los videos:** carpeta
   `~/motion-architect/studio/public/sfx/propios/` (por tipo: whoosh, clics,
   pops, impactos, éxito, caja registradora, notificaciones, teclado, música),

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nexo — Historias</title>
+<!--
+  Las historias de Instagram (1080 × 1920), para repartir en varios días.
+  `npm run carruseles` (en redes/) las saca en carruseles/salida/historias/.
+  Qué sticker lleva cada una y qué día va, en textos.md.
+
+  Instagram tapa arriba (la barra con el perfil, ~250 px) y abajo (responder,
+  ~340 px): nada importante ahí. Las que llevan sticker (encuesta, pregunta,
+  link) dejan su lugar vacío, marcado con .lugar-sticker, para ponerlo en la
+  app: un sticker dibujado no se puede tocar.
+-->
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="pantallas.css">
+<style>
+.historia { position: relative; overflow: hidden; flex: none; width: 1080px; height: 1920px; background: var(--fondo); padding: 300px 90px 380px; display: flex; flex-direction: column; justify-content: center; gap: 48px; }
+.historia::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(37, 99, 235, 0.28), transparent 70%); pointer-events: none; }
+.historia > * { position: relative; }
+.historia .marca { position: absolute; top: 160px; left: 90px; width: 170px; height: 27px; color: var(--texto); }
+.historia h2 { font-size: 104px; line-height: 1; letter-spacing: -0.04em; }
+.historia .bajada { font-size: 46px; margin: 0; }
+.historia .parte { font-size: 32px; margin: 0; }
+.lugar-sticker { height: 300px; }
+.lugar-sticker.chico { height: 200px; }
+.cifra-enorme { font-family: var(--titulos); font-weight: 700; font-size: 300px; line-height: 0.9; letter-spacing: -0.06em; color: var(--ok); }
+.cifra-enorme small { display: block; margin-top: 20px; font-size: 0.24em; color: var(--texto-2); letter-spacing: -0.02em; }
+.cita { font-family: var(--titulos); font-weight: 700; font-size: 92px; line-height: 1.05; letter-spacing: -0.03em; }
+.cita::before { content: "“"; display: block; font-size: 220px; line-height: 0.6; color: var(--acento); }
+.consejo { padding: 44px 48px; border-radius: 32px; background: linear-gradient(180deg, rgba(37, 99, 235, 0.18), var(--tarjeta) 80%); border: 1px solid rgba(96, 165, 250, 0.4); font-size: 44px; line-height: 1.35; }
+.consejo b { display: block; color: var(--acento); font-size: 30px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; }
+/* Las piezas de la app vienen medidas para las láminas: en la historia, más grandes. */
+.historia .tarjeta, .historia .versus { zoom: 1.25; }
+.historia .qr { width: 460px; height: 460px; align-self: center; }
+.historia.centro { text-align: center; align-items: center; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="nexo" viewBox="0 0 668 106">
+    <g fill="currentColor">
+      <rect x="0" y="3" width="13" height="100" />
+      <rect x="97" y="3" width="13" height="100" />
+      <polygon points="0,3 20,3 110,103 90,103" />
+      <rect x="195" y="3" width="103" height="13" />
+      <rect x="195" y="47" width="103" height="13" />
+      <rect x="195" y="90" width="103" height="13" />
+      <polygon points="374,3 394,3 488,103 468,103" />
+      <polygon points="468,3 488,3 394,103 374,103" />
+    </g>
+    <ellipse cx="611.5" cy="52.5" rx="48.5" ry="45.5" fill="none" stroke="currentColor" stroke-width="14" />
+  </symbol>
+</svg>
+
+<!-- Día 1 -->
+<section class="historia" data-archivo="historias/01-como-llevas.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Contame</p>
+  <h2>¿Cómo llevás las cuentas de <em>tu negocio?</em></h2>
+  <div class="lugar-sticker"></div>
+</section>
+
+<section class="historia" data-archivo="historias/02-de-cada-100.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">A ojo</p>
+  <h2>De cada $&nbsp;100 que vendés <em>¿cuánto te queda?</em></h2>
+  <div class="lugar-sticker"></div>
+</section>
+
+<section class="historia" data-archivo="historias/03-te-quedan-10.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">La respuesta</p>
+  <p class="cifra-enorme">$&nbsp;10<small>de cada $&nbsp;100</small></p>
+  <p class="bajada">A muchos negocios les queda eso después de la mercadería, las comisiones, los envíos y el alquiler.</p>
+  <p class="bajada" style="color:var(--texto)">La cuenta completa está en el último post.</p>
+</section>
+
+<!-- Día 2 -->
+<section class="historia" data-archivo="historias/04-despues-te-paso.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="cita">Después te paso.</p>
+  <p class="bajada">¿Cuántas veces te lo dijeron este mes?</p>
+  <div class="lugar-sticker chico"></div>
+</section>
+
+<section class="historia" data-archivo="historias/05-quien-te-debe.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Nexo se acuerda <em>por vos</em></h2>
+  <div class="tarjeta deudas">
+    <div class="deuda"><span class="inicial">MG</span><div><b>Marta Gómez</b><span class="hace rojo">Vencido hace 47 días</span></div><p class="monto">$&nbsp;42.000</p></div>
+    <div class="deuda"><span class="inicial">JP</span><div><b>Juan Pérez</b><span class="hace">Vencido hace 12 días</span></div><p class="monto">$&nbsp;8.500</p></div>
+    <div class="deuda"><span class="inicial">CH</span><div><b>Camila Herrera</b><span class="hace">Vence en 5 días</span></div><p class="monto">$&nbsp;25.800</p></div>
+  </div>
+  <p class="bajada">Quién te debe, cuánto y desde cuándo. Y el recordatorio por WhatsApp ya armado.</p>
+</section>
+
+<!-- Día 3 -->
+<section class="historia" data-archivo="historias/06-que-se-come.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Quiz</p>
+  <h2>¿Qué se come más <em>tu ganancia?</em></h2>
+  <div class="lugar-sticker"></div>
+</section>
+
+<section class="historia" data-archivo="historias/07-consejo-precios.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Con la inflación <em>esto cambia todo</em></h2>
+  <p class="consejo"><b>Consejo</b>Revisá tus precios cada vez que cargás una compra y no a fin de mes. Si reponer te sale más caro tu margen ya bajó.</p>
+  <div class="versus">
+    <div class="tarjeta bien"><p class="quien">Antes</p><p class="grande">40 %</p></div>
+    <div class="tarjeta mal"><p class="quien">Hoy</p><p class="grande rojo">16 %</p></div>
+  </div>
+</section>
+
+<!-- Día 4 -->
+<section class="historia" data-archivo="historias/08-que-te-complica.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Te leemos</p>
+  <h2>¿Qué es lo que más te <em>complica</em> de tu negocio?</h2>
+  <div class="lugar-sticker"></div>
+</section>
+
+<section class="historia" data-archivo="historias/09-negocio-de-ejemplo.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Probalo sin registrarte <em>con un negocio de ejemplo</em></h2>
+  <div class="ejemplos">
+    <div class="tarjeta ejemplo"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#shopping-bag"/></svg></span><div><b>Lola Indumentaria</b><span>Ropa con talles y ofertas</span></div></div>
+    <div class="tarjeta ejemplo"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#chef-hat"/></svg></span><div><b>Mafaldas de Sofi</b><span>Recetas y el costo de cada una</span></div></div>
+    <div class="tarjeta ejemplo"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#beef"/></svg></span><div><b>Carnicería Don Ramón</b><span>Venta por kilo con la balanza</span></div></div>
+  </div>
+  <div class="lugar-sticker chico"></div>
+</section>
+
+<!-- Día 5 -->
+<section class="historia" data-archivo="historias/10-la-caja.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Cerrá la caja <em>en un minuto</em></h2>
+  <dl class="tarjeta arqueo">
+    <div><dt>Tiene que haber</dt><dd>$&nbsp;197.800</dd></div>
+    <div><dt>Contaste</dt><dd>$&nbsp;195.800</dd></div>
+    <div class="dif"><dt>Diferencia</dt><dd class="rojo">−&nbsp;$&nbsp;2.000</dd></div>
+  </dl>
+  <p class="bajada">Nexo sabe cuánto tiene que haber. Vos solo contás.</p>
+</section>
+
+<section class="historia centro" data-archivo="historias/11-empeza-gratis.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Empezá hoy <em>gratis</em></h2>
+  <figure class="qr"><img src="../../docs/pitch/fuentes/qr/probar-nexo.svg" alt=""></figure>
+  <p class="direccion">nexosystem.duckdns.org</p>
+  <div class="lugar-sticker chico"></div>
+</section>
+
+</body>
+</html>
