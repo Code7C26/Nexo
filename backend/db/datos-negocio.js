@@ -146,6 +146,10 @@ export function borrarDatosNegocio(organizacionId) {
         const { changes } = db.prepare(`DELETE FROM ${t.nombre} WHERE ${condicionPara(t, organizacionId)}`).run();
         if (changes) borradas[t.nombre] = Number(changes);
       }
+      // Las cuentas de caja (hist. §199) no son de una persona: son la compu
+      // del mostrador de este negocio, y apuntan a una caja que ya se borró.
+      const { changes: cajas } = db.prepare('DELETE FROM usuarios WHERE organizacion_id = ? AND caja_id IS NOT NULL').run(organizacionId);
+      if (cajas) borradas.usuarios = Number(cajas);
       db.prepare(
         `UPDATE organizaciones
             SET nombre = 'Negocio dado de baja', documento = NULL, direccion = NULL, telefono = NULL, email = NULL,
