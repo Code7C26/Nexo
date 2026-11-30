@@ -14,10 +14,21 @@
 //   --venta-con-costos no arma negocios: suma a "Lola Indumentaria", que ya
 //                      existe, la venta con packaging, crédito en cuotas y
 //                      envío que muestra "Adónde fue la plata" (hist. §180).
+//   --rehacer          arma los negocios de nuevo, con la historia hasta hoy,
+//                      y da de baja los viejos con el mismo nombre (y los de
+//                      --baja): se borran a los 30 días. Para dejar la cuenta
+//                      de los que presentan como recién armada. A los viejos
+//                      les desconecta Mercado Pago, Mercado Libre y Tienda
+//                      Nube, que después se conectan en los nuevos.
+//   --baja <nombre>    con --rehacer, otro negocio viejo para dar de baja (uno
+//                      de ejemplo al que se le cambió el nombre). Se repite.
 //
 // La cuenta tiene que estar en un negocio con el plan Pro: sumar negocios es
 // de Pro, y el nuevo nace con el plan del que se está usando. Un negocio que ya
 // existe con el mismo nombre se saltea, así que volver a correrlo no duplica.
+// Con --rehacer, los nuevos se arman antes de dar de baja los viejos: si algo
+// falla a mitad, la cuenta no queda sin ejemplos. Crear y dar de baja tienen un
+// tope de 5 por hora cada uno.
 import { parseArgs } from 'node:util';
 
 import { NEGOCIOS, armarNegocio, clienteDeApi, sumarVentaConCostos } from '../backend/negocios-de-ejemplo.js';
@@ -63,14 +74,19 @@ async function principal() {
       url: { type: 'string', default: 'https://nexosystem.duckdns.org' },
       email: { type: 'string' },
       solo: { type: 'string' },
-      'venta-con-costos': { type: 'boolean' }
+      'venta-con-costos': { type: 'boolean' },
+      rehacer: { type: 'boolean' },
+      baja: { type: 'string', multiple: true, default: [] }
     }
   });
   if (!op.email) throw new Error('Indicá la cuenta con --email <mail>.');
   if (op.solo && !Object.hasOwn(NEGOCIOS, op.solo)) throw new Error(`--solo es uno de: ${Object.keys(NEGOCIOS).join(', ')}.`);
+  if (op.baja.length && !op.rehacer) throw new Error('--baja va con --rehacer.');
 
-  const api = await conectar(op.url, op.email, await pedirClave(`Contraseña de ${op.email}: `));
-  const negocios = await api.get('/api/negocios');
+  const password = await pedirClave(`Contraseña de ${op.email}: `);
+  const api = await conectar(op.url, op.email, password);
+  // Los que ya se están dando de baja no cuentan: ni se saltean ni se rehacen.
+  const negocios = (await api.get('/api/negocios')).filter((negocio) => !negocio.se_borra);
   if (op['venta-con-costos']) {
     const lola = negocios.find((negocio) => negocio.nombre === NEGOCIOS.lola.nombre);
     if (!lola) throw new Error(`La cuenta no tiene "${NEGOCIOS.lola.nombre}".`);
@@ -79,18 +95,46 @@ async function principal() {
     console.log(`Listo: la venta #${venta.id} en ${lola.nombre}. Abrila en Ventas para ver adónde fue la plata.`);
     return;
   }
-  const existentes = new Set(negocios.map((negocio) => negocio.nombre));
   const claves = op.solo ? [op.solo] : Object.keys(NEGOCIOS);
+  const nombres = claves.map((clave) => NEGOCIOS[clave].nombre);
+  const viejos = op.rehacer ? negocios.filter((negocio) => nombres.includes(negocio.nombre) || op.baja.includes(negocio.nombre)) : [];
+  const faltan = op.baja.filter((nombre) => !negocios.some((negocio) => negocio.nombre === nombre));
+  if (faltan.length) throw new Error(`La cuenta no tiene ${faltan.map((nombre) => `"${nombre}"`).join(' ni ')}.`);
+  if (viejos.length > 5) throw new Error(`Son ${viejos.length} para dar de baja y el tope es de 5 por hora: usá --solo.`);
+  // Con la sesión parada en uno de los viejos, el nuevo nacería ahí; se arma
+  // desde un negocio que se queda.
+  const base = negocios.find((negocio) => !viejos.includes(negocio));
+  if (viejos.length && !base) throw new Error('La cuenta necesita otro negocio, que se quede, para armar los nuevos desde ahí.');
+
+  const existentes = new Set(negocios.filter((negocio) => !viejos.includes(negocio)).map((negocio) => negocio.nombre));
   for (const [indice, clave] of claves.entries()) {
     const { nombre } = NEGOCIOS[clave];
     if (existentes.has(nombre)) {
       console.log(`- ${nombre}: ya existe, lo salteo.`);
       continue;
     }
+    if (base) await api.post(`/api/negocios/${base.id}/entrar`);
     process.stdout.write(`- ${nombre}: creando… `);
     const resumen = await armarNegocio(api, clave, { semilla: 1000 + indice });
     console.log(`listo (${resumen}).`);
   }
+
+  for (const viejo of viejos) {
+    await api.post(`/api/negocios/${viejo.id}/entrar`);
+    // En baja sigue figurando conectado, y Nexo no deja conectar la misma
+    // cuenta en otro negocio: se suelta antes, para pasarla al nuevo.
+    for (const plataforma of ['mercadopago', 'mercadolibre', 'tiendanube']) {
+      try {
+        await api.post(`/api/integraciones/${plataforma}/desconectar`);
+        console.log(`- El viejo "${viejo.nombre}": ${plataforma} desconectado, para conectarlo en el nuevo.`);
+      } catch (err) {
+        if (!err.message.includes('Primero conectá')) throw err;
+      }
+    }
+    await api.post('/api/negocio/baja', { nombre: viejo.nombre, password });
+    console.log(`- El viejo "${viejo.nombre}" (#${viejo.id}): dado de baja, se borra en 30 días.`);
+  }
+  if (base) await api.post(`/api/negocios/${base.id}/entrar`);
   console.log('Listo. Cambiá de negocio con el selector de arriba del menú.');
 }
 
