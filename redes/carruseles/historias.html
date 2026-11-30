@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nexo — Historias</title>
+<!--
+  Las historias de Instagram (1080 × 1920), para repartir en varios días.
+  `npm run carruseles` (en redes/) las saca en carruseles/salida/historias/.
+  Qué sticker lleva cada una y qué día va, en textos.md.
+
+  Instagram tapa arriba (la barra con el perfil, ~250 px) y abajo (responder,
+  ~340 px): nada importante ahí. Las que llevan sticker (encuesta, pregunta,
+  link) dejan su lugar vacío, marcado con .lugar-sticker, para ponerlo en la
+  app: un sticker dibujado no se puede tocar.
+-->
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="pantallas.css">
+<script src="graficos.js" defer></script>
+<style>
+.historia { position: relative; overflow: hidden; flex: none; width: 1080px; height: 1920px; background: var(--fondo); padding: 300px 90px 380px; display: flex; flex-direction: column; justify-content: center; gap: 48px; }
+.historia::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(37, 99, 235, 0.28), transparent 70%); pointer-events: none; }
+.historia > * { position: relative; }
+.historia .marca { position: absolute; top: 160px; left: 90px; width: 170px; height: 27px; color: var(--texto); }
+.historia h2 { font-size: 104px; line-height: 1; letter-spacing: -0.04em; }
+.historia .bajada { font-size: 46px; margin: 0; }
+.historia .parte { font-size: 32px; margin: 0; }
+.lugar-sticker { height: 300px; }
+.lugar-sticker.chico { height: 200px; }
+.cifra-enorme { font-family: var(--titulos); font-weight: 700; font-size: 300px; line-height: 0.9; letter-spacing: -0.06em; color: var(--ok); }
+.cifra-enorme small { display: block; margin-top: 20px; font-size: 0.24em; color: var(--texto-2); letter-spacing: -0.02em; }
+.cita { font-family: var(--titulos); font-weight: 700; font-size: 92px; line-height: 1.05; letter-spacing: -0.03em; }
+.cita::before { content: "“"; display: block; font-size: 220px; line-height: 0.6; color: var(--acento); }
+.consejo { padding: 44px 48px; border-radius: 32px; background: linear-gradient(180deg, rgba(37, 99, 235, 0.18), var(--tarjeta) 80%); border: 1px solid rgba(96, 165, 250, 0.4); font-size: 44px; line-height: 1.35; }
+.consejo b { display: block; color: var(--acento); font-size: 30px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; }
+/* Las piezas de la app vienen medidas para las láminas: en la historia, más grandes. */
+.historia .tarjeta, .historia .versus { zoom: 1.25; }
+.historia .qr { width: 460px; height: 460px; align-self: center; }
+.historia.centro { text-align: center; align-items: center; }
+/* Las de las destacadas: quedan fijas en el perfil, así que nada que se venza. */
+.historia .lista-si li { font-size: 46px; }
+.historia .lista-si small { font-size: 34px; }
+.historia .lista-si .ico { width: 64px; height: 64px; }
+.historia .rubros, .historia .kpis, .historia .graficos, .historia .planes, .historia .chat { zoom: 1.2; }
+.historia .rubros .tarjeta, .historia .kpis .tarjeta, .historia .graficos .tarjeta, .historia .planes .tarjeta, .historia .chat .tarjeta, .historia .foto-factura { zoom: 1; }
+.historia .rubros { grid-template-columns: repeat(2, minmax(0, 1fr)); zoom: 1.06; }
+.historia .foto-factura { width: 780px; }
+.historia.resumen { gap: 28px; padding-top: 280px; }
+.historia.resumen h2 { font-size: 92px; }
+.pregunta-frecuente { font-family: var(--titulos); font-weight: 700; font-size: 96px; line-height: 1.02; letter-spacing: -0.035em; }
+.respuesta { font-size: 50px; line-height: 1.4; color: var(--texto-2); }
+.respuesta b { color: var(--texto); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="nexo" viewBox="0 0 668 106">
+    <g fill="currentColor">
+      <rect x="0" y="3" width="13" height="100" />
+      <rect x="97" y="3" width="13" height="100" />
+      <polygon points="0,3 20,3 110,103 90,103" />
+      <rect x="195" y="3" width="103" height="13" />
+      <rect x="195" y="47" width="103" height="13" />
+      <rect x="195" y="90" width="103" height="13" />
+      <polygon points="374,3 394,3 488,103 468,103" />
+      <polygon points="468,3 488,3 394,103 374,103" />
+    </g>
+    <ellipse cx="611.5" cy="52.5" rx="48.5" ry="45.5" fill="none" stroke="currentColor" stroke-width="14" />
+  </symbol>
+</svg>
+
+<!-- Día 1 -->
+<section class="historia" data-archivo="historias/01-como-llevas.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Contame</p>
+  <h2>¿Cómo llevás las cuentas de <em>tu negocio?</em></h2>
+  <div class="lugar-sticker"></div>
+</section>
+
+<section class="historia" data-archivo="historias/02-de-cada-100.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">A ojo</p>
+  <h2>De cada $&nbsp;100 que vendés <em>¿cuánto te queda?</em></h2>
+  <div class="lugar-sticker"></div>
+</section>
+
+<section class="historia" data-archivo="historias/03-te-quedan-10.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Un ejemplo</p>
+  <p class="bajada">Vendés $&nbsp;2&nbsp;millones. Restás la mercadería, las comisiones, los envíos y el alquiler. Te quedan $&nbsp;200.000:</p>
+  <p class="cifra-enorme">$&nbsp;10<small>de cada $&nbsp;100</small></p>
+  <p class="bajada" style="color:var(--texto)">En cada negocio es distinto. ¿Sabés cuánto te queda a vos?</p>
+</section>
+
+<!-- Día 2 -->
+<section class="historia" data-archivo="historias/04-despues-te-paso.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="cita">Después te paso.</p>
+  <p class="bajada">¿Cuántas veces te lo dijeron este mes?</p>
+  <div class="lugar-sticker chico"></div>
+</section>
+
+<section class="historia" data-archivo="historias/05-quien-te-debe.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Nexo se acuerda <em>por vos</em></h2>
+  <div class="tarjeta deudas">
+    <div class="deuda"><span class="inicial">MG</span><div><b>Marta Gómez</b><span class="hace rojo">Vencido hace 47 días</span></div><p class="monto">$&nbsp;42.000</p></div>
+    <div class="deuda"><span class="inicial">JP</span><div><b>Juan Pérez</b><span class="hace">Vencido hace 12 días</span></div><p class="monto">$&nbsp;8.500</p></div>
+    <div class="deuda"><span class="inicial">CH</span><div><b>Camila Herrera</b><span class="hace">Vence en 5 días</span></div><p class="monto">$&nbsp;25.800</p></div>
+  </div>
+  <p class="bajada">Quién te debe, cuánto y desde cuándo. Y el recordatorio por WhatsApp ya armado.</p>
+</section>
+
+<!-- Día 3 -->
+<section class="historia" data-archivo="historias/06-que-se-come.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Quiz</p>
+  <h2>¿Qué se come más <em>tu ganancia?</em></h2>
+  <div class="lugar-sticker"></div>
+</section>
+
+<section class="historia" data-archivo="historias/07-consejo-precios.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Con la inflación <em>esto cambia todo</em></h2>
+  <p class="consejo"><b>Consejo</b>Revisá tus precios cada vez que cargás una compra y no a fin de mes. Si reponer te sale más caro tu margen ya bajó.</p>
+  <div class="versus">
+    <div class="tarjeta bien"><p class="quien">Antes</p><p class="grande">40 %</p></div>
+    <div class="tarjeta mal"><p class="quien">Hoy</p><p class="grande rojo">16 %</p></div>
+  </div>
+</section>
+
+<!-- Día 4 -->
+<section class="historia" data-archivo="historias/08-que-te-complica.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Te leemos</p>
+  <h2>¿Qué es lo que más te <em>complica</em> de tu negocio?</h2>
+  <div class="lugar-sticker"></div>
+</section>
+
+<section class="historia" data-archivo="historias/09-negocio-de-ejemplo.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Probalo sin registrarte <em>con un negocio de ejemplo</em></h2>
+  <div class="ejemplos">
+    <div class="tarjeta ejemplo"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#shopping-bag"/></svg></span><div><b>Lola Indumentaria</b><span>Ropa con talles y ofertas</span></div></div>
+    <div class="tarjeta ejemplo"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#chef-hat"/></svg></span><div><b>Mafaldas de Sofi</b><span>Recetas y el costo de cada una</span></div></div>
+    <div class="tarjeta ejemplo"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#beef"/></svg></span><div><b>Carnicería Don Ramón</b><span>Venta por kilo con la balanza</span></div></div>
+  </div>
+  <div class="lugar-sticker chico"></div>
+</section>
+
+<!-- Día 5 -->
+<section class="historia" data-archivo="historias/10-la-caja.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Cerrá la caja <em>en un minuto</em></h2>
+  <dl class="tarjeta arqueo">
+    <div><dt>Tiene que haber</dt><dd>$&nbsp;197.800</dd></div>
+    <div><dt>Contaste</dt><dd>$&nbsp;195.800</dd></div>
+    <div class="dif"><dt>Diferencia</dt><dd class="rojo">−&nbsp;$&nbsp;2.000</dd></div>
+  </dl>
+  <p class="bajada">Nexo sabe cuánto tiene que haber. Vos solo contás.</p>
+</section>
+
+<section class="historia centro" data-archivo="historias/11-empeza-gratis.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <!-- Sin QR: quien ve la historia en el celular no lo puede escanear con
+       el mismo celular. El link va con el sticker, en el lugar de abajo. -->
+  <h2>Empezá hoy <em>gratis</em></h2>
+  <p class="bajada">Tocá el link y probalo con tu negocio.</p>
+  <svg class="ico" style="width:96px;height:96px;color:var(--acento)"><use href="../../frontend/img/iconos.svg#chevron-down"/></svg>
+  <div class="lugar-sticker"></div>
+</section>
+
+<!-- ============ Para las destacadas (no se vencen) ============ -->
+
+<!-- Nexo -->
+<section class="historia" data-archivo="para-destacadas/nexo/01.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Qué es Nexo</p>
+  <h2>El sistema para manejar <em>tu negocio</em></h2>
+  <ul class="lista-si">
+    <li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg><div>Ventas, stock y caja<small>Conectados: vendés y todo se acomoda solo</small></div></li>
+    <li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg><div>Clientes y compras<small>Quién te debe y a quién le debés</small></div></li>
+    <li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg><div>Desde el celu o la compu<small>Sin instalar nada</small></div></li>
+  </ul>
+</section>
+
+<section class="historia resumen" data-archivo="para-destacadas/nexo/02.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Abrís Nexo y sabés <em>cuánto ganaste</em></h2>
+  <div class="kpis">
+    <div class="tarjeta kpi"><p class="que"><svg class="ico"><use href="../../frontend/img/iconos.svg#shopping-cart"/></svg>Ventas</p><b class="cifra">$&nbsp;5.721.800</b><span class="chip sube"><svg class="ico"><use href="../../frontend/img/iconos.svg#trending-up"/></svg>109 %</span><svg class="linea" data-serie="3 5 2 6 4 7 3 6 5 4 8 5 6 4 7 6 9 5 7 6 8 10"></svg></div>
+    <div class="tarjeta kpi"><p class="que"><svg class="ico"><use href="../../frontend/img/iconos.svg#wallet"/></svg>Te quedó</p><b class="cifra verde">$&nbsp;2.673.504</b><span class="chip sube"><svg class="ico"><use href="../../frontend/img/iconos.svg#trending-up"/></svg>160 %</span><svg class="linea" data-color="#4ade80" data-serie="4 3 5 2 6 5 6 5 6 5 4 6 5 6 5 6 5 6 6 7 6 8"></svg></div>
+  </div>
+  <div class="graficos">
+    <div class="tarjeta grafico">
+      <h4>Ventas y ganancia</h4>
+      <svg class="area" data-serie="180 240 150 260 210 300 170 280 230 200 330 240 270 190 310 260 360 230 300 280 340 390" data-serie2="95 130 80 140 115 165 92 150 128 108 182 130 150 104 170 142 198 126 165 152 188 214"></svg>
+    </div>
+    <div class="tarjeta grafico">
+      <h4>Dónde entró</h4>
+      <div class="dona" data-partes="41 33 18 8" data-colores="#60a5fa #2563eb #4ade80 #8a8a8a"><p>$&nbsp;5,4&nbsp;M<small>cobrado</small></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/nexo/03.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Para quién</p>
+  <h2>Del que vende medialunas <em>a la pyme con empleados</em></h2>
+  <ul class="lista-si">
+    <li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg><div>Empezás gratis<small>Sin tarjeta y sin vencimiento</small></div></li>
+    <li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg><div>Crece con vos<small>Más personas, más locales y tu tienda online</small></div></li>
+  </ul>
+</section>
+
+<!-- Funciones -->
+<section class="historia" data-archivo="para-destacadas/funciones/01-punto-de-venta.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Punto de venta</p>
+  <h2>Cobrás en <em>tres toques</em></h2>
+  <div class="tarjeta ticket-pos">
+    <div class="item-pos"><span class="cant">1</span><b>Remera básica · M</b><span class="importe">$&nbsp;12.665</span><span class="oferta">Semana de remeras: 15 % off</span><span class="antes"><s>$&nbsp;14.900</s>$&nbsp;12.665 c/u</span></div>
+    <div class="item-pos"><span class="cant">2</span><b>Medias x3</b><span class="importe">$&nbsp;11.800</span><span class="oferta">Llevando 2: $&nbsp;5.900 cada una</span><span class="antes"><s>$&nbsp;6.900</s>$&nbsp;5.900 c/u</span></div>
+    <p class="total-pos"><span>Total</span><strong>$&nbsp;24.465</strong></p>
+    <div class="cobros"><span>Efectivo<b>$&nbsp;10.000</b></span><span>Transferencia<b>$&nbsp;14.465</b></span></div>
+  </div>
+  <p class="bajada">Las ofertas se aplican solas y el stock baja solo.</p>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/funciones/02-cuanto-te-quedo.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">En cada venta</p>
+  <h2>Cuánto te quedó <em>de verdad</em></h2>
+  <figure class="tarjeta mock">
+    <p class="mock-titulo"><span>Venta #1284</span><strong>$&nbsp;45.000</strong></p>
+    <div class="desglose-barra"><span class="d-mercaderia"></span><span class="d-comision"></span><span class="d-envio"></span><span class="d-packaging"></span><span class="d-quedo"></span></div>
+    <dl class="filas">
+      <div><dt><i class="punto d-mercaderia"></i>Mercadería</dt><dd>$&nbsp;20.250 <span>45 %</span></dd></div>
+      <div><dt><i class="punto d-comision"></i>Comisión</dt><dd>$&nbsp;2.880 <span>6,4 %</span></dd></div>
+      <div><dt><i class="punto d-envio"></i>Envío</dt><dd>$&nbsp;3.500 <span>7,8 %</span></dd></div>
+      <div><dt><i class="punto d-packaging"></i>Packaging</dt><dd>$&nbsp;450 <span>1 %</span></dd></div>
+      <div class="fila-quedo"><dt><i class="punto d-quedo"></i>Te quedó</dt><dd>$&nbsp;17.920 <span>39,8 %</span></dd></div>
+    </dl>
+  </figure>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/funciones/03-compra-con-foto.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Compras</p>
+  <h2>Le sacás una foto a la factura <em>y la compra se carga sola</em></h2>
+  <figure class="foto-factura"><img src="../../docs/pitch/fuentes/capturas/factura-proveedor.png" alt=""></figure>
+  <p class="bajada">Nexo encuentra cada producto, pasa los packs a unidades y vos solo revisás.</p>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/funciones/04-asistente.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">El asistente</p>
+  <h2>Contale qué vendiste <em>y él arma la venta</em></h2>
+  <div class="chat">
+    <p class="dicho"><svg class="ico"><use href="../../frontend/img/iconos.svg#message-circle"/></svg>Vendí dos gorras a Camila Herrera, me pagó por transferencia.</p>
+    <div class="tarjeta propuesta">
+      <p class="que"><svg class="ico"><use href="../../frontend/img/iconos.svg#sparkles"/></svg>Así lo entendí: una venta</p>
+      <dl>
+        <div><dt>Cliente</dt><dd>Camila Herrera</dd></div>
+        <div><dt>Producto</dt><dd>2 × Gorra trucker</dd></div>
+        <div><dt>Total</dt><dd>$&nbsp;25.800</dd></div>
+      </dl>
+      <div class="botones"><span class="si">Confirmar</span><span>Cancelar</span></div>
+    </div>
+  </div>
+  <p class="bajada">Escrito o en voz alta. No guarda nada hasta que confirmás.</p>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/funciones/05-fiado.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Cuentas corrientes</p>
+  <h2>Quién te debe <em>y desde cuándo</em></h2>
+  <div class="tarjeta deudas">
+    <div class="deuda"><span class="inicial">MG</span><div><b>Marta Gómez</b><span class="hace rojo">Vencido hace 47 días</span></div><p class="monto">$&nbsp;42.000</p></div>
+    <div class="deuda"><span class="inicial">JP</span><div><b>Juan Pérez</b><span class="hace">Vencido hace 12 días</span></div><p class="monto">$&nbsp;8.500</p></div>
+    <div class="deuda"><span class="inicial">CH</span><div><b>Camila Herrera</b><span class="hace">Vence en 5 días</span></div><p class="monto">$&nbsp;25.800</p></div>
+  </div>
+  <p class="bajada">Y le recordás por WhatsApp con el mensaje ya armado.</p>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/funciones/06-stock.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Stock</p>
+  <h2>Sabés qué reponer <em>antes de quedarte sin</em></h2>
+  <div class="tarjeta stock-lista">
+    <div class="stock-fila"><div><b>Remera básica · M</b><span>Mínimo 5</span></div><span class="chip baja">Reponer</span><p class="quedan rojo">2</p></div>
+    <div class="stock-fila"><div><b>Jean mom · 40</b><span>Mínimo 5</span></div><span class="chip baja">Reponer</span><p class="quedan rojo">3</p></div>
+    <div class="stock-fila"><div><b>Buzo canguro · L</b><span>Mínimo 4</span></div><span class="chip sube">Bien</span><p class="quedan">12</p></div>
+  </div>
+  <p class="bajada">Cada venta lo descuenta sola.</p>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/funciones/07-caja.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">La caja</p>
+  <h2>Cerrás el día <em>en un minuto</em></h2>
+  <dl class="tarjeta arqueo">
+    <div><dt>Tiene que haber</dt><dd>$&nbsp;197.800</dd></div>
+    <div><dt>Contaste</dt><dd>$&nbsp;195.800</dd></div>
+    <div class="dif"><dt>Diferencia</dt><dd class="rojo">−&nbsp;$&nbsp;2.000</dd></div>
+  </dl>
+  <p class="bajada">Cada uno atiende con su PIN y queda anotado quién cerró.</p>
+</section>
+
+<!-- Rubros -->
+<section class="historia" data-archivo="para-destacadas/rubros/01.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Un solo sistema <em>para cada rubro</em></h2>
+  <div class="rubros">
+    <div class="tarjeta rubro"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#sprout"/></svg></span><div><b>Emprendimiento</b><span>Lo que hacés y cuánto te cuesta</span></div></div>
+    <div class="tarjeta rubro"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#globe"/></svg></span><div><b>Tienda online</b><span>Un stock para todos los canales</span></div></div>
+    <div class="tarjeta rubro"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#store"/></svg></span><div><b>Comercio</b><span>Ropa, ferretería, librería</span></div></div>
+    <div class="tarjeta rubro"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#beef"/></svg></span><div><b>Carnicería</b><span>Por kilo, con la balanza</span></div></div>
+    <div class="tarjeta rubro"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#carrot"/></svg></span><div><b>Verdulería</b><span>Por kilo, rápido</span></div></div>
+    <div class="tarjeta rubro"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#cup-soda"/></svg></span><div><b>Kiosco</b><span>Con el lector de códigos</span></div></div>
+    <div class="tarjeta rubro"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#briefcase"/></svg></span><div><b>Servicios</b><span>Presupuestos y trabajos</span></div></div>
+    <div class="tarjeta rubro"><span class="ico-caja"><svg class="ico"><use href="../../frontend/img/iconos.svg#dumbbell"/></svg></span><div><b>Gimnasio</b><span>Socios, cuotas e ingreso</span></div></div>
+  </div>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/rubros/02.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Elegís tu rubro y arranca <em>con lo que te sirve</em></h2>
+  <div class="pasos">
+    <div class="tarjeta paso"><span class="n"><svg class="ico" style="width:44px;height:44px"><use href="../../frontend/img/iconos.svg#beef"/></svg></span><h3>Carnicería</h3><p>Vendés por kilo y lee la etiqueta de la balanza.</p></div>
+    <div class="tarjeta paso"><span class="n"><svg class="ico" style="width:44px;height:44px"><use href="../../frontend/img/iconos.svg#chef-hat"/></svg></span><h3>Emprendimiento</h3><p>Cargás la receta y sabés cuánto te cuesta cada una.</p></div>
+    <div class="tarjeta paso"><span class="n"><svg class="ico" style="width:44px;height:44px"><use href="../../frontend/img/iconos.svg#briefcase"/></svg></span><h3>Servicios</h3><p>Presupuestos que pasan a trabajos con agenda.</p></div>
+    <div class="tarjeta paso"><span class="n"><svg class="ico" style="width:44px;height:44px"><use href="../../frontend/img/iconos.svg#globe"/></svg></span><h3>Tienda online</h3><p>Tienda Nube y Mercado Libre con un solo stock.</p></div>
+  </div>
+</section>
+
+<!-- Planes -->
+<section class="historia" data-archivo="para-destacadas/planes/01.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <h2>Empezá gratis. <em>Pagá cuando crezcas.</em></h2>
+  <div class="planes">
+    <div class="tarjeta plan gratis">
+      <p class="fila"><span class="nombre">Gratis</span><span class="precio">$&nbsp;0</span></p>
+      <ul><li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg>Punto de venta</li><li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg>Stock y caja</li><li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg>Cuentas y clientes</li></ul>
+    </div>
+    <div class="tarjeta plan">
+      <p class="fila"><span class="nombre">Emprendedor</span><span class="precio">$&nbsp;19.900<small>/ mes</small></span></p>
+      <ul><li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg>Hasta 3 personas</li><li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg>Sin topes</li><li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg>Tienda Nube y Mercado Libre</li></ul>
+    </div>
+    <div class="tarjeta plan">
+      <p class="fila"><span class="nombre">Pro</span><span class="precio">$&nbsp;34.900<small>/ mes</small></span></p>
+      <ul><li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg>Asistente con IA</li><li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg>Compras desde la foto</li><li><svg class="ico"><use href="../../frontend/img/iconos.svg#check"/></svg>Varios locales</li></ul>
+    </div>
+  </div>
+  <p class="bajada">Los planes pagos los probás 14 días sin tarjeta.</p>
+</section>
+
+<!-- Preguntas -->
+<section class="historia" data-archivo="para-destacadas/preguntas/01-instalar.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Preguntas</p>
+  <p class="pregunta-frecuente">¿Tengo que instalar algo?</p>
+  <p class="respuesta"><b>No.</b> Entrás desde el navegador del celu o de la compu. Y si querés lo agregás a la pantalla de inicio como una app.</p>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/preguntas/02-excel.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Preguntas</p>
+  <p class="pregunta-frecuente">¿Puedo pasar mis productos del Excel?</p>
+  <p class="respuesta"><b>Sí.</b> Subís tu planilla, revisás renglón por renglón y listo. Lo mismo con tus clientes y proveedores.</p>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/preguntas/03-empleados.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Preguntas</p>
+  <p class="pregunta-frecuente">¿Lo pueden usar mis empleados?</p>
+  <p class="respuesta"><b>Sí.</b> Cada uno atiende la caja con su PIN y lo que hace queda a su nombre. El empleado no ve tus costos ni tu ganancia.</p>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/preguntas/04-mis-datos.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Preguntas</p>
+  <p class="pregunta-frecuente">¿Mis datos son míos?</p>
+  <p class="respuesta"><b>Sí.</b> Cada negocio ve solo lo suyo y los podés descargar cuando quieras.</p>
+</section>
+
+<section class="historia" data-archivo="para-destacadas/preguntas/05-cuanto-cuesta.png">
+  <svg class="marca" viewBox="0 0 668 106"><use href="#nexo"/></svg>
+  <p class="parte">Preguntas</p>
+  <p class="pregunta-frecuente">¿Cuánto cuesta?</p>
+  <p class="respuesta"><b>Empezás gratis</b> y sin tarjeta. Cuando necesites más los planes pagos los probás 14 días.</p>
+</section>
+
+</body>
+</html>

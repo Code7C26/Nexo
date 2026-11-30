@@ -2786,6 +2786,34 @@ Es mucho para dos o tres semanas: si no entra todo, se corta desde abajo.
 Después de presentar, revisar los planes con lo nuevo: Praxia suma precio por
 cada sucursal y cada caja (`plan-para-vender.md`, punto 7).
 **28 de noviembre, hecho (en `solla`, sin publicar):**
+- **Instagram, segunda tanda** (pedido del usuario: los fijados mostraban el
+  celular cortado y el Resumen sin gráficos; "que sean bien picantes"). Los
+  fijados se rehicieron con la app **redibujada** en vez de capturas: el
+  Resumen con sus cifras, líneas, barras y dona (1-4), el mostrador con ofertas
+  y cobro mixto (2-2) y lo que deja cada canal (2-6), con títulos más directos.
+  Nuevas en `redes/carruseles/contenido.html`: tres carruseles
+  (`vendiste-no-ganaste`, `fiado`, `caja`) y cuatro sueltas (stock, vender
+  más, precio viejo, costo de lo que hacés). Los textos para pegar y el orden
+  de subida, en `redes/carruseles/textos.md`. Estilos compartidos en `base.css`
+  y `pantallas.css`; `graficos.js` dibuja los gráficos desde números.
+  `npm run carruseles` arma las dos páginas (36 PNG) y avisa si algo se corta
+  abajo. Los montos van con espacio que no corta ("$ 10" nunca en dos renglones).
+  **Falta:** que el usuario las suba (fijados en orden 3, 2, 1).
+  Después se sumaron **11 historias** para repartir de domingo a jueves
+  (`historias.html`, con el lugar del sticker libre) y las **portadas de 7
+  destacadas** (`destacadas.html`: Nexo, Funciones, Rubros, Planes, Probalo,
+  Preguntas, Novedades; ícono blanco sobre negro, cuadrada y en formato
+  historia). **Todo está también en Google Drive**, en `G:\Mi unidad\Nexo`,
+  ordenado como el de Vrader (`1 Para publicar` con una carpeta por
+  publicación y por día de historias, cada una con su `guia.txt`;
+  `2 Publicado`, `3 Reels`, `4 Capturas y videos`, `5 Marca`, `Destacadas`).
+  Sigue: **videos animados con voz**, cuando el usuario mande los de
+  referencia del estilo que le gusta.
+- **Sonidos propios para los videos:** carpeta
+  `~/motion-architect/studio/public/sfx/propios/` (por tipo: whoosh, clics,
+  pops, impactos, éxito, caja registradora, notificaciones, teclado, música),
+  con un LEEME de dónde bajarlos gratis. Los llena el usuario; se usan antes
+  que los de Kenney.
 - **La tarjeta para repartir** al invitar a probar (pedido del usuario):
   `docs/pitch/fuentes/tarjeta.html`, 9 × 5 cm, negro y azul de la marca.
   Frente: "Probalo con tu negocio" con el QR de Probar Nexo; dorso: el

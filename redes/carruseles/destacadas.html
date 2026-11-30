@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nexo — Destacadas</title>
+<!--
+  Las portadas de las historias destacadas: el ícono en blanco sobre el negro
+  de la marca, en cuadrado (1080 × 1080, la que se elige como portada) y en
+  formato historia (1080 × 1920, para subirla y usarla de portada si Instagram
+  no deja elegir la cuadrada). Instagram las recorta en círculo: el ícono va
+  chico y centrado. `npm run carruseles` las saca en salida/destacadas/.
+-->
+<link rel="stylesheet" href="base.css">
+<style>
+.cuadrada, .historia { position: relative; flex: none; width: 1080px; background: #000; color: #fff; display: grid; place-items: center; }
+.cuadrada { height: 1080px; }
+.historia { height: 1920px; }
+.cuadrada svg, .historia svg { width: 400px; height: 400px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cuadrada svg.marca, .historia svg.marca { width: 440px; height: 356px; fill: currentColor; stroke: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icono" viewBox="0 0 299 242">
+    <polygon points="170,176 234,241 298,241 202,140" />
+    <polygon points="295,0 234,0 171,76 169,81 201,114" />
+    <polygon points="0,0 121,133 54,209 53,84 0,29 0,241 91,241 189,127 69,0" />
+  </symbol>
+</svg>
+<div id="lista" style="display:flex;flex-wrap:wrap;gap:40px"></div>
+<script>
+// Cada destacada: su archivo y su ícono (de frontend/img/iconos.svg, o el de la marca).
+const DESTACADAS = [
+  ["nexo", null],
+  ["funciones", "layers"],
+  ["rubros", "store"],
+  ["planes", "tag"],
+  ["probalo", "sparkles"],
+  ["preguntas", "message-circle"],
+  ["novedades", "bell"],
+];
+const lista = document.getElementById("lista");
+for (const [nombre, icono] of DESTACADAS) {
+  const dibujo = icono
+    ? `<svg viewBox="0 0 24 24"><use href="../../frontend/img/iconos.svg#${icono}"/></svg>`
+    : `<svg class="marca" viewBox="0 0 299 242"><use href="#icono"/></svg>`;
+  lista.insertAdjacentHTML("beforeend",
+    `<section class="cuadrada" data-archivo="destacadas/${nombre}.png">${dibujo}</section>` +
+    `<section class="historia" data-archivo="destacadas/formato historia/${nombre}-historia.png">${dibujo}</section>`);
+}
+</script>
+</body>
+</html>

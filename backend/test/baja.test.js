@@ -125,6 +125,11 @@ test('dar de baja pide el nombre y la contraseña, cierra el negocio para todos 
 test('a los 30 días se borra todo lo del negocio, y el otro queda igual', async () => {
   const unoId = await idDe(uno.admin);
   const fotoDos = await fotoDe(dos.admin);
+  // Con una compu vinculada a su caja: su cuenta apunta a la caja que se borra.
+  const [caja] = (await uno.admin.get('/api/cajas/compus')).json;
+  const vinculo = crearCliente(servidor.url);
+  await vinculo.post('/api/auth/login', { email: `${uno.usuarios.admin}@nexo.test`, password: PASSWORD_ADMIN });
+  assert.equal((await vinculo.post(`/api/cajas/${caja.id}/vincular`)).status, 201);
   assert.equal((await uno.admin.post('/api/negocio/baja', { nombre: 'Almacén Uno', password: PASSWORD_ADMIN })).status, 200);
 
   // A los 29 días todavía no: reiniciar no lo borra.
@@ -150,6 +155,7 @@ test('a los 30 días se borra todo lo del negocio, y el otro queda igual', async
     // Y ninguna hija quedó huérfana (los renglones, los cobros): se fueron con
     // sus padres.
     assert.deepEqual(base.prepare('PRAGMA foreign_key_check').all(), []);
+    assert.equal(base.prepare('SELECT COUNT(*) AS n FROM usuarios WHERE organizacion_id = ? AND caja_id IS NOT NULL').get(unoId).n, 0, 'la cuenta de la caja se fue');
     const fila = base.prepare('SELECT nombre, documento, baja_hecha FROM organizaciones WHERE id = ?').get(unoId);
     assert.equal(fila.nombre, 'Negocio dado de baja');
     assert.ok(fila.baja_hecha);

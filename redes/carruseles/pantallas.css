@@ -1,0 +1,167 @@
+/* La app redibujada para Instagram (el Resumen, el mostrador, los canales) y
+   las piezas de las publicaciones. Se carga después de base.css. Redibujada y
+   no capturada: una captura del celular se corta y no se lee en la grilla. */
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip.sube { background: rgba(74, 222, 128, 0.12); color: var(--ok); }
+.chip.baja { background: rgba(248, 113, 113, 0.12); color: var(--mal); }
+.chip.azul { background: var(--acento-suave); color: var(--acento); }
+.chip .ico { width: 22px; height: 22px; }
+
+/* ===== El Resumen ===== */
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.kpi { position: relative; overflow: hidden; padding: 28px 30px 92px; }
+.kpi .que { display: flex; align-items: center; gap: 14px; color: var(--texto-2); font-size: 27px; }
+.kpi .que .ico { width: 40px; height: 40px; padding: 8px; border-radius: 10px; background: var(--acento-suave); color: var(--acento); }
+.kpi .cifra { display: block; font-family: var(--titulos); font-weight: 700; font-size: 56px; letter-spacing: -0.02em; margin: 12px 0 10px; font-variant-numeric: tabular-nums; }
+.kpi .vs { color: var(--texto-3); font-size: 22px; margin-left: 6px; }
+.kpi svg.linea { position: absolute; left: 0; bottom: 0; width: 100%; height: 80px; }
+.graficos { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+.grafico { padding: 26px 28px; }
+.grafico h4 { margin: 0 0 8px; font-family: var(--titulos); font-size: 30px; }
+.grafico .leyenda { display: flex; gap: 22px; color: var(--texto-3); font-size: 21px; margin-bottom: 8px; }
+.grafico .leyenda i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
+.grafico svg.area { width: 100%; height: 220px; display: block; }
+.dona { display: grid; place-items: center; position: relative; margin: 6px auto 14px; width: 200px; height: 200px; }
+.dona svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.dona p { position: absolute; text-align: center; font-family: var(--titulos); font-weight: 700; font-size: 30px; line-height: 1.1; }
+.dona p small { display: block; font-family: "Inter", sans-serif; font-weight: 500; color: var(--texto-3); font-size: 19px; }
+.medios { display: flex; flex-direction: column; gap: 6px; font-size: 21px; color: var(--texto-2); }
+.medios li { display: flex; align-items: center; gap: 10px; }
+.medios li i { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.medios li span { margin-left: auto; color: var(--texto); font-variant-numeric: tabular-nums; }
+/* La lámina del Resumen junta seis piezas: va más apretada. */
+.lamina.resumen { padding-top: 170px; gap: 32px; }
+.lamina.resumen .kpis, .lamina.resumen .graficos { gap: 14px; }
+.lamina.resumen .kpi { padding: 24px 28px 70px; }
+.lamina.resumen .kpi .cifra { font-size: 50px; margin: 8px 0 8px; }
+.lamina.resumen .kpi svg.linea { height: 60px; }
+.lamina.resumen .grafico { padding: 22px 26px; }
+.lamina.resumen .grafico svg.area { height: 150px; }
+.lamina.resumen .dona { width: 150px; height: 150px; margin: 0 auto 10px; }
+.lamina.resumen .dona p { font-size: 24px; }
+
+/* ===== El mostrador ===== */
+.caja-abierta { display: flex; justify-content: space-between; align-items: center; padding: 26px 36px; }
+.caja-abierta .estado { color: var(--ok); font-size: 24px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.caja-abierta .estado::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); }
+.caja-abierta b { display: block; font-family: var(--titulos); font-size: 38px; margin-top: 4px; }
+.caja-abierta dl { display: flex; gap: 40px; text-align: right; }
+.caja-abierta dt { color: var(--texto-3); font-size: 22px; }
+.caja-abierta dd { font-family: var(--titulos); font-weight: 700; font-size: 36px; font-variant-numeric: tabular-nums; }
+.ticket-pos { padding: 6px 40px 32px; }
+.item-pos { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 22px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--borde); }
+.item-pos .cant { grid-row: span 3; width: 66px; height: 66px; display: grid; place-items: center; border-radius: 16px; background: var(--tarjeta-alta); border: 1px solid var(--borde-fuerte); font-family: var(--titulos); font-weight: 700; font-size: 32px; }
+.item-pos b { font-family: var(--titulos); font-size: 33px; }
+.item-pos .oferta { color: var(--ok); font-size: 24px; font-weight: 600; }
+.item-pos .antes { color: var(--texto-3); font-size: 24px; }
+.item-pos .antes s { margin-right: 10px; }
+.item-pos .importe { grid-row: 1 / span 3; grid-column: 3; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.total-pos { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0 18px; font-size: 32px; color: var(--texto-2); }
+.total-pos strong { font-family: var(--titulos); font-size: 70px; color: var(--texto); letter-spacing: -0.02em; }
+.cobros { display: flex; gap: 14px; }
+.cobros span { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 18px 24px; border-radius: 18px; border: 1px solid rgba(96, 165, 250, 0.35); background: var(--acento-suave); font-size: 24px; color: var(--texto-2); }
+.cobros span b { font-size: 34px; color: var(--texto); font-variant-numeric: tabular-nums; }
+.cobrar { margin-top: 18px; text-align: center; padding: 24px; border-radius: 20px; background: var(--acento-fuerte); color: #fff; font-family: var(--titulos); font-weight: 700; font-size: 36px; }
+
+/* ===== Lo que deja cada canal ===== */
+.canales { padding: 10px 40px 20px; }
+.canal { display: grid; grid-template-columns: 1fr auto; gap: 12px 20px; padding: 24px 0; border-bottom: 1px solid var(--borde); }
+.canal:last-child { border-bottom: 0; }
+.canal b { font-family: var(--titulos); font-size: 36px; }
+.canal b small { display: block; font-family: "Inter", sans-serif; font-weight: 500; color: var(--texto-3); font-size: 24px; margin-top: 2px; }
+.canal .deja { text-align: right; font-family: var(--titulos); font-weight: 700; font-size: 46px; font-variant-numeric: tabular-nums; }
+.canal .deja small { display: block; font-family: "Inter", sans-serif; font-weight: 500; color: var(--texto-3); font-size: 22px; }
+.canal .barra { grid-column: 1 / -1; height: 16px; border-radius: 8px; background: var(--tarjeta-alta); overflow: hidden; }
+.canal .barra span { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--acento-fuerte), var(--acento)); }
+.canal.peor .deja { color: var(--mal); }
+.canal.peor .barra span { background: linear-gradient(90deg, #b91c1c, var(--mal)); }
+
+/* ===== Publicaciones: el gancho grande ===== */
+.gancho { justify-content: center; gap: 44px; }
+.gancho h2 { font-size: 120px; line-height: 0.98; letter-spacing: -0.045em; }
+.gancho .bajada { font-size: 44px; margin-top: 0; }
+.gancho .desliza { position: absolute !important; bottom: 96px; left: 96px; display: inline-flex; align-items: center; gap: 14px; color: var(--texto-3); font-size: 32px; }
+.gancho .desliza .ico { color: var(--acento); width: 36px; height: 36px; }
+.rojo { color: var(--mal) !important; }
+.verde { color: var(--ok) !important; }
+.tachar { position: relative; color: var(--texto-3); white-space: nowrap; }
+.tachar::after { content: ""; position: absolute; left: -2%; right: -2%; top: 50%; height: 10px; background: var(--mal); transform: rotate(-4deg); border-radius: 6px; }
+.etiqueta-mal { align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px; border-radius: 999px; background: rgba(248, 113, 113, 0.12); color: var(--mal); font-size: 28px; font-weight: 600; }
+.etiqueta-mal .ico { width: 32px; height: 32px; }
+
+/* La cuenta de arriba hacia abajo */
+.cuenta { padding: 14px 40px 26px; }
+.cuenta div { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--borde); font-size: 33px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.cuenta div dd { color: var(--texto); font-weight: 600; }
+.cuenta div.menos dd { color: var(--mal); }
+.cuenta div.total { border-bottom: 0; padding-top: 26px; font-size: 40px; align-items: center; }
+.cuenta div.total dt { color: var(--texto); font-weight: 700; }
+.cuenta div.total dd { font-family: var(--titulos); font-weight: 700; font-size: 72px; color: var(--ok); letter-spacing: -0.02em; }
+
+/* Antes y con Nexo */
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.versus .tarjeta { display: flex; flex-direction: column; gap: 14px; padding: 34px 36px; }
+.versus .tarjeta.mal { border-color: rgba(248, 113, 113, 0.35); }
+.versus .tarjeta.bien { border-color: rgba(96, 165, 250, 0.45); background: linear-gradient(180deg, rgba(37, 99, 235, 0.14), var(--tarjeta) 70%); }
+.versus .quien { font-size: 25px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mal); }
+.versus .tarjeta.bien .quien { color: var(--acento); }
+.versus .grande { font-family: var(--titulos); font-weight: 700; font-size: 62px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.versus p { color: var(--texto-2); font-size: 28px; line-height: 1.4; }
+
+/* Quién te debe */
+.deudas { padding: 8px 40px 18px; }
+.deuda { display: flex; align-items: center; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--borde); }
+.deuda:last-child { border-bottom: 0; }
+.deuda .inicial { width: 72px; height: 72px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--tarjeta-alta); border: 1px solid var(--borde-fuerte); font-family: var(--titulos); font-weight: 700; font-size: 30px; }
+.deuda div { flex: 1; }
+.deuda b { display: block; font-family: var(--titulos); font-size: 34px; }
+.deuda .hace { color: var(--texto-3); font-size: 24px; }
+.deuda .monto { font-family: var(--titulos); font-weight: 700; font-size: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.tramos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.tramo { padding: 24px 26px; }
+.tramo span { color: var(--texto-3); font-size: 24px; }
+.tramo b { display: block; font-family: var(--titulos); font-size: 44px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+/* El mensaje de WhatsApp */
+.wa { align-self: flex-end; width: 820px; padding: 30px 34px 18px; background: #005c4b; color: #e9edef; border-radius: 34px 8px 34px 34px; font-size: 33px; line-height: 1.42; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6); }
+.wa small { display: block; text-align: right; color: rgba(255, 255, 255, 0.55); font-size: 22px; margin-top: 8px; }
+
+/* El cierre de caja */
+.arqueo { padding: 14px 40px 26px; }
+.arqueo div { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--borde); font-size: 33px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.arqueo div dd { color: var(--texto); font-weight: 600; }
+.arqueo div.dif { border-bottom: 0; font-size: 40px; align-items: center; }
+.arqueo div.dif dt { color: var(--texto); font-weight: 700; }
+.arqueo div.dif dd { font-family: var(--titulos); font-weight: 700; font-size: 64px; }
+.pasos { display: flex; flex-direction: column; gap: 18px; }
+.paso { display: grid; grid-template-columns: 84px 1fr; gap: 6px 28px; align-items: center; padding: 28px 34px; }
+.paso .n { grid-row: span 2; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--acento-suave); color: var(--acento); font-family: var(--titulos); font-weight: 700; font-size: 40px; }
+.paso p { color: var(--texto-2); font-size: 29px; line-height: 1.38; }
+
+/* El stock */
+.stock-lista { padding: 8px 40px 18px; }
+.stock-fila { display: flex; align-items: center; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--borde); }
+.stock-fila:last-child { border-bottom: 0; }
+.stock-fila div { flex: 1; }
+.stock-fila b { display: block; font-family: var(--titulos); font-size: 34px; }
+.stock-fila span { color: var(--texto-3); font-size: 24px; }
+.stock-fila .quedan { font-family: var(--titulos); font-weight: 700; font-size: 44px; font-variant-numeric: tabular-nums; }
+
+/* Las publicaciones explican una sola cosa por lámina: centrada y más grande
+   para que no quede medio vacía. */
+.lamina.centrada { justify-content: center; padding-top: 150px; }
+.lamina.centrada .versus p { font-size: 31px; }
+.lamina.centrada .versus .grande { font-size: 56px; white-space: nowrap; }
+.lamina.centrada .paso { padding: 34px 38px; }
+.lamina.centrada .paso p { font-size: 32px; }
+.lamina.centrada .aclara { font-size: 32px; }
+.lamina.centrada .wa { font-size: 36px; }
+
+/* Cierre de las publicaciones */
+.final { align-items: center; text-align: center; justify-content: center; gap: 40px; }
+.final h2 { font-size: 100px; }
+.final .acciones { display: flex; gap: 18px; }
+.final .acciones span { display: inline-flex; align-items: center; gap: 14px; padding: 22px 34px; border-radius: 999px; border: 1px solid var(--borde-fuerte); font-size: 32px; color: var(--texto-2); }
+.final .acciones span.si { background: var(--texto); color: #000; border-color: transparent; font-weight: 600; }
+.final .acciones .ico { width: 34px; height: 34px; }
+.final .marca-final { position: absolute !important; bottom: 96px; left: 50%; margin-left: -60px; width: 120px; height: 97px; color: var(--texto-3); }
