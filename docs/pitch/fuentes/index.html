@@ -940,6 +940,20 @@ body.con-video .progreso, body.con-video .pie { opacity: 0; transition: opacity 
 .futuro.corto:has(.tres) { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.7fr); }
 .futuro .ideas.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .futuro.corto .ideas.tres li { padding: 0.55em 0.75em; font-size: calc(var(--body-size) * 0.88); }
+/* La 25: las secciones de Configuración pasan solas, 2,8 s cada una (8 en
+   22,4 s). La primera queda puesta sin animación (la guía en PDF). */
+.config-pantallas { position: relative; aspect-ratio: 2380 / 1800; max-height: min(74vh, 800px); overflow: hidden; }
+.config-pantallas img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: top left; opacity: 0; transform-origin: 62% 30%; }
+.config-pantallas img:first-child { opacity: 1; }
+.slide.visible .config-pantallas img { animation: config-pantalla 22.4s linear infinite; animation-delay: calc(var(--i) * 2.8s); }
+@keyframes config-pantalla { 0% { opacity: 0; transform: scale(1); } 2% { opacity: 1; } 12.5% { opacity: 1; transform: scale(1.12); } 14% { opacity: 0; transform: scale(1.13); } 100% { opacity: 0; } }
+.funciones.config-lista li { color: var(--texto-3); }
+.funciones.config-lista li .ico { color: var(--texto-3); }
+.slide.visible .config-lista li, .slide.visible .config-lista li .ico { animation: config-nombre 22.4s linear infinite; animation-delay: calc(var(--i) * 2.8s); }
+@keyframes config-nombre { 0%, 12.5% { color: var(--texto); } 12.6%, 100% { color: var(--texto-3); } }
+.slide.visible .config-lista li .ico { animation-name: config-icono; }
+@keyframes config-icono { 0%, 12.5% { color: var(--acento); } 12.6%, 100% { color: var(--texto-3); } }
+.config-slide { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
 /* La 13: con el clic, el QR va al centro y se agranda para escanearlo desde
    lejos (acercarQr); lo demás se apaga. */
 .qr-caja.acercable { position: relative; z-index: 2; cursor: zoom-in; transition: opacity 0.6s ease calc(var(--d, 0) * 110ms), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -1409,7 +1423,7 @@ body.con-video .progreso, body.con-video .pie { opacity: 0; transition: opacity 
     <div class="precios">
       <div class="tarjeta reveal" style="--d:3"><h3>Dux Software</h3><p class="precio-grande">$ 43.560 <small>por mes</small></p><p class="nota">Plan base, con IVA</p></div>
       <div class="tarjeta reveal" style="--d:4"><h3>Contagram</h3><p class="precio-grande">$ 71.269 <small>por mes</small></p><p class="nota">Plan inicial, precio normal, con IVA</p></div>
-      <div class="tarjeta nexo reveal" style="--d:5"><h3>Nexo</h3><p class="precio-grande">$ 0 <small>para empezar</small></p><p class="nota">Y $ 19.900 por mes con equipo y factura electrónica</p></div>
+      <div class="tarjeta nexo reveal" style="--d:5"><h3>Nexo</h3><p class="precio-grande">$ 0 <small>para empezar</small></p><p class="nota">Y $ 29.900 por mes con equipo y factura electrónica</p></div>
     </div>
   </div>
 </section>
@@ -1797,39 +1811,25 @@ body.con-video .progreso, body.con-video .pie { opacity: 0; transition: opacity 
   </div>
 </section>
 
-<!-- 25. Configuración: se nombra rápido. A la izquierda, lo que hay que
-     configurar para lo que ya mostraron; a la derecha, lo más llamativo. -->
+<!-- 25. Configuración: una animación corta. Las capturas de cada sección
+     pasan solas (2,8 s cada una, acercándose) y a la izquierda se marca cuál
+     es. Las capturas salen de una Nexo local (capturas/config/). -->
 <section class="slide" aria-label="Configuración">
-  <div class="slide-content apilado">
+  <div class="slide-content par ancha config-slide">
     <div>
       <h2 class="reveal" style="--d:1">Todo se configura en un solo lugar</h2>
+      <ul class="funciones grandes config-lista reveal" style="--d:2">
+        <li style="--i:0"><svg class="ico"><use href="../../../frontend/img/iconos.svg#credit-card"/></svg>Medios de cobro</li>
+        <li style="--i:1"><svg class="ico"><use href="../../../frontend/img/iconos.svg#wallet"/></svg>Mercado Pago</li>
+        <li style="--i:2"><svg class="ico"><use href="../../../frontend/img/iconos.svg#receipt-text"/></svg>Factura electrónica</li>
+        <li style="--i:3"><svg class="ico"><use href="../../../frontend/img/iconos.svg#file-text"/></svg>Datos fiscales</li>
+        <li style="--i:4"><svg class="ico"><use href="../../../frontend/img/iconos.svg#shopping-bag"/></svg>Tienda Nube</li>
+        <li style="--i:5"><svg class="ico"><use href="../../../frontend/img/iconos.svg#layers"/></svg>Funciones según el rubro</li>
+        <li style="--i:6"><svg class="ico"><use href="../../../frontend/img/iconos.svg#palette"/></svg>Logo y colores</li>
+        <li style="--i:7"><svg class="ico"><use href="../../../frontend/img/iconos.svg#users"/></svg>Usuarios y permisos</li>
+      </ul>
     </div>
-    <div class="futuro corto">
-      <div class="tarjeta reveal" style="--d:2">
-        <h3><svg class="ico"><use href="../../../frontend/img/iconos.svg#settings"/></svg>Para lo que vieron</h3>
-        <ul>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#credit-card"/></svg><span><b>Medios de cobro</b> para el mostrador</span></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#wallet"/></svg><span><b>Mercado Pago</b> para el QR</span></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#receipt-text"/></svg><span><b>Factura electrónica</b> con ARCA</span></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#file-text"/></svg><span><b>Datos fiscales</b> para la letra</span></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#shopping-bag"/></svg><span><b>Tienda Nube y Mercado Libre</b></span></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#message-circle"/></svg><span><b>WhatsApp</b> para el asistente</span></li>
-        </ul>
-      </div>
-      <div class="tarjeta reveal" style="--d:3">
-        <h3><svg class="ico"><use href="#p-lightbulb"/></svg>Y además</h3>
-        <ul class="ideas">
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#layers"/></svg><b>Funciones según el rubro</b></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#users"/></svg><b>Usuarios y permisos</b></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#palette"/></svg><b>Logo y colores</b></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#file-spreadsheet"/></svg><b>Traer el Excel</b></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#scan-barcode"/></svg><b>La balanza</b></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#store"/></svg><b>Sucursales</b></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#mail"/></svg><b>Gmail para las facturas</b></li>
-          <li><svg class="ico"><use href="../../../frontend/img/iconos.svg#globe"/></svg><b>Nexo en inglés</b></li>
-        </ul>
-      </div>
-    </div>
+    <figure class="compu config-anim reveal" style="--d:2"><div class="compu-barra"><span></span><span></span><span></span></div><div class="config-pantallas"><img src="capturas/config/cobros.webp" alt="Configuración: Medios de cobro" style="--i:0"><img src="capturas/config/mercadopago.webp" alt="Configuración: Mercado Pago" style="--i:1"><img src="capturas/config/factura.webp" alt="Configuración: Factura electrónica" style="--i:2"><img src="capturas/config/fiscal.webp" alt="Configuración: Datos fiscales" style="--i:3"><img src="capturas/config/tiendanube.webp" alt="Configuración: Tienda Nube" style="--i:4"><img src="capturas/config/funciones.webp" alt="Configuración: Funciones según el rubro" style="--i:5"><img src="capturas/config/logo.webp" alt="Configuración: Logo y colores" style="--i:6"><img src="capturas/config/usuarios.webp" alt="Configuración: Usuarios y permisos" style="--i:7"></div></figure>
   </div>
 </section>
 
@@ -1962,13 +1962,13 @@ body.con-video .progreso, body.con-video .pie { opacity: 0; transition: opacity 
   <div class="slide-content apilado">
     <div>
       <p class="parte reveal">Propuesta de valor y modelo de negocio</p>
-      <h2 class="propuesta reveal" style="--d:1">Nexo ordena el negocio desde el primer día <span>y cuesta menos de la mitad.</span></h2>
+      <h2 class="propuesta reveal" style="--d:1">Nexo ordena el negocio desde el primer día <span>y cuesta menos que los que ya existen.</span></h2>
       <p class="bajada reveal" style="--d:2">Una suscripción por mes, sin instalar nada.</p>
     </div>
     <div class="planes">
-      <div class="tarjeta plan reveal" style="--d:2"><h3>Gratis</h3><p class="precio-grande">$ 0</p><ul><li>Punto de venta, stock, caja y CRM</li><li>Hasta 100 productos y 300 ventas por mes</li><li>Un usuario</li></ul></div>
-      <div class="tarjeta plan destacado reveal" style="--d:3"><span class="etiqueta">El del día a día</span><h3>Emprendedor</h3><p class="precio-grande">$ 19.900</p><ul><li>Sin topes de productos ni ventas</li><li>Hasta 3 usuarios</li><li>Factura electrónica y tiendas online</li></ul></div>
-      <div class="tarjeta plan reveal" style="--d:4"><h3>Pro</h3><p class="precio-grande">$ 34.900</p><ul><li>Asistente con IA, por texto y voz</li><li>Compras desde la foto de la factura</li><li>Usuarios y negocios sin tope</li></ul></div>
+      <div class="tarjeta plan reveal" style="--d:2"><h3>Gratis</h3><p class="precio-grande">$ 0</p><ul><li>Punto de venta, stock, caja y CRM</li><li>Hasta 50 productos y 100 ventas por mes</li><li>Un usuario</li></ul></div>
+      <div class="tarjeta plan destacado reveal" style="--d:3"><span class="etiqueta">El del día a día</span><h3>Emprendedor</h3><p class="precio-grande">$ 29.900</p><ul><li>Sin topes de productos ni ventas</li><li>Hasta 3 usuarios</li><li>Factura electrónica y tiendas online</li></ul></div>
+      <div class="tarjeta plan reveal" style="--d:4"><h3>Pro</h3><p class="precio-grande">$ 49.900</p><ul><li>Asistente con IA, por texto y voz</li><li>Compras desde la foto de la factura</li><li>Usuarios y negocios sin tope</li></ul></div>
     </div>
     <p class="nota reveal" style="--d:5">Precios finales por mes. El plan de entrada de Dux cuesta $ 43.560 y el de Contagram, $ 71.269.</p>
   </div>
@@ -1996,13 +1996,13 @@ body.con-video .progreso, body.con-video .pie { opacity: 0; transition: opacity 
       <div>
         <p class="subtitulo-ia reveal" style="--d:5">El punto de equilibrio: cuántos hacen falta</p>
         <div class="equilibrio">
-          <div class="tarjeta reveal" style="--d:5"><p class="valor">5 <small>clientes</small></p><p>Pagan el servidor, el dominio y el contador.</p></div>
-          <div class="tarjeta cruce reveal" style="--d:6"><p class="valor">84 <small>clientes</small></p><p>Pagan también los sueldos base de los dos.</p></div>
+          <div class="tarjeta reveal" style="--d:5"><p class="valor">10 <small>clientes</small></p><p>Pagan el servidor, la base de datos y el contador.</p></div>
+          <div class="tarjeta cruce reveal" style="--d:6"><p class="valor">63 <small>clientes</small></p><p>Pagan también los sueldos base de los dos.</p></div>
         </div>
-        <p class="cruce-nota reveal" style="--d:7">Los 83 del primer año son casi los 84 que pagan todo: con Alta Gracia sola, Nexo ya casi se sostiene.</p>
+        <p class="cruce-nota reveal" style="--d:7">Los 83 del primer año superan los 63 que pagan todo: con Alta Gracia sola, Nexo se sostiene.</p>
       </div>
     </div>
-    <p class="nota reveal" style="--d:8">Costos fijos: $ 1.515.040 por mes, el 95 % en sueldos. Calculado con todos los clientes en el plan Emprendedor.</p>
+    <p class="nota reveal" style="--d:8">Costos fijos cuando Nexo escale: unos $ 1.700.000 por mes, el 85 % en sueldos. Calculado con todos los clientes en el plan Emprendedor.</p>
   </div>
 </section>
 
