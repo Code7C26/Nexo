@@ -6,10 +6,29 @@
 // La guía: saca una miniatura de cada diapositiva de docs/pitch/fuentes/
 // index.html, las pone en los <img data-diapositiva> de pitch/guia.html y la
 // imprime en PDF.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { crc32 } from 'node:zlib';
 import { chromium } from 'playwright';
 import { servirRepo } from '../servidor.mjs';
+
+const DPI = 600;
+// Le anota al PNG su resolución (el bloque pHYs, justo después del IHDR), así
+// se abre con la medida real de la tarjeta y no a 96 dpi.
+function conDpi(png, dpi) {
+  const porMetro = Math.round(dpi / 0.0254);
+  const datos = Buffer.alloc(9);
+  datos.writeUInt32BE(porMetro, 0);
+  datos.writeUInt32BE(porMetro, 4);
+  datos.writeUInt8(1, 8);
+  const tipo = Buffer.from('pHYs');
+  const largo = Buffer.alloc(4);
+  largo.writeUInt32BE(9);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([tipo, datos])));
+  const finIhdr = 8 + 4 + 4 + 13 + 4;
+  return Buffer.concat([png.subarray(0, finIhdr), largo, tipo, datos, crc, png.subarray(finIhdr)]);
+}
 
 const servidor = await servirRepo();
 const carpeta = join(servidor.raiz, 'docs', 'pitch');
@@ -112,6 +131,20 @@ try {
     await tarjeta.goto(`${servidor.base}/docs/pitch/fuentes/tarjeta.html${hash}`, { waitUntil: 'networkidle' });
     await tarjeta.evaluate(() => document.fonts.ready);
     await tarjeta.pdf({ path: join(carpeta, archivo), preferCSSPageSize: true, printBackground: true });
+  }
+  // Y cada cara en PNG, con el sangrado, a 600 dpi: la imprenta que pide
+  // imágenes. 600 dpi son 600 / 96 píxeles por píxel de CSS.
+  const png = await navegador.newPage({ deviceScaleFactor: DPI / 96 });
+  await png.goto(`${servidor.base}/docs/pitch/fuentes/tarjeta.html#png`, { waitUntil: 'networkidle' });
+  await png.evaluate(() => document.fonts.ready);
+  // El recorte, en píxeles de CSS: 96 × 56 mm, la tarjeta con el sangrado.
+  // Chrome lo corta en píxeles enteros: hacia arriba, lo que sobra es negro
+  // (las caras van separadas 4 mm, así el frente no asoma arriba del dorso).
+  const MM = 96 / 25.4;
+  const [ancho, alto] = [96 * MM, 56 * MM];
+  for (const [i, cara] of ['frente', 'dorso'].entries()) {
+    const imagen = await png.screenshot({ clip: { x: 0, y: i * (alto + 4 * MM), width: Math.ceil(ancho), height: Math.ceil(alto) } });
+    writeFileSync(join(carpeta, `Tarjeta ${cara} — Nexo.png`), conDpi(imagen, DPI));
   }
   console.log(`Tarjeta → ${carpeta}`);
 } finally {
