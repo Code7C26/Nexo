@@ -2,8 +2,9 @@
 
 Los de la diapositiva de los negocios reales (`../index.html`). Uno por negocio:
 
-- `nort.png` — Nort
-- `morro-555.png` — Morro 555
+- `docta-surf-club.png` — Docta Surf Club (antes Nort)
+- `nonino-caffe.jpg` — Nonino Caffe
+- `morro-555.jpg` — Morro 555
 - `unai-sabater.png` — Unai Sabater
 
 Cuadrados, de 400 px o más, mejor con fondo (el de su perfil de Instagram sirve).
