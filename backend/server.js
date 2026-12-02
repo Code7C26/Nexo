@@ -5619,7 +5619,7 @@ app.get('/api/fichajes/informe', soloAdmin, (req, res) => {
 // los horarios.
 
 function soloCaja(req, res, next) {
-  if (!req.usuario?.caja_id) return res.status(403).json({ error: 'Esto es de la compu vinculada a una caja.' });
+  if (!req.usuario?.caja_id) return res.status(403).json({ error: 'Esto es de la computadora vinculada a una caja.' });
   next();
 }
 
@@ -5681,7 +5681,7 @@ app.post('/api/cajas/:id/vincular', soloAdmin, (req, res) => {
       entidad: 'cuenta_tesoreria',
       entidad_id: caja.id,
       operacion_tipo: 'caja_vinculada',
-      detalle: `Vinculó una compu a la caja "${caja.nombre}"`
+      detalle: `Vinculó una computadora a la caja "${caja.nombre}"`
     });
   });
   ponerCookieCaja(res, token);
@@ -5705,7 +5705,7 @@ app.delete('/api/cajas/:id/vinculo', soloAdmin, (req, res) => {
         entidad: 'cuenta_tesoreria',
         entidad_id: caja.id,
         operacion_tipo: 'caja_vinculada',
-        detalle: `Desvinculó ${changes === 1 ? 'la compu' : `las ${changes} compus`} de la caja "${caja.nombre}"`
+        detalle: `Desvinculó ${changes === 1 ? 'la computadora' : `las ${changes} computadoras`} de la caja "${caja.nombre}"`
       });
     }
     return changes;
@@ -5719,7 +5719,7 @@ app.delete('/api/cajas/esta-compu', soloAdmin, (req, res) => {
   const token = leerCookie(req, COOKIE_CAJA);
   const caja = sesionDeCaja(token);
   if (caja && caja.organizacion_id !== req.usuario.organizacion_id) {
-    return res.status(403).json({ error: `Esta compu es una caja de «${caja.negocio_nombre}»: cambiá a ese negocio para desvincularla.` });
+    return res.status(403).json({ error: `Esta computadora es una caja de «${caja.negocio_nombre}»: cambiá a ese negocio para desvincularla.` });
   }
   if (caja) {
     withTransaction(() => {
@@ -5729,7 +5729,7 @@ app.delete('/api/cajas/esta-compu', soloAdmin, (req, res) => {
         entidad: 'cuenta_tesoreria',
         entidad_id: caja.caja_id,
         operacion_tipo: 'caja_vinculada',
-        detalle: `Dejó de usar una compu como la caja "${caja.caja_nombre}"`
+        detalle: `Dejó de usar una computadora como la caja "${caja.caja_nombre}"`
       });
     });
   }
