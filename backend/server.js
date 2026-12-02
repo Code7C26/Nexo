@@ -24132,6 +24132,24 @@ app.post('/api/resumen-dia/probar', soloAdmin, async (req, res) => {
 // Pasar dos veces el mismo DNI en un rato es un solo ingreso.
 const ANTIRREBOTE_ENTRADA_MIN = 5;
 
+// Quién espera en la entrada sin poder pasar, para la recepción que está en
+// otra computadora (la de la misma compu se entera por BroadcastChannel). Es
+// un aviso de paso, no un dato del negocio: vive en memoria unos minutos.
+const ESPERA_ENTRADA_MS = 10 * 60 * 1000;
+const esperanEnLaEntrada = new Map();
+function anotarEsperaEntrada(org, socioId) {
+  const ahora = Date.now();
+  const lista = (esperanEnLaEntrada.get(org) ?? []).filter((e) => ahora - e.en < ESPERA_ENTRADA_MS);
+  lista.push({ socio_id: socioId, en: ahora });
+  esperanEnLaEntrada.set(org, lista);
+}
+app.get('/api/socios/entrada/esperan', (req, res) => {
+  const desde = Number(req.query.desde) || 0;
+  const ahora = Date.now();
+  const lista = (esperanEnLaEntrada.get(req.usuario.organizacion_id) ?? []).filter((e) => e.en > desde && ahora - e.en < ESPERA_ENTRADA_MS);
+  res.json({ ahora, esperan: lista });
+});
+
 // El socio por lo que tipeó: su número o su DNI, solo los dígitos.
 function socioPorCodigo(org, codigo) {
   const digitos = String(codigo ?? '').replace(/\D/g, '');
@@ -24177,6 +24195,8 @@ app.post('/api/socios/entrada', (req, res) => {
       },
       { roles: ['admin', 'empleado'] }
     );
+    // Para la recepción en otra computadora, que pregunta cada pocos segundos.
+    anotarEsperaEntrada(org, socioId);
     // El id es para la recepción (la otra ventana): la pantalla no lo muestra.
     return res.json({ entra: false, socio_id: socioId, nombre, motivo });
   }

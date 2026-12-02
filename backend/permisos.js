@@ -311,6 +311,7 @@ export const RUTAS_PERMISOS = {
   'PUT /api/resumen-dia': 'admin',
   'POST /api/resumen-dia/probar': 'admin',
   'POST /api/socios/entrada': 'ambos',
+  'GET /api/socios/entrada/esperan': 'ambos',
   // El ingreso por clase (hist. §228): la pantalla de entrada usa la sesión
   // del negocio, de cualquier rol. Marcar a un socio como profe, del admin.
   'POST /api/socios/entrada/clases': 'ambos',
