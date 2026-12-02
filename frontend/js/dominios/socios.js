@@ -1458,6 +1458,32 @@ if ("BroadcastChannel" in window) {
   });
 }
 
+// La pantalla de entrada en otra computadora no llega por el BroadcastChannel:
+// con el Ingreso abierto, cada 4 segundos se traen los ingresos de hoy y quién
+// espera en la entrada sin poder pasar (desde la vuelta anterior, con la hora
+// del servidor). Sin api() para no llenar de avisos si se corta la red.
+let esperanDesde = null;
+setInterval(async () => {
+  if (!location.hash.startsWith("#/ingreso") || document.hidden) return;
+  try {
+    const traer = (url) => fetch(url).then((r) => (r.ok ? r.json() : null));
+    const [ingresos, esperan] = await Promise.all([
+      traer("/api/socios/ingresos"),
+      traer(`/api/socios/entrada/esperan?desde=${esperanDesde ?? Number.MAX_SAFE_INTEGER}`)
+    ]);
+    if (ingresos && JSON.stringify(ingresos) !== JSON.stringify(ingresosHoy)) {
+      ingresosHoy = ingresos;
+      pintarIngresosHoy();
+    }
+    if (esperan) {
+      esperanDesde = esperan.ahora;
+      for (const { socio_id: socioId } of esperan.esperan) await llegoALaEntrada({ socio_id: socioId, entra: false });
+    }
+  } catch {
+    // Sin red un momento: lo intenta en la próxima vuelta.
+  }
+}, 4000);
+
 document.getElementById("entradaAvisos").addEventListener("click", async (e) => {
   const boton = e.target.closest("[data-accion]");
   if (!boton) return;
