@@ -9,6 +9,8 @@
   tarjetas personales). Una cara invita a probar Nexo con el QR grande; la otra
   lleva el Instagram y el código. La arma `npm run guia` (en redes/):
   - sin nada, las dos caras sueltas, para mandar a una imprenta;
+  - con #png, las mismas con 3 mm de sangrado por lado (9,6 × 5,6 cm), de
+    donde salen los PNG del frente y del dorso, a 600 dpi;
   - con #hoja, una A4 con 10 tarjetas por cara y marcas de corte, para
     imprimir en casa en doble faz (girar por el borde largo). Las tarjetas son
     iguales y la grilla está centrada, así que el dorso cae justo atrás.
@@ -86,6 +88,20 @@ body { font-family: Inter, system-ui, sans-serif; color: var(--texto); -webkit-p
 .redes .uno svg { width: 2.9mm; height: 2.9mm; color: var(--acento); flex: none; }
 .redes .codigo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .redes .uno span { font-size: 1.9mm; line-height: 1.3; color: var(--texto-2); }
+
+/* ===== Con sangrado (#png, las imágenes para la imprenta) =====
+   La cara crece 3 mm por lado y el contenido y el brillo quedan donde
+   estaban respecto del corte: lo que sobra es negro y azul que se recorta. */
+body.con-sangrado .cara {
+  width: calc(var(--ancho) + 2 * var(--sangrado));
+  height: calc(var(--alto) + 2 * var(--sangrado));
+  padding: calc(4.5mm + var(--sangrado)) calc(5mm + var(--sangrado));
+}
+body.con-sangrado .cara::before { inset: auto calc(-20mm + var(--sangrado)) calc(-26mm + var(--sangrado)) auto; }
+/* Cada cara arranca en la esquina, sobre negro: el recorte de la imagen cae
+   justo en su borde y el redondeo a píxeles no agarra el gris de la página. */
+html:has(> body.con-sangrado), body.con-sangrado { background: var(--fondo); }
+body.con-sangrado .sueltas { gap: 4mm; padding: 0; align-items: flex-start; }
 
 /* ===== Las caras sueltas (para la imprenta): una por página ===== */
 @page { size: 90mm 50mm; margin: 0; }
@@ -187,6 +203,9 @@ body.en-hoja .hoja { display: block; }
 <div class="hoja"></div>
 
 <script>
+// #png: las caras con sangrado, para sacarles la imagen.
+if (location.hash === '#png') document.body.classList.add('con-sangrado');
+
 // #hoja: arma la A4 con 10 tarjetas de cada cara y las marcas de corte.
 if (location.hash === '#hoja') {
   document.body.classList.add('en-hoja');

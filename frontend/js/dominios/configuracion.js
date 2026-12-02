@@ -700,7 +700,7 @@ function pintarInstalar() {
     instalarEstado.textContent = "Para instalarla, Nexo tiene que abrirse desde una dirección segura (https).";
   } else {
     instalarEstado.textContent =
-      "Para instalarla, abrí Nexo en Chrome o Edge, en el celular o en la compu, y elegí “Instalar” en el menú del navegador.";
+      "Para instalarla, abrí Nexo en Chrome o Edge, en el celular o en la computadora, y elegí “Instalar” en el menú del navegador.";
   }
 }
 

@@ -8,8 +8,14 @@
 //   NEXO_ARCA=stub PORT=3111 node backend/server.js
 //
 // Uso (desde redes/): node videos/grabar/negocio-desde-cero.mjs <carpeta-de-mails> <salida>
-// Deja en <salida> el .webm y escenas.json con el segundo en que arranca cada
-// escena, para que Remotion corte y ponga los títulos.
+// Deja en <salida> negocio-desde-cero.mp4 y escenas.json con el segundo en que
+// arranca cada escena, para que Remotion corte y ponga los títulos.
+//
+// No usa la grabación de Playwright (sale a menos de 1 Mbps y se ve borrosa):
+// toma cada cuadro que pinta el navegador (screencast de Chrome) en JPEG casi
+// sin pérdida, a 1,5× (2880 × 1620, así el zoom de Remotion queda nítido), y
+// ffmpeg los arma a 30 cuadros por segundo con el tiempo real de cada uno.
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -27,14 +33,18 @@ const NEGOCIO = 'Lola Indumentaria';
 const PERSONA = { nombre: 'Lola Gómez', mail: 'lola@indumentarialola.com', clave: 'Lola-2026-nexo' };
 
 // Todo va rápido: el video corre de fondo en una diapositiva (hist. §169).
-const RITMO = 0.4;
+// Lo importante (el tipo, las secciones y lo que ya tenías) va al doble de
+// lento, para que se llegue a ver (pedido del usuario, 30 de noviembre).
+let RITMO = 0.4;
+const RAPIDO = 0.4;
+const LENTO = 0.85;
 const pausa = (ms) => new Promise((r) => setTimeout(r, Math.round(ms * RITMO)));
 
 const navegador = await chromium.launch({ channel: 'chrome' });
 const contexto = await navegador.newContext({
   viewport: { width: 1920, height: 1080 },
-  locale: 'es-AR',
-  recordVideo: { dir: salida, size: { width: 1920, height: 1080 } }
+  deviceScaleFactor: 1.5,
+  locale: 'es-AR'
 });
 // El cursor no sale en la grabación: se dibuja uno que sigue al mouse y marca
 // cada clic.
@@ -68,6 +78,20 @@ await contexto.addInitScript(() => {
 });
 
 const pagina = await contexto.newPage();
+
+// Los cuadros del screencast, con el momento (en segundos de reloj) en que se pintó cada uno.
+const carpetaCuadros = path.join(salida, 'cuadros');
+mkdirSync(carpetaCuadros, { recursive: true });
+const cuadros = [];
+const cdp = await contexto.newCDPSession(pagina);
+cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+  const archivo = path.join(carpetaCuadros, `${String(cuadros.length).padStart(6, '0')}.jpg`);
+  writeFileSync(archivo, Buffer.from(data, 'base64'));
+  cuadros.push({ archivo, ts: metadata.timestamp });
+  cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+});
+await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 2880, maxHeight: 1620, everyNthFrame: 1 });
+
 const t0 = Date.now();
 const escenas = [];
 const marca = (nombre) => escenas.push({ nombre, seg: Math.round(((Date.now() - t0) / 1000) * 100) / 100 });
@@ -144,6 +168,7 @@ await ir(pagina.locator('[data-paso="3"] button[type="submit"]'));
 // 4. El tipo de negocio
 await pagina.waitForSelector('#altaTipos .opcion-tarjeta', { state: 'visible' });
 marca('tipo');
+RITMO = LENTO;
 await pausa(1200);
 const tarjetas = pagina.locator('#altaTipos .opcion-tarjeta');
 const cantidad = await tarjetas.count();
@@ -171,6 +196,7 @@ await ir(pagina.locator('[data-paso="5"] button[type="submit"]'));
 // 6. Los comprobantes, más tarde
 await pagina.waitForSelector('#altaDespues', { state: 'visible' });
 marca('comprobantes');
+RITMO = RAPIDO;
 await pausa(1500);
 await ir(pagina.locator('#altaDespues'));
 
@@ -186,6 +212,7 @@ marca('creada');
 // 8. Lo que ya tenías
 await pagina.waitForSelector('#ciPartes .ci-parte', { state: 'visible', timeout: 30000 });
 marca('ya-tenias');
+RITMO = LENTO;
 await pausa(2200);
 await ir(pagina.locator('#ciPartes a', { hasText: 'Cargar' }).first());
 
@@ -236,15 +263,29 @@ await ir(pagina.locator('#formCiPlata button[type="submit"]'));
 await pausa(1800);
 
 // El Resumen, ya con números
+RITMO = RAPIDO;
 await pagina.goto(`${URL_BASE}/app#/dashboard`);
 marca('resumen');
 await pausa(4500);
 marca('fin');
 
-const video = pagina.video();
+await cdp.send('Page.stopScreencast');
 await contexto.close();
 await navegador.close();
-const archivo = await video.path();
-writeFileSync(path.join(salida, 'escenas.json'), JSON.stringify({ archivo: path.basename(archivo), escenas }, null, 2));
-console.log('Listo:', archivo);
-console.log(escenas.map((e) => `${e.seg}s ${e.nombre}`).join('\n'));
+
+// El video arranca en el primer cuadro: las escenas se corren lo mismo. Cada
+// cuadro dura hasta el siguiente (el screencast solo manda cuando algo cambia).
+const corrimiento = cuadros[0].ts - t0 / 1000;
+const lista = cuadros.map((c, i) => {
+  const dura = i < cuadros.length - 1 ? cuadros[i + 1].ts - c.ts : 1;
+  return `file '${c.archivo.replaceAll('\\', '/')}'\nduration ${dura.toFixed(4)}`;
+});
+lista.push(`file '${cuadros.at(-1).archivo.replaceAll('\\', '/')}'`);
+const archivoLista = path.join(salida, 'cuadros.txt');
+writeFileSync(archivoLista, lista.join('\n'));
+const archivo = path.join(salida, 'negocio-desde-cero.mp4');
+execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', archivoLista, '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', archivo]);
+const corridas = escenas.map((e) => ({ ...e, seg: Math.round((e.seg - corrimiento) * 100) / 100 }));
+writeFileSync(path.join(salida, 'escenas.json'), JSON.stringify({ archivo: path.basename(archivo), escenas: corridas }, null, 2));
+console.log('Listo:', archivo, `(${cuadros.length} cuadros)`);
+console.log(corridas.map((e) => `${e.seg}s ${e.nombre}`).join('\n'));

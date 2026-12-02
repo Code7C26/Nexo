@@ -2819,7 +2819,10 @@ cada sucursal y cada caja (`plan-para-vender.md`, punto 7).
   Frente: "Probalo con tu negocio" con el QR de Probar Nexo; dorso: el
   Instagram y el código. `npm run guia` arma `Tarjeta — Nexo.pdf` (para la
   imprenta) y `Tarjetas para imprimir — Nexo.pdf` (A4 con 10 por cara y
-  marcas de corte, doble faz por el borde largo, al 100 %).
+  marcas de corte, doble faz por el borde largo, al 100 %). También
+  `Tarjeta frente — Nexo.png` y `Tarjeta dorso — Nexo.png` para la imprenta
+  (30 de noviembre): 9,6 × 5,6 cm con 3 mm de sangrado por lado, a 600 dpi
+  (`tarjeta.html#png`).
 - **Los negocios de ejemplo con lo nuevo** (`backend/negocios-de-ejemplo.js`):
   Gimnasio Fuerza trae lista en las clases de estas semanas
   (el miércoles pasado de Funcional lo dio Gonza de suplente), los profes con
@@ -2830,9 +2833,40 @@ cada sucursal y cada caja (`plan-para-vender.md`, punto 7).
   sus gastos fijos. El horario de los empleados no se carga: los fichajes
   viejos no se pueden anotar y el informe mostraría faltas; se ficha en vivo.
 - **Falta:** publicar (Probar toma lo nuevo al actualizar el servidor) y
-  rearmar la demo de la cuenta de los que presentan: `npm run demo` saltea los
-  negocios que ya existen, así que el Gimnasio Fuerza viejo no se actualiza
-  solo (borrarlo y rearmarlo lo decide el usuario).
+  rearmar la demo de la cuenta de los que presentan (ver abajo, 30 de
+  noviembre: `--rehacer`).
+
+**30 de noviembre: los ejemplos de la cuenta del usuario, recién armados**
+(pedido: "cargadas perfectas, sacando ventas de prueba"). Mirado en la base
+real (solo lectura): los cinco son del 5 de noviembre, con la historia cortada
+ahí. "Indumentaria" (la Lola, renombrada, con Mercado Pago y WhatsApp) tiene
+ventas de prueba (Juan, Cliente de prueba, anuladas del mostrador) y la oferta
+"domingo de mierda"; la de remeras venció el 11. El gimnasio no tiene clases ni
+profes. Borrar ventas a mano descuadra stock, caja y auditoría, así que se
+rehacen: `npm run demo -- --email santinosolla22@gmail.com --rehacer --baja
+Indumentaria` arma los cinco de nuevo desde un negocio que se queda ("Nexo") y
+después da de baja los viejos (30 días, siguen en el selector con la fecha).
+Antes de la baja, el script desconecta Mercado Pago, Mercado Libre y Tienda
+Nube del viejo (en baja seguía "conectado" y no dejaba conectar la misma cuenta
+en otro negocio). Probado en local y **corrido en la cuenta del usuario el 30
+de noviembre** (con la contraseña que dio): Lola #457, Mafaldas #458, Gimnasio
+#459, Clima #460 y Carnicería #461, sin ventas de prueba; los viejos (#7 a
+#11) en baja, y el Mercado Pago SOLLASANTINO desconectado de #7. **Falta (el
+usuario):** en la Lola nueva, conectar Mercado Pago y armar el QR del
+mostrador, y volver a vincular WhatsApp (el vínculo era de #7). Si la
+presentación es después del 6 de diciembre (vence la oferta de remeras), volver
+a correr `--rehacer` y reconectar. "Nexo" (el negocio real) no se toca.
+**Después, borrados del todo** (pedido del usuario: el selector mostraba el
+doble): #7 a #11 con `borrarDatosNegocio` en el servidor, con Nexo parado unos
+segundos, como usuario `nexo` (`env NEXO_DB_PATH=/var/lib/nexo/nexo.db`; el
+`.env` del servidor solo lo lee root). Copias de antes en
+`/var/lib/nexo/antes-de-borrar-ejemplos-2026-11-30T23-*.db` (borrarlas cuando
+ya no hagan falta). **Arreglo de paso (PR #133, publicado):** un negocio con
+una compu de caja vinculada no se borraba nunca, ni a los 30 días: la cuenta
+de la caja quedaba apuntando a la caja borrada y el control de referencias
+rotas frenaba todo. Ahora esa cuenta se borra con el negocio (test en
+`baja.test.js`). Al mandar un script por `ssh` desde PowerShell los acentos se
+rompen: pasarlos a `\uXXXX` antes.
 
 **Decidido por el usuario el 28 de noviembre:** las frases en inglés de Tosi
 quedan como están (hay subtítulos); el ticket no se imprime (no hay impresora
@@ -2841,6 +2875,80 @@ de la 19 no es necesaria (si puede, la hace él); los negocios reales de la 33
 los va completando él. **Los cinturones no van en la presentación ni en la
 demo** (los usa por ahora en su gimnasio y se presentan más adelante): se
 sacaron del Gimnasio Fuerza de ejemplo y de la guía.
+
+**30 de noviembre (usuario):** la pregunta de la 4 pasa a "¿A quién le dijeron
+'después te paso la plata' y nunca se la pasaron?" (en el simulacro nadie
+contestó la de "prestaste plata": había que admitir un descuido). Solo cambia
+la pregunta: el dibujo, el remate y la 5 siguen igual. La guía dice que la
+hagan levantando ellos la mano primero. Los negocios reales para la 33: Unai
+Sabater (Mercado Libre), Nort Cba (indumentaria con Tienda Nube), Morro
+(gimnasio de artes marciales, sin mostrar cinturones) y Santiago Romero
+(medialunas); alcanza con que tengan la cuenta, y a dos se les pide un video
+de testimonio.
+
+**30 de noviembre, después (pedido del usuario: "detalles para que se vea mejor
+en el tele", sin cambiar la estructura). La presentación pasa a 37.**
+- **Capturas legibles de lejos:** las de la app se rehicieron a **doble
+  resolución** desde una Nexo local con los negocios de ejemplo (Lola,
+  Mafaldas, Gimnasio Fuerza; sin menú ni el aviso de ejemplo; el asistente
+  sigue siendo la vieja, porque pide la IA). En la 14, 15, 16, 18, 23 y 25 la
+  captura entra entera y después **la misma imagen se acerca** a la parte que
+  importa (`.zoom[data-foco="x,y,ancho,alto"]` en píxeles de la imagen; la
+  cuenta está en `prepararZooms`, al final de `index.html`). El usuario
+  descartó el cuadrito aparte ("lupa"). La 26 usa `recetas-recorte.webp` (qué
+  se hace, rinde y costo) y la 20 `recorte-compra.webp`. Las listas bajaron a
+  cuatro puntos con letra de cuerpo (`.funciones.grandes`); la 26, la 31 y la
+  32 sin subtítulos chicos. La 15 ya no tiene la captura de las ofertas (se
+  ven aplicadas en la 16).
+- **Orden del final (usuario):** 32 Lo que viene → **33 el video en inglés** →
+  34 negocios → 35 Gracias → 36 Para cerrar → 37 QR. El video termina en
+  "Scan the code": los QR siguen estando en la 37.
+- **La 27 (el mapa), corta:** una línea por cuadro y los lenguajes como
+  etiquetas de color (`.leng.html`, `.js`, `.node`…).
+- **La 29 ya no repite "crece con el negocio"** (lo marcó el profe: está en
+  la 10): "Nexo ordena el negocio desde el primer día y cuesta menos de la
+  mitad" (el Emprendedor, $ 19.900, contra los $ 43.560 de Dux).
+- **Los negocios y el Gracias, separados:** la 34, los negocios (Brooka, Nort,
+  Morro 555, Unai Sabater, Nonino Caffe y Santiago Romero), con el logo como
+  lo más grande y abajo el nombre y el tipo; y la 35, **Gracias** (a los
+  negocios y a la mamá de Joaquín). **Faltan los logos:** van en
+  `docs/pitch/fuentes/negocios/` y en un `<img>` dentro de `.logo-negocio`
+  (`scripts/presentacion.mjs` ya los mete en el HTML); hasta tenerlos, el
+  nombre escrito grande. La guía quedó en el mismo orden.
+- **Videos** (en `~/motion-architect/studio`, copiados a `docs/pitch/media/`):
+  la **apertura** suma "Quién te debe y el recordatorio por WhatsApp" y "En el
+  gimnasio el socio entra con su DNI" (`components/nexo/pantallas-mas.tsx`),
+  y en las funciones Puntos y premios en lugar de Cuentas corrientes: 49 s,
+  con la música movida rehecha a ese largo (`music/nexo-apertura-movida-49s.wav`).
+  El **del alta** (la 12) se **regrabó nítido**: `redes/videos/grabar/
+  negocio-desde-cero.mjs` ya no usa la grabación de Playwright (salía a 0,9
+  Mbps) sino el screencast de Chrome en JPEG al 95 % armado con ffmpeg. El
+  tipo, las secciones y lo que ya tenías se graban al doble de lento (`RITMO
+  = LENTO`) y van a velocidad normal; la cuenta, el mail y el nombre, rápido:
+  35 s. La grabación vieja quedó como `clips/negocio-desde-cero-v2.mp4`. Para
+  regrabar: una Nexo vacía con `NEXO_MAIL=stub` (comando al principio del
+  script). El reel vertical de la apertura no se volvió a armar.
+
+**2 de diciembre (pedido del usuario). La presentación pasa a 36.**
+- **Sale "Para cerrar"** (la vieja 36): el QR final ahora es la 36 (guía y
+  comentarios renumerados; 35 Gracias → "Y ahora les toca a ustedes").
+- **Clics nuevos:** en la 13 el QR se agranda al centro con un clic en él o
+  con → (`acercarQr`, `.qr-caja.acercable`; otro clic lo vuelve). En la 31 el
+  cuadro "Sin IA / Con IA" aparece con el clic (`data-pasos="1"`). Un clic en
+  cualquier diapositiva avanza sus pasos, como la flecha.
+- **Menos texto:** la 22 (ARCA) y la 28 (seguridad), una línea por caja; la
+  31 sin bajada, sin el texto de cada paso ni la descripción de las
+  herramientas (lo dicen ellos).
+- **Sin el rótulo de arriba** donde repetía el título (14 a 26, 28, 31, 34).
+  La 34 es "Negocios que ya probaron Nexo".
+- **Más contenido:** la 24 con la lista en letra de cuerpo; la 26 con 21
+  funciones de a tres; la 32 con 15 ideas de a tres (vuelve Correo Argentino;
+  suma Mercado Libre, recordatorios, comparar períodos, vender sin internet,
+  sueldos, cocina y agenda). "587 pruebas" en la 27, 28 y la guía.
+- **En la app:** "compu" pasa a "computadora" en todo texto visible (caja,
+  empleados, notificaciones, manual, landing, auditoría) y el panel de la caja
+  se reescribió más formal; las claves de `idioma/en.js` siguen al castellano
+  (`npm run i18n`: 0 sin traducir). Lint limpio, `npm test` 587 de 587.
 
 Y en la presentación: completar la 33 (faltan los negocios reales: nombre,
 rubro y ciudad, los pasa el usuario), ~~recortar las capturas de la 14 a la 26
@@ -2936,9 +3044,8 @@ de balanza de ejemplo `2000001012505` (PLU 1, 1,250 kg, formato 20 + PLU de 5
 presentación (Bloc de notas: escribe el número y baja de renglón). Si no hay
 lector, la cámara del celular con Chrome en Android.
 
-**Para la oficial, lo que falta de §183:** completar la 33 (nombre, rubro y
-ciudad de cada negocio, en `docs/pitch/fuentes/index.html`, y confirmar con
-cada uno que se lo nombra) y confirmar el agradecimiento a la mamá de Joaquín
+**Para la oficial, lo que falta de §183:** los logos de la 33 (ver el 30 de
+noviembre; confirmar con cada negocio que se lo nombra) y confirmar el agradecimiento (ahora en la 34) a la mamá de Joaquín
 ("por ayudarnos con el IVA, las facturas y ARCA" es un supuesto). Después,
 `npm run presentacion` y `npm run guia` (en `redes/`). Probar en el tele
 grande, y si las capturas de la app (14 a 26) no se leen, recortarlas.

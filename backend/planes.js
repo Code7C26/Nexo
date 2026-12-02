@@ -41,7 +41,7 @@ export const PLANES = {
       'Hasta 100 productos o servicios',
       'Hasta 300 ventas por mes',
       'Un usuario',
-      'En el celular y en la compu'
+      'En el celular y en la computadora'
     ],
     muy_pronto: [],
     usuarios: 1,

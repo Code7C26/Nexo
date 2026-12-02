@@ -1,7 +1,7 @@
 // Arma las diapositivas del pitch en un solo archivo (npm run presentacion).
 //
 // La fuente es docs/pitch/fuentes/index.html, que apunta a sus archivos por
-// ruta: las fuentes de frontend/fonts, sus capturas/ y qr/, el logo de
+// ruta: las fuentes de frontend/fonts, sus capturas/, qr/ y negocios/ (los logos de los negocios que usan Nexo), el logo de
 // docs/logos y los íconos de frontend/img. Acá todo eso entra al HTML (data: y
 // un sprite adentro), así docs/pitch/Presentación — Nexo.html se abre con doble
 // clic, sin internet, desde cualquier compu o un pendrive: es el plan B del
@@ -50,7 +50,7 @@ html = html.replace(/\bsrc="\.\.\/media\/([^"]+\.mp4)"/g, 'src="media/$1"');
 html = html.replace(/\bposter="(\.\.\/media\/[^"]+)"/g, (_, ruta) => `poster="${dataUri(ruta)}"`);
 
 // El resto de lo que apunta a un archivo: imágenes y fuentes.
-html = html.replace(/\bsrc="((?:\.\.\/|capturas\/|qr\/)[^"]+)"/g, (_, ruta) => `src="${dataUri(ruta)}"`);
+html = html.replace(/\bsrc="((?:\.\.\/|capturas\/|qr\/|negocios\/)[^"]+)"/g, (_, ruta) => `src="${dataUri(ruta)}"`);
 html = html.replace(/url\("(\.\.\/[^"]+)"\)/g, (_, ruta) => `url("${dataUri(ruta)}")`);
 
 writeFileSync(DESTINO, html);

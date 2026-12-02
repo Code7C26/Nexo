@@ -129,16 +129,16 @@ export async function dejarEstaCompu() {
   const caja = window.nexoEstaCompu;
   if (!caja) return false;
   const ok = await confirmar({
-    titulo: `¿Dejar de usar esta compu como la caja «${caja.nombre}»?`,
-    cuerpo: "Al abrir Nexo ya no va a preguntar quién atiende: pide entrar con una cuenta. Las otras compus de la caja siguen igual.",
+    titulo: `¿Dejar de usar esta computadora como la caja «${caja.nombre}»?`,
+    cuerpo: "Al abrir Nexo ya no va a preguntar quién atiende: pide entrar con una cuenta. Las otras computadoras de la caja siguen igual.",
     aceptar: "Dejar de usarla",
     destructivo: true
   });
   if (!ok) return false;
-  await api("/api/cajas/esta-compu", { method: "DELETE", error: "No se pudo desvincular esta compu." });
+  await api("/api/cajas/esta-compu", { method: "DELETE", error: "No se pudo desvincular esta computadora." });
   window.nexoEstaCompu = null;
   document.getElementById("cuentaCaja").hidden = true;
-  avisar(`Esta compu ya no es la caja «${caja.nombre}».`, "ok");
+  avisar(`Esta computadora ya no es la caja «${caja.nombre}».`, "ok");
   return true;
 }
 window.addEventListener("resize", () => cerrarMenu());

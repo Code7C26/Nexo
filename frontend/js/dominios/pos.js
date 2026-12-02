@@ -2577,7 +2577,7 @@ async function renderCompu() {
     panel.hidden = true;
     return;
   }
-  compus = await api("/api/cajas/compus", { error: "No se pudieron cargar las compus de las cajas." });
+  compus = await api("/api/cajas/compus", { error: "No se pudieron cargar las computadoras de las cajas." });
   const caja = compus.find((c) => c.id === cajaId);
   if (!caja) {
     panel.hidden = true;
@@ -2587,11 +2587,11 @@ async function renderCompu() {
   const esEsta = window.nexoEstaCompu?.id === caja.id;
   const otras = caja.compus - (esEsta ? 1 : 0);
   document.getElementById("posCompuTexto").textContent = esEsta
-    ? `Esta compu es la caja «${caja.nombre}»: cuando salgas de tu cuenta, vuelve a preguntar quién atiende.${otras ? ` ${otras === 1 ? "Hay otra compu" : `Hay ${numero(otras)} compus más`} en esta caja.` : ""}`
+    ? `Esta computadora es la caja «${caja.nombre}»: cuando cierres tu sesión, vuelve a pedir quién atiende.${otras ? ` ${otras === 1 ? "Hay otra computadora" : `Hay ${numero(otras)} computadoras más`} en esta caja.` : ""}`
     : caja.compus
-      ? `${caja.compus === 1 ? "Una compu es" : `${numero(caja.compus)} compus son`} la caja «${caja.nombre}», sin una cuenta: ahí cada uno atiende con su PIN.`
-      : `¿Esta es la compu del mostrador? Dejala como la caja «${caja.nombre}»: sin tu cuenta, solo se vende y cada uno atiende con su PIN.`;
-  document.getElementById("btnPosVincular").textContent = "Usar esta compu como caja";
+      ? `${caja.compus === 1 ? "Una computadora está vinculada" : `${numero(caja.compus)} computadoras están vinculadas`} a la caja «${caja.nombre}»: ahí cada empleado atiende con su PIN, sin abrir una cuenta.`
+      : `¿Esta es la computadora del mostrador? Vinculala a la caja «${caja.nombre}»: al cerrar tu sesión, solo se va a poder vender y cada empleado va a atender con su PIN.`;
+  document.getElementById("btnPosVincular").textContent = "Usar esta computadora como caja";
   document.getElementById("btnPosVincular").hidden = esEsta;
   document.getElementById("btnPosDejarCompu").hidden = !esEsta;
   const todas = document.getElementById("btnPosDesvincular");
@@ -2608,17 +2608,17 @@ document.getElementById("btnPosVincular").addEventListener("click", async (e) =>
   const boton = e.currentTarget;
   const caja = compus.find((c) => c.id === cajaId);
   const ok = await confirmar({
-    titulo: `¿Usar esta compu como la caja «${caja.nombre}»?`,
+    titulo: `¿Usar esta computadora como la caja «${caja.nombre}»?`,
     cuerpo:
       "Queda vinculada a la caja: cuando salgas de tu cuenta, solo se usa el mostrador y cada empleado atiende y ficha con su PIN. Nadie vende desde su casa. La desvinculás cuando quieras, desde acá.",
-    aceptar: "Usar esta compu"
+    aceptar: "Usar esta computadora"
   });
   if (!ok) return;
-  await enviando(boton, () => api(`/api/cajas/${cajaId}/vincular`, { method: "POST", error: "No se pudo vincular la compu." }));
+  await enviando(boton, () => api(`/api/cajas/${cajaId}/vincular`, { method: "POST", error: "No se pudo vincular la computadora." }));
   const salir = await confirmar({
-    titulo: `Listo: esta compu es la caja «${caja.nombre}»`,
-    cuerpo: "Salí de tu cuenta y queda lista para atender. Si volvés a entrar en esta compu, manda tu cuenta hasta que salgas.",
-    aceptar: "Salir de mi cuenta"
+    titulo: `Listo: esta computadora es la caja «${caja.nombre}»`,
+    cuerpo: "Cerrá tu sesión y queda lista para atender. Si volvés a ingresar con tu cuenta en esta computadora, se usa tu cuenta hasta que la cierres.",
+    aceptar: "Cerrar sesión"
   });
   if (salir) window.nexoCerrarSesion?.();
   else await renderCompu();
@@ -2628,7 +2628,7 @@ document.getElementById("btnPosDesvincular").addEventListener("click", async (e)
   const boton = e.currentTarget;
   const caja = compus.find((c) => c.id === cajaId);
   const ok = await confirmar({
-    titulo: `¿Desvincular las compus de la caja «${caja.nombre}»?`,
+    titulo: `¿Desvincular las computadoras de la caja «${caja.nombre}»?`,
     cuerpo: "Dejan de ser la caja: para volver a usarlas, alguien entra con su cuenta.",
     aceptar: "Desvincular",
     destructivo: true
@@ -2639,7 +2639,7 @@ document.getElementById("btnPosDesvincular").addEventListener("click", async (e)
     window.nexoEstaCompu = null;
     document.getElementById("cuentaCaja").hidden = true;
   }
-  avisar(`La caja «${caja.nombre}» ya no tiene compus vinculadas.`, "ok");
+  avisar(`La caja «${caja.nombre}» ya no tiene computadoras vinculadas.`, "ok");
   await renderCompu();
 });
 

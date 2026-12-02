@@ -113,7 +113,7 @@ const SECCIONES_ES = [
         "Sacale la tilde a lo que no usás: queda en **Más secciones**, al final del menú, a un toque.",
         "Tocá **Guardar**."
       ] },
-      "El menú es tuyo: cada persona del negocio arma el suyo, y te sigue en el celular y en la compu. Con **Volver al de siempre** queda como venía.",
+      "El menú es tuyo: cada persona del negocio arma el suyo, y te sigue en el celular y en la computadora. Con **Volver al de siempre** queda como venía.",
       { nota: "Armar el menú no da permisos: lo que tu rol no puede ver no aparece aunque lo subas." }
     ],
     ver: ["celular"]
@@ -166,12 +166,12 @@ const SECCIONES_ES = [
   {
     id: "notificaciones",
     grupo: "Empezar",
-    titulo: "Notificaciones en el celular y la compu",
+    titulo: "Notificaciones en el celular y la computadora",
     pantalla: ["#/configuracion/notificaciones", "Configuración › Notificaciones"],
     preguntas: ["cómo prendo las notificaciones", "me puede avisar cuando se acaba el stock", "cómo me entero de una venta online", "no me llegan las notificaciones", "qué hago para que me lleguen los avisos"],
     palabras: ["notificaciones", "notificacion", "alerta", "alertas", "push", "celular"],
     bloques: [
-      "Nexo te puede avisar en el celular o en la compu aunque no lo tengas abierto.",
+      "Nexo te puede avisar en el celular o en la computadora aunque no lo tengas abierto.",
       { pasos: [
         "Desde cada aparato donde quieras los avisos, entrá a **Configuración › Notificaciones**.",
         "Tocá **Prender las notificaciones** y aceptá el permiso del navegador.",
@@ -519,7 +519,7 @@ const SECCIONES_ES = [
     preguntas: ["cómo cargo un cajero sin cuenta", "cómo le pongo un pin al cajero", "cómo ficho la entrada", "cómo marco la salida", "cómo cargo el horario de un empleado", "quién llegó tarde", "cuántas horas trabajó", "cumplió el turno", "se olvidó de fichar la salida"],
     palabras: ["pin", "encargado", "horario", "horarios", "fichar", "fichaje", "entrada", "salida", "tarde", "horas", "falta", "faltas", "turno", "turnos", "cumplido"],
     bloques: [
-      "Los empleados no necesitan una cuenta de Nexo: los cargás vos, con su nombre y un PIN, y atienden y fichan en la compu de la caja.",
+      "Los empleados no necesitan una cuenta de Nexo: los cargás vos, con su nombre y un PIN, y atienden y fichan en la computadora de la caja.",
       { pasos: [
         "En **Empleados** › **Sumar empleado**, escribí el nombre y un PIN de 4 a 6 números. Si tenés sucursales, elegí dónde trabaja. Marcá **Es encargado** si autoriza anular una venta en la caja.",
         "Si esa persona también tiene cuenta de Nexo (un encargado, vos mismo), elegila en **Su cuenta de Nexo**: así ficha también desde su celular.",
@@ -534,23 +534,23 @@ const SECCIONES_ES = [
   {
     id: "caja-vinculada",
     grupo: "Vender",
-    titulo: "La compu de la caja",
+    titulo: "La computadora de la caja",
     pantalla: ["#/pos", "Punto de venta"],
-    preguntas: ["cómo dejo la compu como caja", "cómo atiende un cajero sin cuenta", "cómo se ficha en la caja", "cómo cambio quién atiende", "cómo desvinculo la compu"],
-    palabras: ["compu", "caja", "vincular", "desvincular", "pin", "atender", "atiende", "bloquear", "relevo", "fichar"],
+    preguntas: ["cómo dejo la computadora como caja", "cómo atiende un cajero sin cuenta", "cómo se ficha en la caja", "cómo cambio quién atiende", "cómo desvinculo la computadora"],
+    palabras: ["computadora", "compu", "caja", "vincular", "desvincular", "pin", "atender", "atiende", "bloquear", "relevo", "fichar"],
     bloques: [
-      "La compu del mostrador tiene su propia cuenta: sin la tuya abierta, solo sirve para vender en esa caja. Nadie vende ni cambia nada desde su casa.",
+      "La computadora del mostrador tiene su propia cuenta: sin la tuya abierta, solo sirve para vender en esa caja. Nadie vende ni cambia nada desde su casa.",
       { pasos: [
-        "En el local, entrá con tu cuenta al **Punto de venta**, elegí la caja y tocá **Usar esta compu como caja**. Después salí de tu cuenta.",
-        "La compu queda en **¿Quién atiende?**: cada empleado toca su nombre, pone su PIN y **Atender**. Las ventas quedan a su nombre.",
+        "En el local, entrá con tu cuenta al **Punto de venta**, elegí la caja y tocá **Usar esta computadora como caja**. Después salí de tu cuenta.",
+        "La computadora queda en **¿Quién atiende?**: cada empleado toca su nombre, pone su PIN y **Atender**. Las ventas quedan a su nombre.",
         "Para el relevo, **Bloquear**: el turno y la venta en curso siguen, y atiende el próximo con su PIN.",
         "Fichar es otro botón: con el PIN, **Fichar la entrada** o **Fichar la salida**. Desbloquear la caja no es fichar."
       ] },
       { lista: [
         "**Anular una venta**: si quien atiende no es encargado, la autoriza un encargado con su PIN.",
-        "**Entrar con mi cuenta**: desde la caja, el dueño entra a su cuenta; al salir, la compu vuelve a ser la caja.",
-        "**Desvincular**: desde tu cuenta, en el mismo lugar del punto de venta. Corta todas las compus de esa caja.",
-        "**Dejar de usar esta compu como caja**: en el menú de tu cuenta (tu nombre, abajo a la izquierda). Saca solo esta compu y deja las demás como estaban."
+        "**Entrar con mi cuenta**: desde la caja, el dueño entra a su cuenta; al salir, la computadora vuelve a ser la caja.",
+        "**Desvincular**: desde tu cuenta, en el mismo lugar del punto de venta. Corta todas las computadoras de esa caja.",
+        "**Dejar de usar esta computadora como caja**: en el menú de tu cuenta (tu nombre, abajo a la izquierda). Saca solo esta computadora y deja las demás como estaban."
       ] }
     ],
     ver: ["horarios", "turno-mostrador", "punto-de-venta"]
@@ -1150,7 +1150,7 @@ const SECCIONES_ES = [
       "En **Cuotas** ves las del mes: cuánto cobraste, cuánto falta y cuánto está vencido, y cobrás cada una de un toque con el medio con que paga (efectivo, débito, crédito, transferencia: los de **Configuración › Medios de cobro**). **Otro importe** sirve para un pago parcial o el QR de Mercado Pago. Las cuotas no aparecen en **Ventas**, que queda para lo que vendés en el mostrador.",
       "Si a un socio le sumás un plan a mitad de mes, la primera vez paga solo los días que faltan hasta el vencimiento de su cuota, y desde ahí va en la misma cuota.",
       "En el **Resumen**, la pieza **Socios y cuotas** muestra los socios activos, las altas y las bajas, lo cobrado de cuotas aparte de las ventas del mostrador, las entradas por día y los que no vienen.",
-      "En **Ingreso**, la recepción busca al socio cuando llega: Nexo avisa si debe la cuota. Si no tenés compu en la entrada, apagá **Ingreso de socios** en Configuración → Funciones: se van el Ingreso y la pantalla de entrada, y los cinturones cuentan solo el tiempo.",
+      "En **Ingreso**, la recepción busca al socio cuando llega: Nexo avisa si debe la cuota. Si no tenés computadora en la entrada, apagá **Ingreso de socios** en Configuración → Funciones: se van el Ingreso y la pantalla de entrada, y los cinturones cuentan solo el tiempo.",
       "En **Cuotas**, una cuota vencida tiene **Recordar**: abre WhatsApp con el mensaje armado y, si decís que lo mandaste, queda anotado.",
       "Un **combo** baja el precio cuando el socio combina planes: con un porcentaje, o con un **precio fijo por mes** (BJJ + MMA a $80.000). También puede bajar un solo plan si el socio hace además alguno de otros: el funcional a mitad de precio si hace alguna marcial.",
       "En **Socios**, el filtro **No vienen** muestra a los activos que hace dos semanas o más no entran, para llamarlos antes de que se den de baja. De alguien que ya venía, en el alta se carga la última vez que vino.",
