@@ -993,15 +993,12 @@ body.con-video .progreso, body.con-video .pie { opacity: 0; transition: opacity 
 .negocio-real .detalle span { color: var(--texto-2); font-size: var(--body-size); }
 
 /* ===== Gracias ===== */
-.gracias-dos { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.8rem, 2vw, 1.8rem); width: 100%; max-width: 72rem; margin: 0 auto; text-align: left; }
-.gracias-dos .tarjeta { display: flex; flex-direction: column; gap: 0.6em; padding: clamp(1.2rem, 2.6vw, 2.4rem); }
-.gracias-dos .tarjeta > .ico { color: var(--acento); font-size: clamp(1.8rem, 3vw, 2.8rem); }
-.gracias-dos h3 { font-size: var(--h2-size); }
-.gracias-dos p { font-size: var(--h3-size); line-height: 1.35; }
+.cerrar .gracias-grande { font-size: clamp(4rem, 12vw, 11rem); line-height: 1; }
+.cerrar .gracias-texto { max-width: 34ch; font-size: var(--h2-size); line-height: 1.3; color: var(--texto-2); }
 
 /* ===== Celular y tablet vertical ===== */
 @media (max-width: 820px) {
-  .par.ancha, .negocios, .gracias-dos, .pantallas.gym, .flujo.grande { grid-template-columns: 1fr; }
+  .par.ancha, .negocios, .pantallas.gym, .flujo.grande { grid-template-columns: 1fr; }
   .par, .par.parejo, .demo, .mercado, .dos-col, .equilibrio, .flujo, .pantallas, .ademas, .funciones.dos, .ia { grid-template-columns: 1fr; }
   .flecha-grande, .flecha, .ocultar-chico, .crecimiento, .anio { display: none !important; }
   .pantallas .compu img, .ademas .compu img { max-height: 24vh; }
@@ -2198,11 +2195,8 @@ body.con-video .progreso, body.con-video .pie { opacity: 0; transition: opacity 
 <!-- 35. Gracias: a los negocios y a quienes nos ayudaron. -->
 <section class="slide" aria-label="Gracias">
   <div class="slide-content apilado cerrar">
-    <h2 class="reveal">Gracias</h2>
-    <div class="gracias-dos">
-      <div class="tarjeta reveal" style="--d:2"><svg class="ico"><use href="#iconos-store"/></svg><h3>A cada negocio</h3><p>Por abrirnos la puerta y contarnos qué les faltaba.</p></div>
-      <div class="tarjeta reveal" style="--d:3"><svg class="ico"><use href="#iconos-receipt-text"/></svg><h3>A la mamá de Joaquín</h3><p>Contadora, por ayudarnos con el IVA, las facturas y ARCA.</p></div>
-    </div>
+    <h2 class="gracias-grande reveal">Gracias</h2>
+    <p class="bajada gracias-texto reveal" style="--d:2">A cada negocio que nos abrió la puerta y nos contó qué le faltaba, y a los profesionales que nos ayudaron a hacerlo bien.</p>
   </div>
 </section>
 
