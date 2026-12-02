@@ -2950,6 +2950,19 @@ en el tele", sin cambiar la estructura). La presentación pasa a 37.**
   se reescribió más formal; las claves de `idioma/en.js` siguen al castellano
   (`npm run i18n`: 0 sin traducir). Lint limpio, `npm test` 587 de 587.
 
+**2 de diciembre, después (usuario).** La **25 es Configuración** (antes del
+gimnasio; 37 diapositivas, guía renumerada): una animación que pasa sola por
+8 secciones (capturas en `capturas/config/`, de una Nexo local sembrada con
+`npm run seed -- --url`; 2,8 s cada una, acercándose) con la sección
+marcada a la izquierda. **Precios nuevos** (decisión del usuario, con los
+costos de cuando Nexo escale, ~$ 1.700.000/mes): Emprendedor **$ 29.900**,
+Pro **$ 49.900**, Gratis con 50 productos y 100 ventas por mes
+(`backend/planes.js`; la 7, la 30 y la 31: equilibrio en 10 y 63
+clientes). El **Ingreso** de socios se actualiza solo cada 4 s con la entrada
+en otra computadora (`GET /api/socios/entrada/esperan`, en memoria).
+Faltan los logos de la 34, el cambio de la 35 y los dos socios con sus DNI
+para la demo.
+
 Y en la presentación: completar la 33 (faltan los negocios reales: nombre,
 rubro y ciudad, los pasa el usuario), ~~recortar las capturas de la 14 a la 26
 para el tele~~ (hecho el 28 de noviembre: las de la 14, 15, 16, 18, 23, 25 y 26

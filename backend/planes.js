@@ -26,7 +26,9 @@
 //   antes de empezar con Nexo, handoff 8c).
 //
 // Decisión del usuario del 27 de octubre de 2026: Gratis, Emprendedor a
-// $ 19.900 y Pro a $ 34.900 por mes. Los topes de Emprendedor y la prueba de
+// $ 19.900 y Pro a $ 34.900 por mes; el 2 de diciembre, a $ 29.900 y $ 49.900,
+// con Gratis más chico (50 productos, 100 ventas), con los costos de cuando
+// Nexo escale (docs/proyecto/plan-para-vender.md §10). Los topes de Emprendedor y la prueba de
 // 14 días son un default del mercado, anotados en handoff.md para revisar.
 // `muy_pronto` es lo que el plan va a incluir y todavía no existe: la landing
 // lo muestra aparte, para no prometer algo que no está hecho.
@@ -38,23 +40,23 @@ export const PLANES = {
     incluye: [
       'Punto de venta, stock, caja, cuentas corrientes y CRM',
       'Comprobantes en PDF, con la marca de Nexo',
-      'Hasta 100 productos o servicios',
-      'Hasta 300 ventas por mes',
+      'Hasta 50 productos o servicios',
+      'Hasta 100 ventas por mes',
       'Un usuario',
       'En el celular y en la computadora'
     ],
     muy_pronto: [],
     usuarios: 1,
     negocios: 1,
-    productos: 100,
-    ventas_mes: 300,
+    productos: 50,
+    ventas_mes: 100,
     marca: true,
     asistente: false,
     integraciones: false
   },
   emprendedor: {
     nombre: 'Emprendedor',
-    precio: 19900,
+    precio: 29900,
     descripcion: 'Para el negocio que ya vende todos los días.',
     incluye: [
       'Todo lo de Gratis',
@@ -76,7 +78,7 @@ export const PLANES = {
   },
   pro: {
     nombre: 'Pro',
-    precio: 34900,
+    precio: 49900,
     descripcion: 'Para la pyme con equipo o con más de un local.',
     incluye: [
       'Todo lo de Emprendedor',
