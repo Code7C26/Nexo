@@ -41,14 +41,14 @@ test('los planes se leen sin sesión', async () => {
   assert.equal(r.status, 200);
   assert.deepEqual(
     r.json.planes.map((p) => [p.clave, p.precio]),
-    [['gratis', 0], ['emprendedor', 19900], ['pro', 34900]]
+    [['gratis', 0], ['emprendedor', 29900], ['pro', 49900]]
   );
   assert.equal(r.json.dias_prueba, 14);
   const gratis = r.json.planes[0];
-  assert.deepEqual([gratis.usuarios, gratis.productos, gratis.ventas_mes, gratis.marca], [1, 100, 300, true]);
+  assert.deepEqual([gratis.usuarios, gratis.productos, gratis.ventas_mes, gratis.marca], [1, 50, 100, true]);
 });
 
-test('Gratis: un usuario, un negocio, 100 productos y 300 ventas por mes, sin frenar las cuotas', async () => {
+test('Gratis: un usuario, un negocio, 50 productos y 100 ventas por mes, sin frenar las cuotas', async () => {
   const admin = await registrarEmpresa(servidor, { empresa: 'Medialunas Tomi', usuario: 'tomi', plan: 'gratis' });
   const negocio = (await admin.get('/api/negocio')).json;
   assert.equal(negocio.plan.clave, 'gratis');
@@ -72,12 +72,12 @@ test('Gratis: un usuario, un negocio, 100 productos y 300 ventas por mes, sin fr
   assert.equal(planSocio.status, 201, planSocio.texto);
   const servicio = await admin.post('/api/productos', { nombre: 'Medialuna', precio_venta: 100, tipo: 'servicio' });
   assert.equal(servicio.status, 201, servicio.texto);
-  for (let i = 3; i <= 100; i++) {
+  for (let i = 3; i <= 50; i++) {
     const r = await admin.post('/api/productos', { nombre: `Producto ${i}`, precio_venta: 10 });
     assert.equal(r.status, 201, `producto ${i}: ${r.texto}`);
   }
-  const elCiento1 = await admin.post('/api/productos', { nombre: 'Uno de más', precio_venta: 10 });
-  assert.ok(esTope(elCiento1), elCiento1.texto);
+  const elCincuenta1 = await admin.post('/api/productos', { nombre: 'Uno de más', precio_venta: 10 });
+  assert.ok(esTope(elCincuenta1), elCincuenta1.texto);
   // Uno inactivo no cuenta; reactivarlo sí.
   const inactivo = await admin.post('/api/productos', { nombre: 'Guardado', precio_venta: 10, activo: false });
   assert.equal(inactivo.status, 201, inactivo.texto);
@@ -92,7 +92,7 @@ test('Gratis: un usuario, un negocio, 100 productos y 300 ventas por mes, sin fr
   // Ventas del mes.
   const venta = { cliente: 'Juan', items: [{ producto_id: servicio.json.id, cantidad: 1, precio_unitario: 100 }] };
   let primera;
-  for (let i = 1; i <= 300; i++) {
+  for (let i = 1; i <= 100; i++) {
     const r = await admin.post('/api/ventas', venta);
     assert.equal(r.status, 201, `venta ${i}: ${r.texto}`);
     primera ??= r.json.id;
@@ -109,7 +109,7 @@ test('Gratis: un usuario, un negocio, 100 productos y 300 ventas por mes, sin fr
   const socio = await admin.post('/api/socios', { cliente: { nombre: 'Lucía' }, planes: [{ opcion_id: planSocio.json.opciones[0].id }] });
   assert.equal(socio.status, 201, socio.texto);
   assert.equal(socio.json.cuotas.length, 1);
-  assert.deepEqual((await admin.get('/api/negocio')).json.plan.uso.ventas_mes, { usados: 300, tope: 300 });
+  assert.deepEqual((await admin.get('/api/negocio')).json.plan.uso.ventas_mes, { usados: 100, tope: 100 });
 
   // El plan no se cambia por la API: PUT /api/negocio lo ignora.
   assert.equal((await admin.put('/api/negocio', { plan: 'pro', plan_vence: null })).status, 200);
