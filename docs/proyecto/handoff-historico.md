@@ -16190,3 +16190,30 @@ semana pasada; Shopify y Loyverse no lo traen).
 - **Por WhatsApp no:** escribir primero pide la API de WhatsApp Business,
   plantillas aprobadas y el costo de Meta (§40). Quedan para después el
   resumen semanal o mensual y mandarlo a otra persona (un socio, el contador).
+
+## §239 — Lola sin talles, y ventas de Mercado Libre y Tienda Nube de ejemplo (2 de diciembre de 2026)
+
+Pedido del usuario para probar y presentar: "sacaría todas las variantes de los
+productos en el negocio indumentaria, así es más fácil de mostrar todo", y
+"algunas ventas de Mercado Libre y Tienda Nube de ejemplo" en Venta online.
+- **Lola Indumentaria** (`backend/negocios-de-ejemplo.js`) arma cada prenda
+  como un solo producto, sin talles (con su stock mínimo). Se sacó
+  `n.conTalles`, que solo usaba Lola. `ventaConCostos` y
+  `sumarVentaConCostos` andan con o sin talles (los Lola viejos los tienen).
+- **Venta online:** la historia suma `mercadolibre` a los canales y recibe
+  `costos` por canal. Mercado Libre: 14,5 % de comisión y $5.900 de envío
+  gratis desde $33.000. Tienda Nube: 4,9 % de lo del cobro y $4.900 de envío
+  desde $50.000. Lo que entra por las dos se cobra en Mercado Pago.
+- **Servidor:** `POST /api/carga-inicial/ventas` acepta `comision` y `envio`
+  en una venta cobrada: son costos de vender de la venta (con el nombre del
+  canal y su %), cuentan para su ganancia y la de su canal, y no mueven la
+  cuenta de hoy (como un pedido de antes de conectar la tienda). Sin
+  pantalla: lo usan los ejemplos.
+- La factura de ejemplo del proveedor (`docs/pitch/fuentes/factura-textil-norte.html`)
+  pasa a los SKU sin talle (mismos totales), regenerada con `npm run guia`, y
+  la guía dice "una remera" en el punto de venta.
+- Tests: un caso en `carga-inicial` y otro en `ejemplos` (Lola sin variantes,
+  con ventas y comisión en los dos canales). `npm test`: 589 de 589.
+- **Falta:** rehacer la Lola de la cuenta que presenta
+  (`npm run demo -- --rehacer --solo lola --email <mail>`), antes de conectarle
+  Mercado Pago, porque `--rehacer` desconecta las tiendas del viejo.

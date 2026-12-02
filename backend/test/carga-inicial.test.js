@@ -201,6 +201,36 @@ test('ventas de antes: no mueven stock ni caja, cuentan en los reportes y la deu
   assert.equal(futura.status, 400);
 });
 
+test('una venta de antes por Mercado Libre lleva su comisión y su envío, sin mover la caja de hoy', async () => {
+  const n = await registrarEmpresa(servidor, { empresa: 'Mates Online', usuario: 'matesonline' });
+  const mate = (await n.post('/api/productos', { nombre: 'Mate', precio_venta: 40000 })).json.id;
+  await n.post('/api/carga-inicial/stock', { filas: [{ producto_id: mate, cantidad: 5, costo: 15000 }] });
+  const efectivo = (await n.get('/api/cuentas-tesoreria')).json.find((c) => c.tipo === 'efectivo');
+  const saldoCaja = async () => (await n.get('/api/tesoreria')).json.cuentas.find((c) => c.id === efectivo.id).saldo;
+  const cajaAntes = await saldoCaja();
+  const item = [{ producto_id: mate, cantidad: 1, precio_unitario: 40000 }];
+
+  const r = await n.post('/api/carga-inicial/ventas', {
+    fecha: haceDias(4),
+    items: item,
+    cobrada: true,
+    cuenta_tesoreria_id: efectivo.id,
+    canal: 'mercadolibre',
+    comision: 5800,
+    envio: 5900
+  });
+  assert.equal(r.status, 201, r.texto);
+  assert.equal(await saldoCaja(), cajaAntes, 'esa plata ya salió entonces');
+  const ml = (await n.get(`/api/reportes/canales?desde=${haceDias(30)}`)).json.canales.find((c) => c.canal === 'mercadolibre');
+  assert.deepEqual([ml.ventas, ml.costos.comision, ml.costos.envio, ml.ganancia], [40000, 5800, 5900, 13300]);
+
+  // Sin cobrar no hay de dónde salió; y tiene que ser un importe.
+  const fiada = { fecha: haceDias(2), cliente: 'Marta', items: item, cobrada: false, comision: 100 };
+  assert.equal((await n.post('/api/carga-inicial/ventas', fiada)).status, 400);
+  const mal = { fecha: haceDias(2), items: item, cobrada: true, cuenta_tesoreria_id: efectivo.id, envio: -5 };
+  assert.equal((await n.post('/api/carga-inicial/ventas', mal)).status, 400);
+});
+
 // Dos negocios de la misma cuenta: crear el segundo pasa la sesión a él.
 test('la carga inicial es de cada negocio', async () => {
   const n = await registrarEmpresa(servidor, { empresa: 'Negocio A', usuario: 'negocioa' });

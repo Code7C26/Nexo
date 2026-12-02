@@ -11,7 +11,7 @@
 
 - Al cerrar una etapa, se hacen tres cosas:
   - su relato completo se agrega al final de `docs/proyecto/handoff-historico.md` con el
-    siguiente número (hoy el último es §238);
+    siguiente número (hoy el último es §239);
   - acá se actualizan "Estado actual" y "Qué sigue";
   - si cambió alguna decisión vigente, se actualiza también esa lista.
 - Nunca apilar secciones "Última etapa" en este archivo: así fue como llegó a
@@ -20,6 +20,11 @@
   reescribe nada.
 
 ## Estado actual (19 de noviembre de 2026)
+
+**2 de diciembre, hist. §239: Lola sin talles y con ventas de Mercado Libre
+y Tienda Nube** (con su comisión y su envío, para Venta online). Falta
+rehacer la Lola de la cuenta que presenta (`npm run demo -- --rehacer --solo
+lola`) antes de conectarle Mercado Pago.
 
 **19 de noviembre, hist. §200: la grilla de clases del gimnasio (publicada,
 PR #102, con el cargador de hist. §201).**
