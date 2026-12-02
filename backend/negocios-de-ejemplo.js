@@ -18,7 +18,7 @@ export const NEGOCIOS = {
   lola: {
     nombre: 'Lola Indumentaria',
     rubro: 'comercio',
-    muestra: 'Ropa con talles, punto de venta, ofertas, puntos y ventas por Instagram',
+    muestra: 'Ropa, punto de venta, ofertas, puntos y ventas por Mercado Libre, Tienda Nube e Instagram',
     datos: { direccion: 'Rivera Indarte 182, Córdoba', telefono: '351 611-2040' },
     armar: armarLola
   },
@@ -118,6 +118,9 @@ async function cubrirCuentasEnRojo(api) {
 
 /* ---------- Ayudas ---------- */
 
+// Las tiendas online: lo que entra por ellas se cobra en Mercado Pago.
+const CANALES_ONLINE = new Set(['mercadolibre', 'tiendanube']);
+
 // La fecha de la Argentina, como la del servidor (UTC-3).
 const diasAtras = (n) => new Date(Date.now() - 3 * 3600000 - n * 86400000).toISOString().slice(0, 10);
 const enDias = (n) => diasAtras(-n);
@@ -186,22 +189,6 @@ async function contexto(api, semilla, { saldoInicial = true } = {}) {
       });
       return { ...datos, id: creado.id };
     },
-    // Un producto con talles: cada talle es una variante con su SKU.
-    async conTalles(datos, talles) {
-      const producto = await n.producto(datos);
-      const atributo = await api.post(`/api/productos/${producto.id}/atributos`, { nombre: 'Talle' });
-      producto.variantes = {};
-      for (const talle of talles) {
-        const valor = await api.post(`/api/productos/${producto.id}/atributos/${atributo.id}/valores`, { valor: talle });
-        const variante = await api.post(`/api/productos/${producto.id}/variantes`, {
-          valores: [{ atributo_id: atributo.id, valor_id: valor.id }],
-          sku: `${datos.sku}-${talle}`,
-          precio_venta: datos.precio_venta
-        });
-        producto.variantes[talle] = variante.id;
-      }
-      return producto;
-    },
     cliente: (datos) => api.post('/api/clientes', datos),
     proveedor: (datos) => api.post('/api/proveedores', datos),
     // Una compra recibida y pagada: fija el stock y el costo promedio.
@@ -225,8 +212,10 @@ async function contexto(api, semilla, { saldoInicial = true } = {}) {
     },
     // Las semanas de antes: ventas anteriores con su fecha y su cobro.
     // `canales`: por dónde entró cada una, al azar entre los de la lista (los
-    // repetidos pesan más); sin lista, sin indicar.
-    async historia({ dias = 42, porDia, canasta, clientes = [], canales = [] }) {
+    // repetidos pesan más); sin lista, sin indicar. `costos`: lo que cuesta
+    // vender en cada canal, { canal: (total) => ({ comision, envio }) }; lo
+    // que entra por una tienda online se cobra en Mercado Pago.
+    async historia({ dias = 42, porDia, canasta, clientes = [], canales = [], costos = {} }) {
       let cantidad = 0;
       for (let dia = dias; dia >= 1; dia -= 1) {
         const fecha = diasAtras(dia);
@@ -247,13 +236,17 @@ async function contexto(api, semilla, { saldoInicial = true } = {}) {
             });
           }
           const cliente = clientes.length && r.chance(0.35) ? r.uno(clientes) : null;
+          const canal = canales.length ? r.uno(canales) : null;
+          const items = [...renglones.values()];
+          const total = items.reduce((acc, i) => acc + i.cantidad * i.precio_unitario, 0);
           await api.post('/api/carga-inicial/ventas', {
             fecha,
-            items: [...renglones.values()],
+            items,
             ...(cliente ? { cliente_id: cliente.id } : { cliente: 'Consumidor final' }),
             cobrada: true,
-            cuenta_tesoreria_id: r.uno([caja, caja, mp, banco]).id,
-            ...(canales.length ? { canal: r.uno(canales) } : {})
+            cuenta_tesoreria_id: (CANALES_ONLINE.has(canal) ? mp : r.uno([caja, caja, mp, banco])).id,
+            ...(canal ? { canal } : {}),
+            ...(costos[canal]?.(total) ?? {})
           });
           cantidad += 1;
         }
@@ -365,13 +358,16 @@ async function contexto(api, semilla, { saldoInicial = true } = {}) {
   return n;
 }
 
-/* ---------- Lola Indumentaria: comercio con talles, ofertas y CRM ---------- */
+/* ---------- Lola Indumentaria: comercio con ofertas, venta online y CRM ---------- */
 
+// Sin talles (pedido del usuario, 2 de diciembre): cada prenda es un solo
+// producto, así se muestra todo más rápido. Los talles siguen en Nexo, en
+// Variantes.
 async function armarLola(n) {
-  const remera = await n.conTalles({ nombre: 'Remera básica', sku: 'REM-BAS', precio_venta: 14900, categoria: 'Remeras', margen_objetivo: 50 }, ['S', 'M', 'L']);
-  const oversize = await n.conTalles({ nombre: 'Remera oversize', sku: 'REM-OVR', precio_venta: 18900, categoria: 'Remeras', margen_objetivo: 50 }, ['M', 'L']);
-  const buzo = await n.conTalles({ nombre: 'Buzo canguro', sku: 'BUZ-CAN', precio_venta: 36900, categoria: 'Buzos', margen_objetivo: 45 }, ['S', 'M', 'L']);
-  const jean = await n.conTalles({ nombre: 'Jean mom', sku: 'JEA-MOM', precio_venta: 42900, categoria: 'Pantalones', margen_objetivo: 45 }, ['38', '40', '42']);
+  const remera = await n.producto({ nombre: 'Remera básica', sku: 'REM-BAS', precio_venta: 14900, categoria: 'Remeras', stock_minimo: 10, margen_objetivo: 50 });
+  const oversize = await n.producto({ nombre: 'Remera oversize', sku: 'REM-OVR', precio_venta: 18900, categoria: 'Remeras', stock_minimo: 6, margen_objetivo: 50 });
+  const buzo = await n.producto({ nombre: 'Buzo canguro', sku: 'BUZ-CAN', precio_venta: 36900, categoria: 'Buzos', stock_minimo: 6, margen_objetivo: 45 });
+  const jean = await n.producto({ nombre: 'Jean mom', sku: 'JEA-MOM', precio_venta: 42900, categoria: 'Pantalones', stock_minimo: 5, margen_objetivo: 45 });
   const jogger = await n.producto({ nombre: 'Jogger frisa', sku: 'JOG-FRI', precio_venta: 28900, categoria: 'Pantalones', stock_minimo: 4, margen_objetivo: 45 });
   const gorra = await n.producto({ nombre: 'Gorra trucker', sku: 'GOR-TRU', precio_venta: 12900, categoria: 'Accesorios', stock_minimo: 3, margen_objetivo: 55 });
   const medias = await n.producto({ nombre: 'Medias x3', sku: 'MED-X3', precio_venta: 6900, categoria: 'Accesorios', stock_minimo: 6, margen_objetivo: 55 });
@@ -384,14 +380,9 @@ async function armarLola(n) {
     proveedor: 'Textil Norte',
     fecha: diasAtras(45),
     envio: 18000,
-    items: [
-      [remera, 20, 6200, 'S'], [remera, 30, 6200, 'M'], [remera, 25, 6200, 'L'],
-      [oversize, 20, 8100, 'M'], [oversize, 18, 8100, 'L'],
-      [buzo, 10, 17500, 'S'], [buzo, 16, 17500, 'M'], [buzo, 12, 17500, 'L'],
-      [jogger, 20, 13200]
-    ]
+    items: [[remera, 75, 6200], [oversize, 38, 8100], [buzo, 38, 17500], [jogger, 20, 13200]]
   });
-  await n.comprar({ proveedor: 'Denim Factory', fecha: diasAtras(40), items: [[jean, 10, 21000, '38'], [jean, 14, 21000, '40'], [jean, 8, 21000, '42']] });
+  await n.comprar({ proveedor: 'Denim Factory', fecha: diasAtras(40), items: [[jean, 32, 21000]] });
   await n.comprar({ proveedor: 'Accesorios Mayorista', fecha: diasAtras(38), items: [[gorra, 15, 5200], [medias, 40, 2600], [totebag, 12, 3900]] });
 
   const clientes = [];
@@ -415,21 +406,28 @@ async function armarLola(n) {
   await n.api.put(`/api/productos/${jean.id}/planes-pago`, { planes: [{ cuotas: 3, importe_cuota: 15900 }] });
   await n.api.put(`/api/productos/${buzo.id}/planes-pago`, { planes: [{ cuotas: 3, importe_cuota: 13500 }] });
 
+  // Venta online (hist. §138): Mercado Libre se lleva su comisión y paga el
+  // envío gratis desde $33.000; Tienda Nube cobra lo del cobro, y desde
+  // $50.000 el negocio regala el envío.
   const ventas = await n.historia({
     porDia: [2, 6],
     clientes,
-    canales: ['local', 'local', 'local', 'instagram', 'instagram', 'tiendanube', 'tiendanube', 'whatsapp'],
+    canales: ['local', 'local', 'local', 'instagram', 'instagram', 'tiendanube', 'tiendanube', 'mercadolibre', 'mercadolibre', 'whatsapp'],
+    costos: {
+      mercadolibre: (total) => ({ comision: Math.round(total * 0.145), envio: total >= 33000 ? 5900 : 0 }),
+      tiendanube: (total) => ({ comision: Math.round(total * 0.049), envio: total >= 50000 ? 4900 : 0 })
+    },
     canasta: [[remera, 1, 2], [remera, 1, 3], [oversize, 1, 2], [buzo, 1, 1], [jean, 1, 1], [jogger, 1, 1], [gorra, 1, 1], [medias, 1, 2], [totebag, 1, 1]]
   });
 
   // Estos días: por Instagram y WhatsApp, y una a la boutique a 30 días.
-  await n.vender({ items: [[buzo, 1, 'M'], [medias, 1]], cliente: clientes[0], canal: 'instagram', cuenta: n.mp });
-  await n.vender({ items: [[jean, 1, '40']], cliente: clientes[2], canal: 'whatsapp', cuenta: n.mp });
-  await n.vender({ items: [[remera, 6, 'M'], [remera, 6, 'L'], [oversize, 4, 'L']], cliente: boutique, cobrar: false });
+  await n.vender({ items: [[buzo, 1], [medias, 1]], cliente: clientes[0], canal: 'instagram', cuenta: n.mp });
+  await n.vender({ items: [[jean, 1]], cliente: clientes[2], canal: 'whatsapp', cuenta: n.mp });
+  await n.vender({ items: [[remera, 12], [oversize, 4]], cliente: boutique, cobrar: false });
   // Un jean en 3 cuotas, con la primera cobrada: las otras dos en Cuotas.
   const enCuotas = await n.api.post('/api/ventas', {
     cliente_id: clientes[5].id,
-    items: [{ producto_id: jean.id, variante_id: jean.variantes['38'], cantidad: 1, precio_unitario: 47700, plan_cuotas: 3 }],
+    items: [{ producto_id: jean.id, cantidad: 1, precio_unitario: 47700, plan_cuotas: 3 }],
     canal: 'local'
   });
   await n.api.post(`/api/ventas/${enCuotas.id}/cobros`, { importe: 15900, cuenta_tesoreria_id: n.mp.id });
@@ -450,14 +448,14 @@ async function armarLola(n) {
   await n.api.post('/api/presupuestos', {
     cliente_id: boutique.id,
     items: [
-      { producto_id: buzo.id, variante_id: buzo.variantes.M, cantidad: 8, precio_unitario: 31900 },
+      { producto_id: buzo.id, cantidad: 8, precio_unitario: 31900 },
       { producto_id: jogger.id, cantidad: 6, precio_unitario: 24900 }
     ],
     vencimiento: enDias(10),
     notas: 'Precio mayorista por cantidad. Envío a cargo de la boutique.'
   });
 
-  const consulta = await n.consulta({ nombre: 'Rocío Gaitán', telefono: '351 633-9081', interes: 'Buzo canguro talle S en negro', origen: 'instagram', valor_estimado: 36900 });
+  const consulta = await n.consulta({ nombre: 'Rocío Gaitán', telefono: '351 633-9081', interes: 'Buzo canguro en negro', origen: 'instagram', valor_estimado: 36900 });
   await n.seguimiento(consulta, 'mensaje', 'Avisarle cuando entren los negros', enDias(1));
   const otra = await n.consulta({ nombre: 'Sol Aguirre', telefono: '351 677-4412', interes: '2 jeans mom para regalo', origen: 'whatsapp', valor_estimado: 85800 });
   await n.seguimiento(otra, 'llamada', 'Confirmar talles', diasAtras(0));
@@ -468,7 +466,7 @@ async function armarLola(n) {
     ['Servicios', 46000, 'Luz e internet', 12, 'aviso'],
     ['Publicidad', 60000, 'Anuncios de Instagram', 15]
   ]);
-  return `${ventas} ventas de las últimas 6 semanas, talles, 2 ofertas, puntos y premios, un jean en cuotas, un presupuesto mayorista y 3 consultas`;
+  return `${ventas} ventas de las últimas 6 semanas (con Mercado Libre y Tienda Nube), 2 ofertas, puntos y premios, un jean en cuotas, un presupuesto mayorista y 3 consultas`;
 }
 
 // La venta para mostrar "Adónde fue la plata" (hist. §180): un buzo y un jean
@@ -503,8 +501,8 @@ export async function ventaConCostos(n, { buzo, jean, cliente }) {
     cliente_id: cliente.id,
     canal: 'instagram',
     items: [
-      { producto_id: buzo.id, variante_id: buzo.variantes.M, cantidad: 1, precio_unitario: buzo.precio_venta },
-      { producto_id: jean.id, variante_id: jean.variantes['40'], cantidad: 1, precio_unitario: jean.precio_venta }
+      { producto_id: buzo.id, ...(buzo.variantes ? { variante_id: buzo.variantes.M } : {}), cantidad: 1, precio_unitario: buzo.precio_venta },
+      { producto_id: jean.id, ...(jean.variantes ? { variante_id: jean.variantes['40'] } : {}), cantidad: 1, precio_unitario: jean.precio_venta }
     ]
   });
   const { total } = await n.api.get(`/api/ventas/${venta.id}`);
@@ -515,7 +513,8 @@ export async function ventaConCostos(n, { buzo, jean, cliente }) {
 
 // La misma venta en un Lola Indumentaria que ya existe (npm run demo --
 // --venta-con-costos), sobre la sesión ya parada en ese negocio: el buzo y el
-// jean se buscan por su SKU, y su talle por el de la variante.
+// jean se buscan por su SKU, y su talle por el de la variante (los Lola de
+// antes del 2 de diciembre los tienen).
 export async function sumarVentaConCostos(api) {
   const n = await contexto(api, 1000, { saldoInicial: false });
   const productos = await api.get('/api/productos');
@@ -523,6 +522,7 @@ export async function sumarVentaConCostos(api) {
     const producto = productos.find((p) => p.sku === sku);
     if (!producto) throw new Error(`No está el producto ${sku}: ¿es el negocio Lola Indumentaria?`);
     const variantes = await api.get(`/api/productos/${producto.id}/variantes`);
+    if (!variantes.length) return producto;
     return { ...producto, variantes: Object.fromEntries(variantes.map((v) => [v.sku.slice(sku.length + 1), v.id])) };
   };
   const clientes = await api.get('/api/clientes');

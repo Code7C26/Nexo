@@ -30737,9 +30737,27 @@ app.get('/api/carga-inicial/ventas', soloAdmin, (req, res) => {
 // mueve stock ni caja. Cobrada, lleva su cobro (con la cuenta, para saber
 // cómo se pagó) sin movimiento de tesorería; sin cobrar, es deuda del
 // cliente, y "Consumidor final" no fía (como en el punto de venta).
+// Cobrada, puede llevar lo que costó venderla (`comision`, `envio`): cuenta
+// para su ganancia y la de su canal, pero esa plata ya salió entonces y no
+// vuelve a salir de la cuenta de hoy (como el pedido de antes de conectar una
+// tienda).
 app.post('/api/carga-inicial/ventas', soloAdmin, (req, res) => {
   const org = req.usuario.organizacion_id;
   const { cliente_id: clienteId, items, cobrada } = req.body ?? {};
+  const costos = {};
+  for (const tipo of ['comision', 'envio']) {
+    const importe = req.body?.[tipo];
+    if (importe === undefined || importe === null || importe === 0) continue;
+    if (!esNumeroValido(importe) || !(importe > 0)) {
+      return res.status(400).json({
+        error: tipo === 'comision' ? 'La comisión tiene que ser un número mayor a 0.' : 'El envío tiene que ser un número mayor a 0.'
+      });
+    }
+    costos[tipo] = importe;
+  }
+  if (Object.keys(costos).length && !cobrada) {
+    return res.status(400).json({ error: 'Lo que costó vender va en una venta cobrada.' });
+  }
   const cliente = typeof req.body?.cliente === 'string' && req.body.cliente.trim() ? req.body.cliente.trim() : null;
   const errorItems = validarItemsVenta(items);
   if (errorItems) return res.status(400).json({ error: errorItems });
@@ -30798,6 +30816,15 @@ app.post('/api/carga-inicial/ventas', soloAdmin, (req, res) => {
             `INSERT INTO movimientos_cc_clientes (cliente_id, tipo, importe, venta_id, cobro_id, fecha) VALUES (?, 'cobro', ?, ?, ?, ${HOY_SQL})`
           ).run(clienteVenta, -total, id, cobroId);
         }
+        const comun = { ventaId: id, cuentaId, fecha, organizacionId: org };
+        if (costos.comision) {
+          const canal = CANALES_VENTA[req.body.canal];
+          const parte = porcentajeDe(costos.comision, total);
+          const descripcion = canal ? `Comisión de ${canal} (${parte} de la venta), venta #${id}` : `Comisión (${parte} de la venta), venta #${id}`;
+          costos.comision = registrarCostoDeVender({ ...comun, tipo: 'comision', importe: costos.comision, descripcion });
+        }
+        if (costos.envio) costos.envio = registrarCostoDeVender({ ...comun, tipo: 'envio', importe: costos.envio, descripcion: `Envío de la venta #${id}` });
+        for (const gastoId of Object.values(costos)) db.prepare('DELETE FROM movimientos_tesoreria WHERE gasto_id = ?').run(gastoId);
       }
       auditar(req, {
         accion: 'crear',

@@ -133,6 +133,21 @@ test('el panel de la plataforma no cuenta los negocios de ejemplo', async () => 
   assert.equal((await duenio.get('/api/plataforma/cuentas')).json.length, 1);
 });
 
+test('Lola: la ropa sin talles, y ventas por Mercado Libre y Tienda Nube con lo que cuesta vender ahí', async () => {
+  const lola = crearCliente(servidor.url);
+  const r = await lola.post('/api/ejemplos', { negocio: 'lola' });
+  assert.equal(r.status, 201, r.texto);
+  for (const producto of (await lola.get('/api/productos')).json) {
+    assert.equal((await lola.get(`/api/productos/${producto.id}/variantes`)).json.length, 0, producto.nombre);
+  }
+  const { canales } = (await lola.get('/api/reportes/canales')).json;
+  for (const canal of ['mercadolibre', 'tiendanube']) {
+    const c = canales.find((x) => x.canal === canal);
+    assert.ok(c?.cantidad_ventas > 0, `faltan ventas de ${canal}`);
+    assert.ok(c.costos.comision > 0, `falta la comisión de ${canal}`);
+  }
+});
+
 test('al vencer se borra entero: datos, cuenta y negocio, sin tocar los demás', async () => {
   const orgId = (await visitante.get('/api/auth/estado')).json.usuario.organizacion_id;
   const realAntes = (await duenio.get('/api/productos')).json;
