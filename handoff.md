@@ -43,9 +43,13 @@ $60.000 y los nombres de "hermano" y "hermana". Después: la encuesta de
 cinturón, antigüedad y última graduación de cada socio (pedido del usuario). También después: las ventas de productos de la planilla (diciembre: remera Morro BJJ $25.000 y faixa $20.000; noviembre: guantes de box, tibiales y vendas), que piden crear los productos y saber cómo se cobraron. Fede Barroso ya no debe el short (pagó los $30.000; se anuló ese saldo anterior).
 
 **2 de diciembre, hist. §239: Lola sin talles y con ventas de Mercado Libre
-y Tienda Nube** (con su comisión y su envío, para Venta online). Falta
-rehacer la Lola de la cuenta que presenta (`npm run demo -- --rehacer --solo
-lola`) antes de conectarle Mercado Pago.
+y Tienda Nube** (con su comisión y su envío, para Venta online). La Lola de
+la cuenta que presenta **no se rehace** (decisión del usuario: se le
+desconfigura todo): se le sacan los talles producto por producto con el botón
+nuevo **Sacar las variantes** (ficha del producto → Variantes;
+`POST /api/productos/:id/sin-variantes`). Pasa el stock de cada variante al
+producto, con su costo, y desactiva las variantes. Las ventas de antes
+conservan su talle.
 
 **19 de noviembre, hist. §200: la grilla de clases del gimnasio (publicada,
 PR #102, con el cargador de hist. §201).**

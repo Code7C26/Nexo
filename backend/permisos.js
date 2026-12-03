@@ -166,6 +166,7 @@ export const RUTAS_PERMISOS = {
   'GET /api/productos/:id/variantes': 'ambos',
   'POST /api/productos/:id/variantes': 'admin',
   'PATCH /api/productos/:id/variantes/:varianteId': 'admin',
+  'POST /api/productos/:id/sin-variantes': 'admin',
   'GET /api/productos/:id/variantes/:varianteId/movimientos': 'ambos',
   'GET /api/proveedores': 'ambos',
   'GET /api/proveedores/:id': 'ambos',
