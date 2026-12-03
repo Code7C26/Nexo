@@ -1868,6 +1868,19 @@
           </div>
         </section>
 
+        <!-- La cuota solo el mes en que vino (hist. §240): con ese modo, el
+             dueño marca acá a quién vino y a ese le nace la cuota del mes. -->
+        <section class="panel" id="cuotasVinieron" hidden>
+          <div class="panel-head">
+            <div>
+              <h2 id="cuotasVinieronTitulo">¿Quién vino este mes?</h2>
+              <p class="panel-sub">Marcá a cada socio la primera vez que viene en el mes: le queda la cuota para cobrar. Al que no viene no se le cobra.</p>
+            </div>
+          </div>
+          <input type="search" class="search" placeholder="Buscar por nombre o número" id="cuotasVinieronBuscar" aria-label="Buscar quién vino" />
+          <ul class="cuotas-vinieron" id="cuotasVinieronLista"></ul>
+        </section>
+
         <section class="panel">
           <div class="panel-head">
             <h2 id="cuotasTitulo">Cuotas</h2>
@@ -1913,8 +1926,36 @@
           <section class="planes-pestana" data-pestana="planes" aria-labelledby="planesSocioTitulo">
             <header class="config-pagina-head">
               <h2 id="planesSocioTitulo">Planes de socios</h2>
-              <p>Cada plan es una actividad o un pase, con un precio para cada duración: por mes, por dos o tres meses, por año o lo que quieras. La cuota se genera sola al empezar cada período y vence ese mismo día.</p>
+              <p>Cada plan es una actividad o un pase, con un precio para cada duración: por mes, por dos o tres meses, por año o lo que quieras. La cuota vence el día que empieza su período.</p>
             </header>
+            <!-- Cuándo nace la cuota (hist. §240). -->
+            <form id="formCobroCuotas" class="form config-tarjeta" novalidate>
+              <div class="config-tarjeta-cuerpo">
+                <fieldset class="opciones">
+                  <legend>¿Cuándo se cobra la cuota?</legend>
+                  <div class="opciones-tarjetas">
+                    <label class="opcion-tarjeta">
+                      <input type="radio" name="si_viene" value="no" checked />
+                      <span class="opcion-tarjeta-icono"><svg class="ico" aria-hidden="true"><use href="/img/iconos.svg#repeat"></use></svg></span>
+                      <span class="opcion-tarjeta-texto">
+                        <span class="opcion-tarjeta-nombre">Todos los meses</span>
+                        <span class="opcion-tarjeta-desc">La cuota se genera sola al empezar cada período, venga o no. Al que deja de venir lo das de baja.</span>
+                      </span>
+                      <span class="opcion-tarjeta-check"><svg class="ico" aria-hidden="true"><use href="/img/iconos.svg#check"></use></svg></span>
+                    </label>
+                    <label class="opcion-tarjeta">
+                      <input type="radio" name="si_viene" value="si" />
+                      <span class="opcion-tarjeta-icono"><svg class="ico" aria-hidden="true"><use href="/img/iconos.svg#square-check-big"></use></svg></span>
+                      <span class="opcion-tarjeta-texto">
+                        <span class="opcion-tarjeta-nombre">Solo los meses que viene</span>
+                        <span class="opcion-tarjeta-desc">El mes empieza sin deudas. En Cuotas marcás a quién vino y a ese le queda la cuota del mes.</span>
+                      </span>
+                      <span class="opcion-tarjeta-check"><svg class="ico" aria-hidden="true"><use href="/img/iconos.svg#check"></use></svg></span>
+                    </label>
+                  </div>
+                </fieldset>
+              </div>
+            </form>
             <section class="panel">
               <div class="tabla-scroll">
               <table class="ledger-table">

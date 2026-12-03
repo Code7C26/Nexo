@@ -11,7 +11,7 @@
 
 - Al cerrar una etapa, se hacen tres cosas:
   - su relato completo se agrega al final de `docs/proyecto/handoff-historico.md` con el
-    siguiente número (hoy el último es §239);
+    siguiente número (hoy el último es §240);
   - acá se actualizan "Estado actual" y "Qué sigue";
   - si cambió alguna decisión vigente, se actualiza también esa lista.
 - Nunca apilar secciones "Última etapa" en este archivo: así fue como llegó a
@@ -20,6 +20,24 @@
   reescribe nada.
 
 ## Estado actual (19 de noviembre de 2026)
+
+**2 de diciembre, hist. §240: la cuota solo el mes que viene, y la planilla
+del profe** (sin publicar, sin commitear). Planes → "¿Cuándo se cobra la
+cuota?" → **Solo los meses que viene**: el mes arranca sin deudas y en Cuotas
+se marca **Vino** (o lo arma un ingreso o una clase). Test `cuota-si-viene`.
+Los 76 alumnos de la planilla del profe están en `pilotos/morro-planilla.json`
+y se cargan con `NEXO_DEMO_CLAVE=... node pilotos/cargar-planilla-morro.mjs
+--email vrader.parfum@gmail.com --negocio "<nombre>"` (probado en local).
+**Falta, en orden:** 1) la contraseña buena de Morro (la que pasó el usuario
+da 401); 2) publicar; 3) vaciar Morro (negocio nuevo con grilla, planes,
+combos y profes, el viejo de baja) y correr la carga; 4) que el profe
+confirme: si la columna L es lo que deben (el total de la planilla la suma
+como cobrada), los $20.000 de los juveniles en diciembre, Ignacio Gualda y la
+hermana de boxeo con Hermanos, Nicolás Cortez como BJJ con Hermanos
+($30.000), Melisa ($100.000 en noviembre), Francisco Funes ($80.000 +
+$50.000), Ada ($55.000), Uriel Bergerio ($20.000), la fila sin nombre de
+$60.000 y los nombres de "hermano" y "hermana". Después: la encuesta de
+cinturón, antigüedad y última graduación de cada socio (pedido del usuario).
 
 **2 de diciembre, hist. §239: Lola sin talles y con ventas de Mercado Libre
 y Tienda Nube** (con su comisión y su envío, para Venta online). Falta
