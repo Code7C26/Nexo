@@ -31,7 +31,7 @@ del profe** (publicado, PR #142). Planes → "¿Cuándo se cobra la cuota?" →
 `pilotos/rehacer-morro.mjs`). El viejo #235 está de baja (se borra el 1 de
 enero de 2027; el profe recibió el mail de la baja). Cargados los 76 alumnos
 de la planilla (`pilotos/cargar-planilla-morro.mjs --id 503`): noviembre, 6
-por cobrar ($342.500); diciembre, 18 que vinieron y 5 cobrados ($310.000); los 5 de MMA sin monto en diciembre quedaron sin cuota, como los de noviembre.
+por cobrar ($342.500); diciembre, 23 que vinieron (todos los anotados en la hoja, con monto o sin él) y 5 cobrados ($310.000). "salvador" de MMA es Salvador Farías (N° 77), no Salvador (Sid), que hace solo BJJ Iniciantes.
 La cuenta del profe quedó en Pro (la pasó el usuario para tener dos negocios):
 puede volver a Emprendedor. **Falta:** que el profe
 confirme: si la columna L es lo que deben (el total de la planilla la suma
