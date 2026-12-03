@@ -12805,12 +12805,22 @@ button.grilla-agenda-clase { cursor: pointer; }
   gap: var(--sp-2);
 }
 
-/* Al tocar "Cobrar", un botón por cuenta: en el celular se apilan. */
+/* Las acciones de cada cuota (y, al tocar "Cobrar", un botón por medio) van
+   en un renglón: en la compu la tabla se desliza de costado; en el celular,
+   el renglón dentro de su tarjeta (pedido del usuario: apiladas se veían
+   todas juntas). */
 .cuotas-cuentas {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--sp-2);
+  white-space: nowrap;
+}
+.cuotas-cuentas > * { flex-shrink: 0; }
+/* En la tarjeta del celular no la ensancha: ocupa lo que hay (width 0 y
+   min-width 100%) y se desliza adentro. */
+@media (max-width: 860px) {
+  .cuotas-cuentas { width: 0; min-width: 100%; overflow-x: auto; }
 }
 
 /* "¿Quién vino este mes?" (hist. §240): el buscador y los socios sin cuota
