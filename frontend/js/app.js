@@ -4650,7 +4650,7 @@ function renderVentas(lista) {
     // Un saldo anterior a Nexo (handoff 8c) no tiene renglones: no se factura,
     // y en vez de productos dice qué es.
     const esSaldo = v.saldo_inicial != null;
-    const resumen = esSaldo ? "Saldo de antes de Nexo" : v.items_resumen;
+    const resumen = esSaldo ? (v.detalle ? `Saldo de antes de Nexo: ${v.detalle}` : "Saldo de antes de Nexo") : v.items_resumen;
     const accionFactura = v.facturada
       ? `<span class="status status-cobrado">Facturada</span>`
       : esSaldo

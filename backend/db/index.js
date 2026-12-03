@@ -2381,7 +2381,9 @@ for (const [tabla, columna] of [
   ['usuario_organizaciones', 'resumen_hora INTEGER CHECK (resumen_hora IS NULL OR resumen_hora BETWEEN 12 AND 23)'],
   ['usuario_organizaciones', 'resumen_enviado TEXT'],
   // La cuota solo el mes que vino (hist. §240): los de antes, sola cada mes.
-  ['organizaciones', 'cuota_si_viene INTEGER NOT NULL DEFAULT 0 CHECK (cuota_si_viene IN (0, 1))']
+  ['organizaciones', 'cuota_si_viene INTEGER NOT NULL DEFAULT 0 CHECK (cuota_si_viene IN (0, 1))'],
+  // De qué es un saldo anterior (hist. §241): los de antes, sin decir.
+  ['ventas', 'detalle TEXT']
 ]) {
   if (!db.prepare(`PRAGMA table_info(${tabla})`).all().some((col) => col.name === columna.split(' ')[0])) {
     db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${columna}`);

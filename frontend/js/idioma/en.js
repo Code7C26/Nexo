@@ -6804,5 +6804,13 @@ export default {
   "{0} ya tiene la cuota de ese mes.": "{0} already has that month's fee.",
   "Vino en {0}: se le genera la cuota del mes (socio N° {1})": "Came in {0}: the month's fee is created (member No. {1})",
   "{0} no tiene ningún plan con cuota ese mes.": "{0} has no plan with a fee that month.",
-  "No vino: se saca la cuota #{0} del socio N° {1}": "Didn't come: fee #{0} of member No. {1} is removed"
+  "No vino: se saca la cuota #{0} del socio N° {1}": "Didn't come: fee #{0} of member No. {1} is removed",
+  "De qué es": "What it's for",
+  "Un short, la cuota de octubre…": "A pair of shorts, October's fee…",
+  "De qué es lo que debe": "What they owe it for",
+  "Saldo de antes de Nexo: {0}": "Balance from before Nexo: {0}",
+  "Cuota {0}": "Fee {0}",
+  "Saldo anterior de un cliente: ${0}{1} (venta #{2})": "Previous balance of a customer: ${0}{1} (sale #{2})",
+  "De qué es la deuda tiene que ser un texto.": "What the debt is for has to be text.",
+  "De qué es la deuda: hasta {0} letras.": "What the debt is for: up to {0} characters."
 };

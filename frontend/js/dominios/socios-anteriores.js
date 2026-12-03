@@ -197,7 +197,8 @@ form.addEventListener("submit", async (e) => {
         planes: planesElegidos.map((p) => ({ opcion_id: p.opcion.id })),
         fecha_alta: alta,
         proxima_cuota: proxima,
-        deuda_anterior: deuda
+        deuda_anterior: deuda,
+        deuda_detalle: deuda ? form.deuda_detalle.value.trim() || null : null
       },
       error: "No se pudo cargar el socio."
     });
@@ -208,7 +209,7 @@ form.addEventListener("submit", async (e) => {
   }
   avisar(`${socio.nombre} quedó como socio N° ${socio.numero}.`, "ok");
   // El plan y la próxima cuota quedan: casi siempre se repiten.
-  for (const nombreCampo of ["nombre", "documento", "telefono", "fecha_alta", "deuda_anterior"]) form[nombreCampo].value = "";
+  for (const nombreCampo of ["nombre", "documento", "telefono", "fecha_alta", "deuda_anterior", "deuda_detalle"]) form[nombreCampo].value = "";
   pintarResumen();
   form.nombre.focus();
   await pintarLista();

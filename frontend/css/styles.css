@@ -1379,6 +1379,8 @@ tr.is-abierta .cc-chevron .ico { transform: rotate(90deg); color: var(--accent);
 .cc-detalle { width: 100%; border-collapse: collapse; }
 .cc-detalle td { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: var(--txt-sm); }
 .cc-detalle tr:last-child td { border-bottom: none; }
+/* Qué se debe (hist. §241): texto, no un número. */
+.cc-detalle td.cc-que { font-family: var(--font-body); }
 
 /* Badge de estado: un punto delante del texto, así el estado no depende
    solo del color de fondo para leerse. */
