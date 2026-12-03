@@ -149,6 +149,34 @@ test('saldos anteriores: lo que te deben y lo que debés se cobran, pagan, vence
   assert.equal((await n.post('/api/carga-inicial/saldos', { tipo: 'cliente', nombre: 'X', importe: 1, fecha, vencimiento: haceDias(50) })).status, 400);
 });
 
+test('un saldo anterior dice de qué es, y Cuentas corrientes lo muestra en cada operación (hist. §241)', async () => {
+  const n = await registrarEmpresa(servidor, { empresa: 'Saldos con detalle', usuario: 'saldosdetalle' });
+  const r = await n.post('/api/carga-inicial/saldos', { tipo: 'cliente', nombre: 'Fede', importe: 30000, detalle: '  short   azul ' });
+  assert.equal(r.status, 201, r.texto);
+  await n.post('/api/carga-inicial/saldos', { tipo: 'cliente', nombre: 'Fede', importe: 5000 });
+  assert.equal((await n.post('/api/carga-inicial/saldos', { tipo: 'cliente', nombre: 'Fede', importe: 1, detalle: 'x'.repeat(81) })).status, 400);
+  assert.equal((await n.post('/api/carga-inicial/saldos', { tipo: 'cliente', nombre: 'Fede', importe: 1, detalle: 5 })).status, 400);
+
+  const fede = (await n.get('/api/cuentas-corrientes')).json.por_cobrar.find((c) => c.nombre === 'Fede');
+  assert.deepEqual(fede.operaciones.map((o) => o.que).sort(), ['Saldo de antes de Nexo', 'short azul']);
+  assert.ok((await n.get('/api/carga-inicial/saldos')).json.clientes.some((s) => s.detalle === 'short azul'));
+  assert.ok((await n.get('/api/ventas')).json.some((v) => v.detalle === 'short azul'));
+
+  // El "además debe" de un socio que ya venía, también.
+  const plan = (await n.post('/api/planes-socio', { nombre: 'BJJ', opciones: [{ meses: 1, precio: 60000 }] })).json;
+  const socio = await n.post('/api/socios', {
+    cliente: { nombre: 'Maxi' },
+    planes: [{ opcion_id: plan.opciones[0].id }],
+    fecha_alta: haceDias(90),
+    proxima_cuota: haceDias(-5),
+    deuda_anterior: 60000,
+    deuda_detalle: 'mes octubre'
+  });
+  assert.equal(socio.status, 201, socio.texto);
+  const maxi = (await n.get('/api/cuentas-corrientes')).json.por_cobrar.find((c) => c.nombre === 'Maxi');
+  assert.deepEqual(maxi.operaciones.map((o) => o.que), ['mes octubre']);
+});
+
 test('ventas de antes: no mueven stock ni caja, cuentan en los reportes y la deuda queda', async () => {
   const n = await registrarEmpresa(servidor, { empresa: 'Mates Ventas', usuario: 'matesventas' });
   const mate = (await n.post('/api/productos', { nombre: 'Mate', precio_venta: 10000 })).json.id;

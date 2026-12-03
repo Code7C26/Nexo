@@ -8877,7 +8877,7 @@ app.get('/api/ventas', (req, res) => {
   const ventas = db
     .prepare(
       `SELECT ventas.id, ventas.cliente_id, clientes.nombre AS cliente, ventas.fecha, ventas.estado,
-              ventas.carga_inicial, ventas.saldo_inicial, ventas.fecha_vencimiento, ventas.canal,
+              ventas.carga_inicial, ventas.saldo_inicial, ventas.detalle, ventas.fecha_vencimiento, ventas.canal,
               (SELECT COALESCE(SUM(cantidad * precio_unitario), 0)
                  FROM venta_items WHERE venta_items.venta_id = ventas.id) + COALESCE(ventas.saldo_inicial, 0) AS total,
               (SELECT COALESCE(SUM(iva), 0)
@@ -15952,6 +15952,25 @@ function saldosPorOperacion(tablaMovimientos, columnaEntidad, columnaOperacion, 
     )
     .all(organizacionId);
   if (tablaOperacion !== 'ventas') return filas;
+  // Qué se debe en cada venta (hist. §241): lo que dice un saldo anterior, la
+  // cuota con sus planes o los productos.
+  const queDe = new Map(
+    db
+      .prepare(
+        `SELECT ventas.id, ventas.saldo_inicial, ventas.detalle,
+                EXISTS (SELECT 1 FROM cuotas_socio WHERE cuotas_socio.venta_id = ventas.id) AS es_cuota,
+                (SELECT GROUP_CONCAT(productos.nombre, ' + ')
+                   FROM venta_items JOIN productos ON productos.id = venta_items.producto_id
+                  WHERE venta_items.venta_id = ventas.id) AS productos
+           FROM ventas WHERE ventas.organizacion_id = ?`
+      )
+      .all(organizacionId)
+      .map((v) => [
+        v.id,
+        v.saldo_inicial != null ? (v.detalle ?? 'Saldo de antes de Nexo') : v.es_cuota ? `Cuota ${v.productos ?? ''}`.trim() : v.productos
+      ])
+  );
+  for (const fila of filas) fila.que = queDe.get(fila.operacion_id) ?? null;
   // Una venta en cuotas (hist. §216) debe cada cuota con su vencimiento: una
   // fila por cuota que falta, así lo vencido es solo lo que ya venció.
   const cronogramas = new Map();
@@ -16005,6 +16024,8 @@ function agruparPorEntidad(saldos, tablaEntidad, hoy, organizacionId) {
           // De una venta en cuotas (hist. §216): cuál es, de cuántas.
           cuota: o.cuota ?? null,
           cuotas: o.cuotas ?? null,
+          // Qué se debe (hist. §241): solo las ventas lo dicen.
+          que: o.que ?? null,
           dias: o.pendiente > 0 ? dias : null,
           tramo: o.pendiente > 0 ? tramoDeVencimiento(dias) : null
         };
@@ -24611,6 +24632,8 @@ app.post('/api/socios', (req, res) => {
   // pagado, o se cobra desde ahí si ya pasó) y lo que debe aparte. Es lo de
   // antes de Nexo, del admin, como el resto de "Lo que ya tenías".
   const { proxima_cuota: proximaCuota, deuda_anterior: deudaAnterior } = req.body ?? {};
+  const { error: errorDetalle, detalle: deudaDetalle } = detalleDeSaldo(req.body?.deuda_detalle);
+  if (errorDetalle) return res.status(400).json({ error: errorDetalle });
   const traeLoDeAntes = (proximaCuota != null && proximaCuota !== '') || (deudaAnterior != null && deudaAnterior !== '');
   if (traeLoDeAntes && req.usuario.rol !== 'admin') return res.status(403).json({ error: 'Necesitás ser administrador para esto.' });
   const { error: errorProxima, proxima } = proximaCuotaPedida(proximaCuota, alta, opciones, hoy);
@@ -24709,7 +24732,7 @@ app.post('/api/socios', (req, res) => {
     // que venga. El que se anota hoy vino: paga el suyo.
     const yaVenia = proxima && cobraSiViene(organizacionId);
     generarCuotasDelSocio(id, hoy, yaVenia ? (p) => p.hasta < hoy : undefined);
-    if (deuda) crearSaldoAnteriorCliente(req, clienteId, deuda, hoy, { condicion: 'contado', vencimiento: hoy });
+    if (deuda) crearSaldoAnteriorCliente(req, clienteId, deuda, hoy, { condicion: 'contado', vencimiento: hoy }, deudaDetalle);
     if (ultimaVez) {
       db.prepare('INSERT INTO ingresos_socio (socio_id, fecha, usuario_id, al_dia, deuda) VALUES (?, ?, ?, 1, 0)').run(
         id,
@@ -30804,7 +30827,7 @@ app.get('/api/carga-inicial/saldos', soloAdmin, (req, res) => {
   const clientes = db
     .prepare(
       `SELECT ventas.id, ventas.cliente_id AS entidad_id, clientes.nombre, ventas.fecha, ventas.fecha_vencimiento AS vencimiento,
-              ventas.saldo_inicial AS importe,
+              ventas.saldo_inicial AS importe, ventas.detalle,
               (SELECT COALESCE(SUM(importe), 0) FROM cobros WHERE cobros.venta_id = ventas.id) AS cancelado
          FROM ventas JOIN clientes ON clientes.id = ventas.cliente_id
         WHERE ventas.organizacion_id = ? AND ventas.estado = 'activa' AND ventas.saldo_inicial IS NOT NULL
@@ -30842,21 +30865,36 @@ function resolverProveedor(nombre, proveedorId, organizacionId) {
 // Lo que un cliente debía de antes de Nexo: una venta sin renglones con su
 // saldo, en su cuenta corriente. También la usa el alta de un socio que ya
 // venía (hist. §227). Va DENTRO de una transacción.
-function crearSaldoAnteriorCliente(req, clienteId, monto, fecha, venc) {
+function crearSaldoAnteriorCliente(req, clienteId, monto, fecha, venc, detalle = null) {
   const org = req.usuario.organizacion_id;
   const ventaId = Number(
     db
       .prepare(
-        `INSERT INTO ventas (cliente_id, fecha, condicion_pago, fecha_vencimiento, organizacion_id, carga_inicial, saldo_inicial)
-         VALUES (?, ?, ?, ?, ?, 1, ?)`
+        `INSERT INTO ventas (cliente_id, fecha, condicion_pago, fecha_vencimiento, organizacion_id, carga_inicial, saldo_inicial, detalle)
+         VALUES (?, ?, ?, ?, ?, 1, ?, ?)`
       )
-      .run(clienteId, fecha, venc.condicion, venc.vencimiento, org, monto).lastInsertRowid
+      .run(clienteId, fecha, venc.condicion, venc.vencimiento, org, monto, detalle).lastInsertRowid
   );
   db.prepare(
     `INSERT INTO movimientos_cc_clientes (cliente_id, tipo, importe, venta_id, fecha) VALUES (?, 'venta', ?, ?, ${HOY_SQL})`
   ).run(clienteId, monto, ventaId);
-  auditar(req, { accion: 'crear', entidad: 'venta', entidad_id: ventaId, detalle: `Saldo anterior de un cliente: $${monto} (venta #${ventaId})` });
+  auditar(req, {
+    accion: 'crear',
+    entidad: 'venta',
+    entidad_id: ventaId,
+    detalle: `Saldo anterior de un cliente: $${monto}${detalle ? ` (${detalle})` : ''} (venta #${ventaId})`
+  });
   return ventaId;
+}
+
+// De qué es un saldo anterior (hist. §241): un texto corto, o nada.
+const LARGO_DETALLE_SALDO = 80;
+function detalleDeSaldo(valor) {
+  if (valor == null || valor === '') return { detalle: null };
+  if (typeof valor !== 'string') return { error: 'De qué es la deuda tiene que ser un texto.' };
+  const detalle = valor.trim().replace(/\s+/g, ' ');
+  if (detalle.length > LARGO_DETALLE_SALDO) return { error: `De qué es la deuda: hasta ${LARGO_DETALLE_SALDO} letras.` };
+  return { detalle: detalle || null };
 }
 
 // Un saldo anterior: { tipo: 'cliente' | 'proveedor', entidad_id o nombre,
@@ -30869,9 +30907,11 @@ app.post('/api/carga-inicial/saldos', soloAdmin, (req, res) => {
   const fecha = fechaDeCargaInicial(req.body.fecha);
   const venc = vencimientoDeCargaInicial(fecha, req.body.vencimiento);
   const monto = redondear2(importe);
+  const { error, detalle } = detalleDeSaldo(req.body.detalle);
+  if (error) return res.status(400).json({ error });
 
   const id = withTransaction(() => {
-    if (tipo === 'cliente') return crearSaldoAnteriorCliente(req, resolverCliente(nombre, entidadId, org).id, monto, fecha, venc);
+    if (tipo === 'cliente') return crearSaldoAnteriorCliente(req, resolverCliente(nombre, entidadId, org).id, monto, fecha, venc, detalle);
     const proveedor = resolverProveedor(nombre, entidadId, org);
     const compraId = Number(
       db

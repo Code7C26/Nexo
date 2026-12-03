@@ -320,7 +320,7 @@ async function pintarSaldos(tipo) {
           (f) => `
       <li class="ci-saldo">
         <div class="ci-saldo-texto">
-          <strong>${esc(f.nombre)}</strong>
+          <strong>${esc(f.nombre)}${f.detalle ? ` · ${esc(f.detalle)}` : ""}</strong>
           <span>Desde el ${esc(fechaAR(f.fecha))} · vence el ${esc(fechaAR(f.vencimiento))}${
             f.cancelado > 0 ? ` · ya ${esc(s.cancelado)} ${esc(money(f.cancelado))}` : ""
           }</span>
@@ -349,7 +349,15 @@ for (const [tipo, s] of Object.entries(SALDOS)) {
     try {
       await api("/api/carga-inicial/saldos", {
         method: "POST",
-        body: { tipo, nombre, importe, fecha: form.fecha.value || null, vencimiento: form.vencimiento.value || null },
+        body: {
+          tipo,
+          nombre,
+          importe,
+          fecha: form.fecha.value || null,
+          vencimiento: form.vencimiento.value || null,
+          // De qué es (hist. §241): solo lo que te deben lo pregunta.
+          detalle: form.detalle?.value.trim() || null
+        },
         error: "No se pudo guardar."
       });
     } catch {

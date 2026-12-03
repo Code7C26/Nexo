@@ -32,12 +32,13 @@ export function haceCuanto(recordatorio) {
 export const mensajeDe = (tipo, datos) => llenarMensaje(textoDe(tipo, negocio.mensajes_whatsapp), { negocio: negocio.nombre, ...datos });
 
 // datos: { nombre, deuda (número), vencimiento (AAAA-MM-DD), dias, plan }.
-// atributos: lo que el listener de la tabla necesita para anotarlo.
+// atributos: lo que el listener de la tabla necesita para anotarlo. Sin
+// teléfono no hay a quién mandárselo: no se ofrece (pedido del usuario).
 export function botonRecordar({ telefono, tipo, datos, recordatorio, atributos }) {
+  if (!String(telefono ?? "").trim()) return "";
   const texto = mensajeDe(tipo, { ...datos, deuda: pesosMensaje(datos.deuda), vencimiento: fechaAR(datos.vencimiento) });
-  const titulo = telefono ? "Abre WhatsApp con el mensaje listo para mandar" : "No tiene teléfono cargado: WhatsApp te pide elegir a quién";
   return `<span class="recordar">
-      <a class="btn btn-secundario btn-chico" href="${esc(enlaceWhatsApp(telefono, texto))}" target="_blank" rel="noopener" title="${esc(titulo)}" ${atributos}>
+      <a class="btn btn-secundario btn-chico" href="${esc(enlaceWhatsApp(telefono, texto))}" target="_blank" rel="noopener" title="Abre WhatsApp con el mensaje listo para mandar" ${atributos}>
         <svg class="ico ico-marca" aria-hidden="true" viewBox="0 0 24 24"><use href="/img/whatsapp.svg#emblema"></use></svg> Recordar
       </a>
       ${recordatorio ? `<span class="recordar-cuando">${esc(haceCuanto(recordatorio))}</span>` : ""}

@@ -121,6 +121,7 @@ function renderCcTabla(bodyId, lista, filtros, { tipoLabel, tipoClave, accionLab
               .map(
                 (o) => `
               <tr>
+                <td data-label="Qué" class="cc-que">${esc(o.que || "—")}</td>
                 <td data-label="Fecha">${esc(fechaAR(o.fecha))}</td>
                 <td data-label="Vence">${esc(fechaAR(o.vencimiento))}${
                   o.cuota ? ` <span class="cc-cuota">${esc(formatear("cuota {0} de {1}", o.cuota, o.cuotas))}</span>` : ""

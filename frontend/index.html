@@ -6453,6 +6453,9 @@
                       <input type="date" name="vencimiento" />
                     </label>
                   </div>
+                  <label><span>De qué es <span class="campo-opcional">(opcional)</span></span>
+                    <input type="text" name="detalle" maxlength="80" autocomplete="off" placeholder="Un short, la cuota de octubre…" />
+                  </label>
                   <datalist id="ciDebenNombres"></datalist>
                 </div>
                 <div class="config-tarjeta-pie">
@@ -6502,6 +6505,9 @@
                       <input type="number" name="deuda_anterior" min="0" step="any" inputmode="decimal" placeholder="$ 0" />
                     </label>
                   </div>
+                  <label><span>De qué es lo que debe <span class="campo-opcional">(opcional)</span></span>
+                    <input type="text" name="deuda_detalle" maxlength="80" autocomplete="off" placeholder="Un short, la cuota de octubre…" />
+                  </label>
                   <p class="form-note" id="saResumen" aria-live="polite"></p>
                 </div>
                 <div class="config-tarjeta-pie">

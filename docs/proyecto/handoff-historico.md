@@ -16274,3 +16274,22 @@ de BJJ), se cargó la planilla y el #235 quedó de baja (se borra el 1 de enero
 de 2027). Probado antes de punta a punta contra un servidor local. Ojo: tras
 la baja, el login caía en el negocio en baja (era el último usado): se entró
 al #503 para que quede como el último.
+
+## §241 — De qué es cada deuda, y Recordar solo con teléfono (2 de diciembre de 2026)
+
+**Pedidos del usuario** (mirando Morro): "en cada operación que debe, lo que
+debe, en vez de solo la fecha" (el short, el mes de octubre), y que Recordar
+no aparezca si el socio no tiene teléfono.
+
+- Columna aditiva `ventas.detalle` (TEXT, NULL en todo lo de antes): de qué es
+  un saldo anterior. Se carga en Configuración › Lo que te deben ("De qué es")
+  y en Tus socios ("De qué es lo que debe", `deuda_detalle` en
+  `POST /api/socios`); hasta 80 letras (`detalleDeSaldo`).
+- Cuentas corrientes: cada operación pendiente dice qué es (`que`, en
+  `saldosPorOperacion`): el detalle del saldo anterior (o "Saldo de antes de
+  Nexo"), "Cuota" con sus planes, o los productos. Ventas también muestra el
+  detalle del saldo.
+- `botonRecordar` (`core/recordar.js`) no se ofrece sin teléfono: antes abría
+  WhatsApp para elegir a quién.
+- Test nuevo en `carga-inicial`. `npm test` 596 de 596; lint, i18n y
+  `verificar-migracion` (24 de 24).
