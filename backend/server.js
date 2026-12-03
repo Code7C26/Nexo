@@ -7406,6 +7406,98 @@ app.patch('/api/productos/:id/variantes/:varianteId', soloAdmin, (req, res) => {
   res.json({ id: varianteId });
 });
 
+// Deja de usar variantes (los talles de una remera que se vende sin talle):
+// el stock de cada una pasa al producto en su mismo depósito, con una salida
+// de la variante y una entrada del producto al costo de la variante, así el
+// costo promedio sale del historial como siempre (recalcularCostoProducto).
+// Las variantes quedan desactivadas, no se borran: las ventas y compras de
+// antes siguen diciendo qué talle fue. Lo que mira hacia adelante (un
+// presupuesto abierto, un premio, lo recordado de un proveedor) pasa al
+// producto. Los precios son los del producto: los propios de cada variante
+// dejan de usarse.
+app.post('/api/productos/:id/sin-variantes', soloAdmin, (req, res) => {
+  const org = req.usuario.organizacion_id;
+  const producto = db
+    .prepare('SELECT id, nombre, precio_costo FROM productos WHERE id = ? AND organizacion_id = ?')
+    .get(Number(req.params.id), org);
+  if (!producto) return res.status(404).json({ error: 'Producto no encontrado.' });
+  const variantes = db
+    .prepare('SELECT id, precio_costo FROM producto_variantes WHERE producto_id = ? AND activo = 1')
+    .all(producto.id);
+  if (!variantes.length) return res.status(400).json({ error: 'Este producto no tiene variantes.' });
+
+  const resultado = withTransaction(() => {
+    const conStock = db
+      .prepare(
+        `SELECT svd.variante_id, svd.deposito_id, svd.cantidad, producto_variantes.precio_costo
+           FROM stock_variante_por_deposito svd
+           JOIN producto_variantes ON producto_variantes.id = svd.variante_id
+          WHERE svd.producto_id = ? AND svd.cantidad <> 0
+          ORDER BY svd.variante_id, svd.deposito_id`
+      )
+      .all(producto.id);
+    for (const fila of conStock) {
+      const nota = `Pasa de "${combinacionVariante(fila.variante_id)}" al producto, sin variantes`;
+      const sale = fila.cantidad > 0;
+      const comun = { producto_id: producto.id, deposito_id: fila.deposito_id, cantidad: Math.abs(fila.cantidad), origen: 'ajuste_manual', nota, organizacion_id: org };
+      registrarMovimientoStock({ ...comun, variante_id: fila.variante_id, tipo: sale ? 'salida' : 'entrada' });
+      registrarMovimientoStock({ ...comun, tipo: sale ? 'entrada' : 'salida', costo_unitario: sale ? fila.precio_costo : null });
+    }
+    db.prepare('UPDATE producto_variantes SET activo = 0 WHERE producto_id = ?').run(producto.id);
+
+    // Sin stock que pase, el costo es el promedio de los que tenían uno.
+    const costos = variantes.map((v) => v.precio_costo).filter((c) => c > 0);
+    const costo = conStock.some((f) => f.cantidad > 0)
+      ? recalcularCostoProducto(producto.id)
+      : costos.length
+        ? costos.reduce((a, b) => a + b, 0) / costos.length
+        : producto.precio_costo;
+    db.prepare('UPDATE productos SET precio_costo = ? WHERE id = ?').run(costo, producto.id);
+
+    const deEste = 'variante_id IN (SELECT id FROM producto_variantes WHERE producto_id = ?)';
+    for (const tabla of ['premios', 'proveedor_articulos', 'proveedor_precios', 'integracion_vinculos', 'receta_items']) {
+      db.prepare(`UPDATE ${tabla} SET variante_id = NULL WHERE ${deEste}`).run(producto.id);
+    }
+    db.prepare(
+      `UPDATE presupuesto_items SET variante_id = NULL WHERE ${deEste}
+          AND presupuesto_id IN (SELECT id FROM presupuestos WHERE estado IN ('borrador', 'enviado', 'aceptado'))`
+    ).run(producto.id);
+    db.prepare(
+      `UPDATE trabajo_items SET variante_id = NULL WHERE ${deEste}
+          AND trabajo_id IN (SELECT id FROM trabajos WHERE estado IN ('pendiente', 'en_curso'))`
+    ).run(producto.id);
+    // La receta de una variante pasa a ser la del producto si no tenía una.
+    if (!db.prepare('SELECT 1 FROM recetas WHERE producto_id = ? AND variante_id IS NULL').get(producto.id)) {
+      db.prepare(
+        'UPDATE recetas SET variante_id = NULL WHERE id = (SELECT MIN(id) FROM recetas WHERE producto_id = ? AND variante_id IS NOT NULL)'
+      ).run(producto.id);
+    }
+    // Si se usaba una variante al vender otra cosa (la bolsa grande), queda
+    // el producto; si se usaban dos, la primera.
+    for (const c of db
+      .prepare(`SELECT id, producto_id FROM componentes_venta WHERE componente_id = ? AND componente_variante_id IS NOT NULL ORDER BY id`)
+      .all(producto.id)) {
+      const yaEsta = db
+        .prepare('SELECT 1 FROM componentes_venta WHERE producto_id = ? AND componente_id = ? AND componente_variante_id IS NULL')
+        .get(c.producto_id, producto.id);
+      if (yaEsta) db.prepare('DELETE FROM componentes_venta WHERE id = ?').run(c.id);
+      else db.prepare('UPDATE componentes_venta SET componente_variante_id = NULL WHERE id = ?').run(c.id);
+    }
+
+    const stock = conStock.reduce((suma, f) => suma + f.cantidad, 0);
+    auditar(req, {
+      accion: 'editar',
+      entidad: 'producto',
+      entidad_id: producto.id,
+      valor_anterior: JSON.stringify({ variantes: variantes.length, costo: redondear2(producto.precio_costo) }),
+      valor_nuevo: JSON.stringify({ variantes: 0, costo: redondear2(costo) }),
+      detalle: `"${producto.nombre}" sin variantes: el stock de ${variantes.length} pasó al producto (${stock})`
+    });
+    return { variantes: variantes.length, stock, costo: redondear2(costo) };
+  });
+  res.json(resultado);
+});
+
 // Espejo de GET /api/productos/:id/movimientos (1535), filtrado por variante.
 app.get('/api/productos/:id/variantes/:varianteId/movimientos', (req, res) => {
   const productoId = Number(req.params.id);

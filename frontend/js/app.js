@@ -3349,6 +3349,7 @@ function preciosPorListaVarianteHtml(v) {
 }
 
 function renderVariantesTabla() {
+  document.getElementById("btnSacarVariantes").hidden = !esAdmin() || !variantesCache.some((v) => v.activo);
   const body = document.getElementById("variantesProductoBody");
   if (variantesCache.length === 0) {
     body.innerHTML = filaVacia(9, "Todavía no hay variantes creadas.");
@@ -3426,6 +3427,26 @@ document.getElementById("modalVariantesProductoClose").addEventListener("click",
 });
 modalVariantesProducto.addEventListener("click", (e) => {
   if (e.target === modalVariantesProducto) modalVariantesProducto.hidden = true;
+});
+
+// Volver a venderlo sin talles (POST /api/productos/:id/sin-variantes): el
+// stock de todas pasa al producto y las ventas de antes conservan su talle.
+document.getElementById("btnSacarVariantes").addEventListener("click", async () => {
+  const ok = await confirmar({
+    titulo: "Sacar las variantes",
+    cuerpo:
+      "El producto se va a vender sin variantes, con el stock de todas junto y su costo promedio. Las ventas de antes siguen diciendo cuál fue, y el precio pasa a ser el del producto.",
+    aceptar: "Sacar las variantes"
+  });
+  if (!ok) return;
+  await api(`/api/productos/${variantesProductoId}/sin-variantes`, {
+    method: "POST",
+    error: "No se pudieron sacar las variantes."
+  });
+  modalVariantesProducto.hidden = true;
+  await refrescar([cargarProductos(), cargarReporteStock()]);
+  if (productoFichaId === variantesProductoId) await abrirFichaProducto(productoFichaId);
+  avisar("Listo: se vende sin variantes.", "ok");
 });
 
 document.getElementById("formAtributoProducto").addEventListener("submit", async (e) => {
