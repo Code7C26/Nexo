@@ -14,6 +14,10 @@
 //   --venta-con-costos no arma negocios: suma a "Lola Indumentaria", que ya
 //                      existe, la venta con packaging, crédito en cuotas y
 //                      envío que muestra "Adónde fue la plata" (hist. §180).
+//   --sin-talles       no arma negocios: a "Lola Indumentaria", que ya existe,
+//                      le saca las variantes a cada producto que las tenga
+//                      (POST /api/productos/:id/sin-variantes), sin tocar nada
+//                      más.
 //   --rehacer          arma los negocios de nuevo, con la historia hasta hoy,
 //                      y da de baja los viejos con el mismo nombre (y los de
 //                      --baja): se borran a los 30 días. Para dejar la cuenta
@@ -75,6 +79,7 @@ async function principal() {
       email: { type: 'string' },
       solo: { type: 'string' },
       'venta-con-costos': { type: 'boolean' },
+      'sin-talles': { type: 'boolean' },
       rehacer: { type: 'boolean' },
       baja: { type: 'string', multiple: true, default: [] }
     }
@@ -87,10 +92,18 @@ async function principal() {
   const api = await conectar(op.url, op.email, password);
   // Los que ya se están dando de baja no cuentan: ni se saltean ni se rehacen.
   const negocios = (await api.get('/api/negocios')).filter((negocio) => !negocio.se_borra);
-  if (op['venta-con-costos']) {
+  if (op['venta-con-costos'] || op['sin-talles']) {
     const lola = negocios.find((negocio) => negocio.nombre === NEGOCIOS.lola.nombre);
     if (!lola) throw new Error(`La cuenta no tiene "${NEGOCIOS.lola.nombre}".`);
     await api.post(`/api/negocios/${lola.id}/entrar`);
+    if (op['sin-talles']) {
+      for (const producto of (await api.get('/api/productos')).filter((p) => p.tiene_variantes)) {
+        const r = await api.post(`/api/productos/${producto.id}/sin-variantes`);
+        console.log(`${producto.nombre}: sin variantes, ${r.stock} en stock.`);
+      }
+      console.log(`Listo: ${lola.nombre} se vende sin talles.`);
+      return;
+    }
     const venta = await sumarVentaConCostos(api);
     console.log(`Listo: la venta #${venta.id} en ${lola.nombre}. Abrila en Ventas para ver adónde fue la plata.`);
     return;
