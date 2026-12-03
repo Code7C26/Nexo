@@ -22,15 +22,18 @@
 ## Estado actual (19 de noviembre de 2026)
 
 **2 de diciembre, hist. §240: la cuota solo el mes que viene, y la planilla
-del profe** (sin publicar, sin commitear). Planes → "¿Cuándo se cobra la
-cuota?" → **Solo los meses que viene**: el mes arranca sin deudas y en Cuotas
-se marca **Vino** (o lo arma un ingreso o una clase). Test `cuota-si-viene`.
-Los 76 alumnos de la planilla del profe están en `pilotos/morro-planilla.json`
-y se cargan con `NEXO_DEMO_CLAVE=... node pilotos/cargar-planilla-morro.mjs
---email vrader.parfum@gmail.com --negocio "<nombre>"` (probado en local).
-**Falta, en orden:** 1) la contraseña buena de Morro (la que pasó el usuario
-da 401); 2) publicar; 3) vaciar Morro (negocio nuevo con grilla, planes,
-combos y profes, el viejo de baja) y correr la carga; 4) que el profe
+del profe** (publicado, PR #142). Planes → "¿Cuándo se cobra la cuota?" →
+**Solo los meses que viene**: el mes arranca sin deudas y en Cuotas se marca
+**Vino** (o lo arma un ingreso o una clase). Test `cuota-si-viene`.
+**Morro, rehecho y cargado en el servidor:** el negocio nuevo es el **#503**
+("Morro BJJ", con logo, color, funciones, medios de cobro, grilla, 7 planes,
+4 combos y descuentos y los cinturones de BJJ, copiados del viejo con
+`pilotos/rehacer-morro.mjs`). El viejo #235 está de baja (se borra el 1 de
+enero de 2027; el profe recibió el mail de la baja). Cargados los 76 alumnos
+de la planilla (`pilotos/cargar-planilla-morro.mjs --id 503`): noviembre, 6
+por cobrar ($342.500); diciembre, 23 que vinieron y 5 cobrados ($310.000).
+La cuenta del profe quedó en Pro (la pasó el usuario para tener dos negocios):
+puede volver a Emprendedor. **Falta:** que el profe
 confirme: si la columna L es lo que deben (el total de la planilla la suma
 como cobrada), los $20.000 de los juveniles en diciembre, Ignacio Gualda y la
 hermana de boxeo con Hermanos, Nicolás Cortez como BJJ con Hermanos
