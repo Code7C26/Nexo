@@ -332,9 +332,9 @@ button { font-family: inherit; cursor: pointer; }
   position: sticky;
   top: 0;
   height: 100vh;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--sidebar-hover) transparent;
+  /* Se desliza solo el menú (.nav): el pie con la cuenta queda siempre a la
+     vista, sin bajar hasta el final. */
+  overflow: hidden;
 }
 
 .brand {
@@ -523,6 +523,11 @@ button { font-family: inherit; cursor: pointer; }
   flex-direction: column;
   gap: 2px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-hover) transparent;
 }
 
 /* Grupos del menú (Ventas, Compras, Stock, Finanzas...): el orden ya
