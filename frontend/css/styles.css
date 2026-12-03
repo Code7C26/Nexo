@@ -12813,6 +12813,35 @@ button.grilla-agenda-clase { cursor: pointer; }
   gap: var(--sp-2);
 }
 
+/* "¿Quién vino este mes?" (hist. §240): el buscador y los socios sin cuota
+   del mes, cada uno con su "Vino". En la compu, de a dos columnas. */
+.cuotas-vinieron {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--sp-5);
+}
+.cuotas-vinieron li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.cuotas-vinieron-socio { min-width: 0; }
+.cuotas-vinieron li.cuotas-vinieron-vacio {
+  color: var(--ink-muted);
+  font-size: var(--txt-sm);
+  border-bottom: 0;
+}
+@media (min-width: 900px) {
+  .cuotas-vinieron { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cuotas-vinieron-vacio { grid-column: 1 / -1; }
+}
+
 /* Socios y cuotas en el Resumen (hist. §208): seis cifras, de a dos en el
    celular y de a tres en la compu (de a cinco quedaba una sola abajo), y el
    gráfico de entradas abajo. */

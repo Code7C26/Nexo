@@ -272,6 +272,12 @@ export const RUTAS_PERMISOS = {
   'GET /api/socios': 'ambos',
   'GET /api/socios/ingresos': 'ambos',
   'GET /api/socios/cuotas': 'ambos',
+  // La cuota solo el mes en que vino (hist. §240): el modo lo elige el admin;
+  // marcar quién vino (o sacarlo, si nadie cobró) lo hacen los dos.
+  'GET /api/socios/cobro-cuotas': 'ambos',
+  'PUT /api/socios/cobro-cuotas': 'admin',
+  'POST /api/socios/:id/vino': 'ambos',
+  'DELETE /api/socios/:id/vino/:ventaId': 'ambos',
   // La grilla de clases (hist. §200): la ve la recepción, la arma el admin.
   'GET /api/grilla': 'ambos',
   'POST /api/actividades': 'admin',

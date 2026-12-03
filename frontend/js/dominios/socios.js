@@ -163,6 +163,7 @@ function textoCuota(s) {
   if (s.situacion === "baja") return s.fecha_baja ? `De baja desde el ${fechaAR(s.fecha_baja)}` : "De baja";
   if (s.situacion === "debe") return s.debe_desde === hoyISO() ? "Vence hoy" : `Vencida el ${fechaAR(s.debe_desde)}`;
   if (s.situacion === "por_empezar") return `Empieza el ${fechaAR(s.empieza)}`;
+  if (s.sin_cuota_del_mes) return "Sin cuota este mes";
   return s.al_dia_hasta ? `Hasta el ${fechaAR(s.al_dia_hasta)}` : "—";
 }
 
@@ -751,6 +752,7 @@ function pintarFicha(s) {
   let alDia = "—";
   if (s.situacion === "por_empezar") alDia = `Empieza el ${fechaAR(s.empieza)}`;
   else if (s.al_dia_hasta) alDia = fechaAR(s.al_dia_hasta);
+  else if (s.sin_cuota_del_mes) alDia = "Sin cuota este mes";
   document.getElementById("fichaSocioAlDia").textContent = alDia;
   document.getElementById("fichaSocioDeuda").textContent = money(s.deuda);
   const haceUnMes = sumarDias(hoyISO(), -30);
@@ -1300,7 +1302,7 @@ async function registrarIngreso(socio, { tono, estado, detalle }) {
   });
   const s = ingreso.socio;
   if (ingreso.al_dia) {
-    pintarTarjeta(s, { tono, estado, meta: detalle ?? `Al día hasta el ${fechaAR(s.al_dia_hasta)}.`, hora: horaDe(ingreso.fecha) });
+    pintarTarjeta(s, { tono, estado, meta: detalle ?? (s.al_dia_hasta ? `Al día hasta el ${fechaAR(s.al_dia_hasta)}.` : "Al día."), hora: horaDe(ingreso.fecha) });
   } else {
     pintarTarjeta(s, { tono: "debe", estado: "Entró debiendo", meta: `Debe ${money(s.deuda)}.`, hora: horaDe(ingreso.fecha) });
   }
@@ -1966,7 +1968,7 @@ async function abrirPlanes(subruta) {
   if (pestana === "planes") {
     limpiarFormPlan();
     tablaCargando("planesSocioBody", 5, 2);
-    await cargarPlanes();
+    await Promise.all([cargarPlanes(), cargarCobroCuotas()]);
     renderPlanes();
   } else {
     tablaCargando("descuentosSocioBody", 5, 2);
@@ -1975,6 +1977,29 @@ async function abrirPlanes(subruta) {
     renderDescuentos();
   }
 }
+
+/* ---------- Cuándo se cobra la cuota (hist. §240) ---------- */
+
+const formCobroCuotas = document.getElementById("formCobroCuotas");
+
+async function cargarCobroCuotas() {
+  const { si_viene: siViene } = await api("/api/socios/cobro-cuotas", { error: "No se pudo cargar cuándo se cobra la cuota." });
+  formCobroCuotas.si_viene.value = siViene ? "si" : "no";
+}
+
+// Se guarda al elegir. Volver a "todos los meses" no le cobra a nadie los
+// meses que no vino: arranca desde el de hoy.
+formCobroCuotas.addEventListener("change", async () => {
+  const siViene = formCobroCuotas.si_viene.value === "si";
+  try {
+    await api("/api/socios/cobro-cuotas", { method: "PUT", body: { si_viene: siViene }, error: "No se pudo guardar." });
+  } catch {
+    formCobroCuotas.si_viene.value = siViene ? "no" : "si";
+    return;
+  }
+  avisar(siViene ? "Listo: la cuota se cobra solo los meses que el socio viene." : "Listo: la cuota se genera sola cada mes.", "ok");
+  recargar("socios");
+});
 
 /* ---------- Vistas ---------- */
 

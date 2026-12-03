@@ -16217,3 +16217,49 @@ productos en el negocio indumentaria, así es más fácil de mostrar todo", y
 - **Falta:** rehacer la Lola de la cuenta que presenta
   (`npm run demo -- --rehacer --solo lola --email <mail>`), antes de conectarle
   Mercado Pago, porque `--rehacer` desconecta las tiendas del viejo.
+
+## §240 — La cuota solo el mes que viene, y la planilla del profe (2 de diciembre de 2026)
+
+**Pedido del usuario:** vaciar Morro (el dojo del profe) dejando horarios y
+planes, cargar los alumnos de noviembre desde su Excel ("cuotas profe.xlsx",
+en Descargas) asociados a su plan, y que en diciembre el profe marque a mano a
+los que ya vinieron al menos una vez, para saber a quién cobrarle.
+
+**Cómo cobra el profe (leído de la planilla):** una hoja por mes que arranca
+vacía; anota a cada alumno la primera vez que viene (BJJ adultos, niños,
+juveniles, kick, MMA, boxeo). Columna F = lo que ya pagó (fila en verde);
+la columna sin título de la derecha (K en noviembre, L en diciembre) = lo que
+debería pagar (interpretación del usuario: "creo"; ojo, el total de abajo suma
+F + L + ventas). El combo BJJ + MMA va con $80.000 en la fila de BJJ y sin
+monto en MMA. Abajo, deudas sueltas (short, lycra, octubre) y ventas.
+
+**Hecho (código):**
+- `organizaciones.cuota_si_viene` (aditiva, 0 de partida). Planes → "¿Cuándo
+  se cobra la cuota?": **Todos los meses** (lo de siempre) o **Solo los meses
+  que viene**. Con el segundo, `ponerCuotasAlDia` no arma nada solo; la cuota
+  del mes nace con **Vino** en Cuotas (`POST /api/socios/:id/vino` {mes}), con
+  un ingreso o con una clase en la lista (`cuotaPorVenir`). **No vino** saca
+  la que nadie cobró (`DELETE /api/socios/:id/vino/:ventaId`: anula la venta y
+  libera el mes). El que no vino queda "al día · Sin cuota este mes"; sin
+  "Parece que dejó". Un socio de "Lo que ya tenías" con la próxima cuota ya
+  pasada debe solo los períodos terminados; el de hoy espera a que venga.
+  Volver a "Todos los meses" cobra desde el período de hoy (nada de antes).
+- Cuotas suma arriba "¿Quién vino este mes?" (buscador, Enter marca al primero,
+  12 visibles), y cada cuota sin cobrar, "No vino".
+- Test `cuota-si-viene` (6 casos). `npm test` 594 (el único que falló, la
+  clasificación de rutas de `permisos.js`, se arregló después; el test de
+  permisos pasa), lint e i18n en verde. **No probado en el navegador.**
+
+**Hecho (datos, fuera de git):** `pilotos/morro-planilla.json` (76 alumnos con
+plan, desde cuándo, noviembre pagó/debe/nada, diciembre vino/pagó, deudas
+sueltas) y `pilotos/cargar-planilla-morro.mjs`, que los carga por la API.
+Probado contra un servidor local con la grilla y los planes de `morro.json`:
+noviembre deja 6 por cobrar ($342.500); diciembre, 23 que vinieron y 5
+cobrados por $310.000 (el total de la F de diciembre). Corrido dos veces no
+duplica.
+
+**Falta:** la contraseña que pasó el usuario no entra (401). Publicar (el
+servidor no tiene el modo). Vaciar Morro como el 30 de noviembre con los
+ejemplos (negocio nuevo con grilla, planes, combos y profes, y el viejo de
+baja 30 días), porque los socios de prueba tienen cuotas cobradas que no se
+anulan. Las dudas para el profe están en `handoff.md`.

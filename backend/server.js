@@ -22985,8 +22985,9 @@ const SELECT_SOCIO_DE_CUOTAS = 'SELECT id, cliente_id, numero, descuento_id, org
 // hoy, y el descuento que le toca hoy con los planes que tiene activos. Las
 // que empiezan el mismo día van en una sola venta (venderCuotas). Va DENTRO de
 // una transacción, después de anotar todos los planes del socio (un combo los
-// mira a todos).
-function generarCuotasDelSocio(socioId, hoy) {
+// mira a todos). `elegir` deja solo algunos períodos: el del mes en que vino,
+// en un negocio que cobra así (hist. §240). Devuelve si armó alguna.
+function generarCuotasDelSocio(socioId, hoy, elegir = () => true) {
   const socio = db.prepare(SELECT_SOCIO_DE_CUOTAS).get(socioId);
   const inscripciones = db
     .prepare(`${SELECT_INSCRIPCION} WHERE inscripciones_socio.socio_id = ? AND inscripciones_socio.estado = 'activa' ORDER BY inscripciones_socio.id`)
@@ -23005,12 +23006,32 @@ function generarCuotasDelSocio(socioId, hoy) {
       existentes: new Map(existentesDe.all(plan.id, plan.ciclo_desde).map((c) => [c.desde, c.meses])),
       hoy
     });
-    for (const { desde, hasta } of periodos) {
+    for (const { desde, hasta } of periodos.filter(elegir)) {
       if (!porDia.has(desde)) porDia.set(desde, []);
       porDia.get(desde).push({ plan, desde, hasta, precio: conDescuento(plan.precio_lista, porcentaje), porcentaje, descuento });
     }
   }
   for (const desde of [...porDia.keys()].sort()) venderCuotas(socio, porDia.get(desde));
+  return porDia.size > 0;
+}
+
+// Si el negocio cobra la cuota solo el mes en que el socio vino (hist. §240).
+const cobraSiViene = (organizacionId) =>
+  db.prepare('SELECT cuota_si_viene FROM organizaciones WHERE id = ?').get(organizacionId)?.cuota_si_viene === 1;
+
+// Un ingreso o una clase en un negocio que cobra así arma la cuota del período
+// de cada plan que contiene ese día, si todavía no la tiene: vino, así que
+// paga ese mes. En los demás negocios no hace nada (la cuota nace sola). Va
+// DENTRO de una transacción.
+function cuotaPorVenir(socioId, fecha, organizacionId) {
+  if (!cobraSiViene(organizacionId)) return false;
+  return generarCuotasDelSocio(socioId, fecha, (p) => p.desde <= fecha && fecha <= p.hasta);
+}
+
+// El que entra hoy (la pantalla de entrada o la recepción), antes de ver si
+// debe: en un negocio que cobra así, entrar es venir.
+function cuotaDelQueEntra(organizacionId, socioId) {
+  if (cobraSiViene(organizacionId)) withTransaction(() => cuotaPorVenir(socioId, fechaDeHoy(), organizacionId));
 }
 
 // Un plan que se suma (o vuelve) mientras el socio ya paga otro de la misma
@@ -23066,8 +23087,11 @@ function alinearConElSocio(inscripcionId, fecha, hoy) {
 
 // Genera lo que falte a los planes activos de la empresa, o de un socio. Solo
 // abre una transacción si a alguno le falta el período de hoy, que es lo raro:
-// el listado se mira muchas veces por día.
+// el listado se mira muchas veces por día. Un negocio que cobra solo el mes en
+// que el socio vino (hist. §240) no arma nada solo: la cuota nace cuando vino
+// (cuotaPorVenir y POST /api/socios/:id/vino).
 function ponerCuotasAlDia(organizacionId, socioId = null) {
+  if (cobraSiViene(organizacionId)) return;
   const hoy = fechaDeHoy();
   const pendientes = db
     .prepare(
@@ -23201,7 +23225,7 @@ const SELECT_SOCIO = `
 // La deuda se informa también de un socio de baja: sigue en su cuenta. Cada
 // plan lleva el precio que va a pagar en su próxima cuota, con su descuento.
 const DIAS_PARECE_QUE_DEJO = 30;
-function conSituacion(socio, inscripciones, cuotas, descuentos, hoy, usaIngreso = true) {
+function conSituacion(socio, inscripciones, cuotas, descuentos, hoy, usaIngreso = true, siViene = false) {
   const planesActivos = new Set(inscripciones.filter((i) => i.estado === 'activa').map((i) => i.plan_id));
   const planes = inscripciones.map((i) => {
     const descuento = i.estado === 'activa' ? mejorDescuento(i.plan_id, planesActivos, socio.descuento_id, descuentos) : null;
@@ -23233,7 +23257,9 @@ function conSituacion(socio, inscripciones, cuotas, descuentos, hoy, usaIngreso 
   let situacion = 'al_dia';
   if (activos.length === 0) situacion = 'baja';
   else if (deuda > 0) situacion = 'debe';
-  else if (vigentes.length === 0) situacion = 'por_empezar';
+  // Donde la cuota nace solo el mes en que vino (hist. §240), el que todavía
+  // no vino este mes no debe nada: está al día, sin cuota del mes.
+  else if (vigentes.length === 0) situacion = siViene && activos.some((p) => p.ciclo_desde <= hoy) ? 'al_dia' : 'por_empezar';
   const primera = (fechas) => fechas.filter(Boolean).sort()[0] ?? null;
   // "Parece que dejó" (hist. §204): un socio activo que hace 30 días o más no
   // entra (desde su último ingreso, o desde que empezó si nunca vino) y no
@@ -23241,9 +23267,10 @@ function conSituacion(socio, inscripciones, cuotas, descuentos, hoy, usaIngreso 
   // que haya dejado sin avisar. Nexo no lo da de baja solo (decisión del
   // usuario): lo marca, y el dueño decide si lo da de baja y si borra esa
   // cuota (PATCH /api/socios/:id con bonificar_sin_venir). Sin el ingreso
-  // (hist. §233) no se sabe quién viene: no se avisa.
+  // (hist. §233) no se sabe quién viene: no se avisa. Tampoco donde la cuota
+  // nace solo si vino (hist. §240): el que no viene no debe.
   let pareceQueDejo = null;
-  if (situacion !== 'baja' && usaIngreso) {
+  if (situacion !== 'baja' && usaIngreso && !siViene) {
     const base = [socio.ultimo_ingreso ? fechaLocalDe(socio.ultimo_ingreso) : null, ...activos.map((p) => p.ciclo_desde)]
       .filter(Boolean)
       .sort()
@@ -23268,6 +23295,7 @@ function conSituacion(socio, inscripciones, cuotas, descuentos, hoy, usaIngreso 
     cuotas_impagas: new Set(impagas.map((c) => c.cobro ?? c.venta_id)).size,
     debe_desde: impagas[0]?.desde ?? null,
     al_dia_hasta: situacion === 'al_dia' ? primera(vigentes.map((p) => p.cubierto_hasta)) : null,
+    sin_cuota_del_mes: situacion === 'al_dia' && vigentes.length === 0,
     empieza: situacion === 'por_empezar' ? primera(activos.map((p) => p.ciclo_desde)) : null,
     fecha_baja: situacion === 'baja' ? (planes.map((p) => p.fecha_baja).filter(Boolean).sort().at(-1) ?? null) : null
   };
@@ -23299,7 +23327,8 @@ function sociosConSituacion(organizacionId, socioId = null) {
   );
   const descuentos = descuentosDeLaEmpresa(organizacionId);
   const usaIngreso = anotaIngresos(organizacionId);
-  return socios.map((s) => conSituacion(s, inscripciones.get(s.id) ?? [], cuotas.get(s.id) ?? [], descuentos, hoy, usaIngreso));
+  const siViene = cobraSiViene(organizacionId);
+  return socios.map((s) => conSituacion(s, inscripciones.get(s.id) ?? [], cuotas.get(s.id) ?? [], descuentos, hoy, usaIngreso, siViene));
 }
 
 // La ficha: el socio con sus planes, todas sus cuotas (la más nueva primero),
@@ -23721,6 +23750,145 @@ app.get('/api/socios', (req, res) => {
 // Billing → Payments, con su estado). Las cuotas no se listan en Ventas: un
 // gimnasio no vende cuotas como productos. `mes` es AAAA-MM (sin él, el de
 // hoy) y cuenta la cuota por el día en que empieza su período.
+/* La cuota solo el mes en que vino (hist. §240) */
+//
+// Como el gimnasio que anota en su planilla a los que van viniendo en el mes
+// y le cobra el mes solo a esos: el negocio elige en Planes si la cuota nace
+// sola al empezar cada período o solo el mes en que el socio vino. Así, en
+// Cuotas, el dueño marca a quién vino y a ese le nace la cuota del mes (o la
+// arma un ingreso o una clase, cuotaPorVenir). Nada se cobra solo.
+
+// Los socios activos que no tienen ninguna cuota que empiece en `mes`
+// (AAAA-MM): los que el dueño puede marcar como que vinieron.
+function sociosSinCuotaDelMes(organizacionId, mes) {
+  const desde = `${mes}-01`;
+  const hasta = sumarMeses(desde, 1);
+  const filas = db
+    .prepare(
+      `SELECT socios.id, socios.numero, clientes.nombre, productos.nombre AS plan
+         FROM socios
+         JOIN clientes ON clientes.id = socios.cliente_id
+         JOIN inscripciones_socio ON inscripciones_socio.socio_id = socios.id AND inscripciones_socio.estado = 'activa'
+         JOIN planes_socio ON planes_socio.id = inscripciones_socio.plan_id
+         JOIN productos ON productos.id = planes_socio.producto_id
+        WHERE socios.organizacion_id = ? AND inscripciones_socio.ciclo_desde < ?
+          AND NOT EXISTS (SELECT 1 FROM cuotas_socio
+                            JOIN inscripciones_socio AS i ON i.id = cuotas_socio.inscripcion_id
+                           WHERE i.socio_id = socios.id AND cuotas_socio.desde >= ? AND cuotas_socio.desde < ?)
+        ORDER BY clientes.nombre COLLATE NOCASE, productos.nombre`
+    )
+    .all(organizacionId, hasta, desde, hasta);
+  const porSocio = new Map();
+  for (const f of filas) {
+    if (!porSocio.has(f.id)) porSocio.set(f.id, { id: f.id, numero: f.numero, nombre: f.nombre, planes: [] });
+    porSocio.get(f.id).planes.push(f.plan);
+  }
+  return [...porSocio.values()];
+}
+
+app.get('/api/socios/cobro-cuotas', (req, res) => {
+  res.json({ si_viene: cobraSiViene(req.usuario.organizacion_id) });
+});
+
+// Volver a la cuota sola de cada período no le cobra a nadie los meses que no
+// vino: cada plan empieza a cobrar desde el período de hoy.
+app.put('/api/socios/cobro-cuotas', soloAdmin, (req, res) => {
+  const organizacionId = req.usuario.organizacion_id;
+  if (typeof req.body?.si_viene !== 'boolean') return res.status(400).json({ error: 'Elegí cuándo se cobra la cuota.' });
+  const siViene = req.body.si_viene;
+  if (siViene === cobraSiViene(organizacionId)) return res.json({ si_viene: siViene });
+  const hoy = fechaDeHoy();
+  withTransaction(() => {
+    db.prepare('UPDATE organizaciones SET cuota_si_viene = ? WHERE id = ?').run(siViene ? 1 : 0, organizacionId);
+    if (!siViene) {
+      db.prepare(
+        `UPDATE inscripciones_socio SET cobrar_desde = ?
+          WHERE estado = 'activa' AND cobrar_desde < ?
+            AND socio_id IN (SELECT id FROM socios WHERE organizacion_id = ?)`
+      ).run(hoy, hoy, organizacionId);
+    }
+    auditar(req, {
+      accion: 'editar',
+      entidad: 'organizacion',
+      entidad_id: organizacionId,
+      valor_anterior: JSON.stringify({ cuota_si_viene: !siViene }),
+      valor_nuevo: JSON.stringify({ cuota_si_viene: siViene }),
+      detalle: siViene ? 'La cuota se cobra solo el mes en que el socio vino' : 'La cuota se genera sola al empezar cada período'
+    });
+  });
+  res.json({ si_viene: siViene });
+});
+
+// Vino en `mes` (AAAA-MM, de hoy para atrás): le nace la cuota de cada plan
+// cuyo período empieza ese mes y ya empezó.
+app.post('/api/socios/:id/vino', (req, res) => {
+  const organizacionId = req.usuario.organizacion_id;
+  const socio = socioDeLaEmpresa(Number(req.params.id), organizacionId);
+  if (!socio) return res.status(404).json({ error: 'Socio no encontrado.' });
+  if (!cobraSiViene(organizacionId)) return res.status(400).json({ error: 'En este negocio la cuota se genera sola cada mes.' });
+  const hoy = fechaDeHoy();
+  const mes = req.body?.mes ?? hoy.slice(0, 7);
+  if (typeof mes !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes) || mes > hoy.slice(0, 7)) {
+    return res.status(400).json({ error: 'Elegí un mes de hoy para atrás.' });
+  }
+  const primerDia = `${mes}-01`;
+  const ultimoDia = sumarDias(sumarMeses(primerDia, 1), -1);
+  const yaTiene = db
+    .prepare(
+      `SELECT 1 FROM cuotas_socio JOIN inscripciones_socio ON inscripciones_socio.id = cuotas_socio.inscripcion_id
+        WHERE inscripciones_socio.socio_id = ? AND cuotas_socio.desde >= ? AND cuotas_socio.desde <= ?`
+    )
+    .get(socio.id, primerDia, ultimoDia);
+  if (yaTiene) return res.status(409).json({ error: `${socio.nombre} ya tiene la cuota de ese mes.` });
+  const armo = withTransaction(() => {
+    const hecho = generarCuotasDelSocio(socio.id, ultimoDia < hoy ? ultimoDia : hoy, (p) => p.desde.startsWith(mes));
+    if (hecho) {
+      auditar(req, {
+        accion: 'editar',
+        entidad: 'cliente',
+        entidad_id: socio.cliente_id,
+        operacion_tipo: 'socio',
+        operacion_id: socio.id,
+        detalle: `Vino en ${mes}: se le genera la cuota del mes (socio N° ${socio.numero})`
+      });
+    }
+    return hecho;
+  });
+  if (!armo) return res.status(400).json({ error: `${socio.nombre} no tiene ningún plan con cuota ese mes.` });
+  res.status(201).json(detalleSocio(socio.id, organizacionId));
+});
+
+// Se marcó por error: la cuota se anula (queda en la papelera de Ventas, con
+// su auditoría) y el mes vuelve a quedar sin cuota. Solo una que nadie cobró.
+app.delete('/api/socios/:id/vino/:ventaId', (req, res) => {
+  const organizacionId = req.usuario.organizacion_id;
+  const socio = socioDeLaEmpresa(Number(req.params.id), organizacionId);
+  if (!socio) return res.status(404).json({ error: 'Socio no encontrado.' });
+  const venta = db
+    .prepare(
+      `SELECT ventas.id, ventas.cliente_id, ventas.deposito_id, ventas.estado, ventas.carga_inicial FROM ventas
+        WHERE ventas.id = ? AND ventas.organizacion_id = ? AND ventas.cliente_id = ?
+          AND EXISTS (SELECT 1 FROM cuotas_socio WHERE cuotas_socio.venta_id = ventas.id)`
+    )
+    .get(Number(req.params.ventaId), organizacionId, socio.cliente_id);
+  if (!venta) return res.status(404).json({ error: 'Cuota no encontrada.' });
+  const motivo = motivoParaNoAnular(venta);
+  if (motivo) return res.status(400).json({ error: motivo });
+  withTransaction(() => {
+    revertirVentaAnulada(venta, organizacionId);
+    db.prepare('DELETE FROM cuotas_socio WHERE venta_id = ?').run(venta.id);
+    auditar(req, {
+      accion: 'anular',
+      entidad: 'venta',
+      entidad_id: venta.id,
+      operacion_tipo: 'socio',
+      operacion_id: socio.id,
+      detalle: `No vino: se saca la cuota #${venta.id} del socio N° ${socio.numero}`
+    });
+  });
+  res.json(detalleSocio(socio.id, organizacionId));
+});
+
 app.get('/api/socios/cuotas', (req, res) => {
   const organizacionId = req.usuario.organizacion_id;
   const hoy = fechaDeHoy();
@@ -23802,9 +23970,12 @@ app.get('/api/socios/cuotas', (req, res) => {
   });
   const activas = cuotas.filter((c) => c.estado !== 'bonificada');
   const suma = (lista, campo) => redondear2(lista.reduce((acc, c) => acc + c[campo], 0));
+  const siViene = cobraSiViene(organizacionId);
   res.json({
     mes,
     cuotas,
+    si_viene: siViene,
+    sin_venir: siViene ? sociosSinCuotaDelMes(organizacionId, mes) : [],
     totales: {
       cuotas: activas.length,
       importe: suma(activas, 'importe'),
@@ -24173,6 +24344,7 @@ app.post('/api/socios/entrada', (req, res) => {
   const socioId = socioPorCodigo(org, req.body?.codigo);
   if (!socioId) return res.status(404).json({ error: 'Revisá el número o pasá por recepción.' });
   ponerCuotasAlDia(org, socioId);
+  cuotaDelQueEntra(org, socioId);
   const [socio] = sociosConSituacion(org, socioId);
   delete socio.cuotas;
   const nombre = primerNombre(socio.nombre);
@@ -24315,6 +24487,7 @@ app.post('/api/socios/entrada/clases', (req, res) => {
   const socioId = socioPorCodigo(org, req.body?.codigo);
   if (!socioId) return res.status(404).json({ error: 'Revisá el número o pasá por recepción.' });
   ponerCuotasAlDia(org, socioId);
+  cuotaDelQueEntra(org, socioId);
   const [socio] = sociosConSituacion(org, socioId);
   if (socio.situacion !== 'al_dia') return res.status(403).json({ error: 'Pasá por recepción.' });
   const deAhora = clasesDeAhora(org, { socioId });
@@ -24335,6 +24508,7 @@ app.post('/api/socios/entrada/clases', (req, res) => {
       const fila = asegurarClaseFecha(claseConActividad(id, org), hoy, org);
       insertar.run(fila.id, socioId, req.usuario.id);
     }
+    if (vengo.ids.length) cuotaPorVenir(socioId, hoy, org);
     for (const id of doy.ids) anotarProfe(req, claseConActividad(id, org), hoy, empleado);
   });
   const nombres = (ids) => deAhora.filter((c) => ids.includes(c.id)).map((c) => `${c.actividad} de las ${c.desde}`);
@@ -24530,7 +24704,11 @@ app.post('/api/socios', (req, res) => {
         (proxima ? `; ya venía, con la próxima cuota el ${fechaLegible(proxima)}` : '') +
         (ultimaVez ? `; vino por última vez el ${fechaLegible(ultimaVez)}` : '')
     });
-    generarCuotasDelSocio(id, hoy);
+    // Uno que ya venía, donde la cuota se cobra solo el mes en que vino
+    // (hist. §240): debe los períodos que ya terminaron; el de hoy espera a
+    // que venga. El que se anota hoy vino: paga el suyo.
+    const yaVenia = proxima && cobraSiViene(organizacionId);
+    generarCuotasDelSocio(id, hoy, yaVenia ? (p) => p.hasta < hoy : undefined);
     if (deuda) crearSaldoAnteriorCliente(req, clienteId, deuda, hoy, { condicion: 'contado', vencimiento: hoy });
     if (ultimaVez) {
       db.prepare('INSERT INTO ingresos_socio (socio_id, fecha, usuario_id, al_dia, deuda) VALUES (?, ?, ?, 1, 0)').run(
@@ -24856,6 +25034,7 @@ app.post('/api/socios/:id/ingresos', (req, res) => {
   if (!socio) return res.status(404).json({ error: 'Socio no encontrado.' });
 
   ponerCuotasAlDia(organizacionId, socio.id);
+  cuotaDelQueEntra(organizacionId, socio.id);
   const [situacion] = sociosConSituacion(organizacionId, socio.id);
   delete situacion.cuotas;
   if (situacion.situacion === 'baja') return res.status(400).json({ error: `${socio.nombre} está dado de baja.` });
@@ -25453,7 +25632,10 @@ app.post('/api/clases/:id/fechas/:fecha/asistencias', (req, res) => {
   withTransaction(() => {
     const fila = asegurarClaseFecha(clase, fecha, organizacionId);
     const insertar = db.prepare('INSERT OR IGNORE INTO asistencias_clase (clase_fecha_id, socio_id, usuario_id) VALUES (?, ?, ?)');
-    for (const socio of socios) insertar.run(fila.id, socio.id, req.usuario.id);
+    for (const socio of socios) {
+      insertar.run(fila.id, socio.id, req.usuario.id);
+      cuotaPorVenir(socio.id, fecha, organizacionId);
+    }
   });
   res.status(201).json(detalleClaseFecha(clase, fecha));
 });

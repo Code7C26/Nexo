@@ -1585,7 +1585,11 @@ CREATE TABLE IF NOT EXISTS organizaciones (
   -- Cuándo el negocio contestó "¿Cómo te cobran?" (hist. §236), el primer
   -- paso de la guía: arma las cuentas adonde entra la plata y las formas de
   -- cobrar que no son efectivo. NULL = todavía no (cobra solo en efectivo).
-  cobros_armados TEXT
+  cobros_armados TEXT,
+  -- Cuándo nace la cuota de un socio (hist. §240): 0 = sola al empezar cada
+  -- período; 1 = solo el período en que vino (lo marca el dueño en Cuotas, o
+  -- un ingreso o una clase), como el gimnasio que cobra el mes al que viene.
+  cuota_si_viene INTEGER NOT NULL DEFAULT 0 CHECK (cuota_si_viene IN (0, 1))
 );
 
 -- nombre queda separado de usuario (el de login) porque la columna

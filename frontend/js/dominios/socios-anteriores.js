@@ -131,7 +131,10 @@ for (const nombre of ["fecha_alta", "proxima_cuota"]) form[nombre].addEventListe
 
 function situacion(s) {
   if (s.situacion === "debe") return `<span class="status status-vencido">Debe ${esc(money(s.deuda))}</span>`;
-  if (s.situacion === "al_dia") return `<span class="status status-cobrado">Al día hasta el ${esc(fechaAR(s.al_dia_hasta))}</span>`;
+  if (s.situacion === "al_dia") {
+    const texto = s.al_dia_hasta ? `Al día hasta el ${esc(fechaAR(s.al_dia_hasta))}` : "Al día";
+    return `<span class="status status-cobrado">${texto}</span>`;
+  }
   if (s.situacion === "baja") return '<span class="status">De baja</span>';
   return `<span class="status">Empieza el ${esc(fechaAR(s.empieza))}</span>`;
 }

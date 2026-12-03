@@ -10,6 +10,10 @@
  * "Registrar cobro" de Ventas: un pago parcial o el QR de Mercado Pago.
  * Una vencida se recuerda por WhatsApp con un toque (hist. §219,
  * core/recordar.js).
+ * Donde la cuota se cobra solo los meses que el socio viene (hist. §240),
+ * arriba va "¿Quién vino este mes?": los socios sin cuota del mes, y un toque
+ * en "Vino" le arma la suya (POST /api/socios/:id/vino). "No vino" la saca si
+ * nadie la cobró (DELETE /api/socios/:id/vino/:ventaId).
  */
 
 import { badge, esc, fechaAR, hoyISO, money } from "../core/formato.js";
@@ -21,7 +25,7 @@ import { botonesDeMedios, cargarMediosDeCobro, confirmarCobroConMedio } from "..
 import { anotarRecordatorio, botonRecordar, preguntarSiLoMando } from "../core/recordar.js";
 
 let mes = hoyISO().slice(0, 7);
-let datos = { cuotas: [], totales: {} };
+let datos = { cuotas: [], totales: {}, si_viene: false, sin_venir: [] };
 let cuentas = [];
 let medios = [];
 let filtro = "todas";
@@ -30,6 +34,9 @@ let cobrando = null;
 
 const cuerpo = document.getElementById("cuotasBody");
 const buscar = document.getElementById("cuotasBuscar");
+const vinieron = document.getElementById("cuotasVinieron");
+const listaVinieron = document.getElementById("cuotasVinieronLista");
+const buscarVinieron = document.getElementById("cuotasVinieronBuscar");
 
 const nombreMes = (aaaamm) => {
   const [y, m] = aaaamm.split("-").map(Number);
@@ -77,17 +84,88 @@ const botonRecordarCuota = (c) =>
       })
     : "";
 
+// Marcado por error: se saca la cuota que nadie cobró (hist. §240).
+const botonNoVino = (c) =>
+  datos.si_viene && c.cobrado === 0 && c.ventas.length === 1 && c.estado === "pendiente"
+    ? `<button type="button" class="btn-link" data-no-vino="${c.venta_id}">No vino</button>`
+    : "";
+
 function accionesCuota(c) {
   if (c.saldo <= 0) return `<div class="cuotas-cuentas">${botonFacturar(c)}</div>`;
   if (cobrando !== c.venta_id) {
-    return `<div class="cuotas-cuentas">${botonFacturar(c)}${botonRecordarCuota(c)}<button type="button" class="btn btn-secundario btn-chico" data-cobrar="${c.venta_id}">Cobrar</button></div>`;
+    return `<div class="cuotas-cuentas">${botonNoVino(c)}${botonFacturar(c)}${botonRecordarCuota(c)}<button type="button" class="btn btn-secundario btn-chico" data-cobrar="${c.venta_id}">Cobrar</button></div>`;
   }
   // "Otro importe" cobra una venta: el de un combo de varias, desde la ficha.
   const otro = c.ventas.length > 1 ? "" : `<button type="button" class="btn-link" data-otro="${c.venta_id}">Otro importe</button>`;
   return `<div class="cuotas-cuentas">${botonesDeMedios(medios, `data-venta="${c.venta_id}"`)}${otro}<button type="button" class="btn-link" data-cancelar>Cancelar</button></div>`;
 }
 
+// Los socios sin cuota del mes, para marcar a quién vino. Sin buscar, los
+// primeros; buscando, los que coinciden.
+const MAX_SIN_VENIR = 12;
+function pintarVinieron() {
+  vinieron.hidden = !datos.si_viene;
+  if (!datos.si_viene) return;
+  document.getElementById("cuotasVinieronTitulo").textContent =
+    mes === hoyISO().slice(0, 7) ? "¿Quién vino este mes?" : `¿Quién vino en ${nombreMes(mes).toLowerCase()}?`;
+  const texto = buscarVinieron.value.trim().toLowerCase();
+  const coinciden = datos.sin_venir.filter((s) => !texto || s.nombre.toLowerCase().includes(texto) || String(s.numero) === texto);
+  if (!datos.sin_venir.length) {
+    listaVinieron.innerHTML = `<li class="cuotas-vinieron-vacio">Todos los socios ya tienen la cuota de ${esc(nombreMes(mes).toLowerCase())}.</li>`;
+    return;
+  }
+  if (!coinciden.length) {
+    listaVinieron.innerHTML = '<li class="cuotas-vinieron-vacio">Nadie sin cuota con ese nombre.</li>';
+    return;
+  }
+  const visibles = coinciden.slice(0, MAX_SIN_VENIR);
+  const faltan = coinciden.length - visibles.length;
+  listaVinieron.innerHTML =
+    visibles
+      .map(
+        (s) => `
+    <li>
+      <span class="cuotas-vinieron-socio"><button type="button" class="btn-link" data-socio="${s.id}">${esc(s.nombre)}</button><span class="celda-meta">N° ${esc(String(s.numero))} · ${esc(s.planes.join(" + "))}</span></span>
+      <button type="button" class="btn btn-secundario btn-chico" data-vino="${s.id}">Vino</button>
+    </li>`
+      )
+      .join("") + (faltan > 0 ? `<li class="cuotas-vinieron-vacio">Y ${faltan} más: buscalos por nombre.</li>` : "");
+}
+
+async function marcarVino(boton) {
+  const socio = datos.sin_venir.find((s) => s.id === Number(boton.dataset.vino));
+  if (!socio) return;
+  boton.disabled = true;
+  try {
+    await api(`/api/socios/${socio.id}/vino`, { method: "POST", body: { mes }, error: "No se pudo anotar." });
+  } catch {
+    boton.disabled = false;
+    return;
+  }
+  avisar(`${socio.nombre} vino: le queda la cuota para cobrar.`, "ok");
+  buscarVinieron.value = "";
+  await refrescar([cargarCuotas(), recargar("socios")]);
+  pintar();
+  buscarVinieron.focus();
+}
+
+async function sacarCuota(boton) {
+  const cuota = datos.cuotas.find((c) => c.venta_id === Number(boton.dataset.noVino));
+  if (!cuota) return;
+  boton.disabled = true;
+  try {
+    await api(`/api/socios/${cuota.socio_id}/vino/${cuota.venta_id}`, { method: "DELETE", error: "No se pudo sacar la cuota." });
+  } catch {
+    boton.disabled = false;
+    return;
+  }
+  avisar(`Listo: ${cuota.socio} queda sin cuota este mes.`, "ok");
+  await refrescar([cargarCuotas(), recargar("socios", "ventas", "clientes", "cuentasCorrientes")]);
+  pintar();
+}
+
 function pintar() {
+  pintarVinieron();
   const { totales } = datos;
   document.getElementById("cuotasTitulo").textContent = `Cuotas de ${nombreMes(mes).toLowerCase()}`;
   document.getElementById("cuotasCantidad").textContent = String(totales.cuotas ?? 0);
@@ -180,6 +258,8 @@ async function anotar(enlace) {
 cuerpo.addEventListener("click", (e) => {
   const recordar = e.target.closest("[data-recordar]");
   if (recordar) return anotar(recordar);
+  const noVino = e.target.closest("[data-no-vino]");
+  if (noVino) return sacarCuota(noVino);
   const socio = e.target.closest("[data-socio]");
   if (socio) return invocar("abrirFicha:socio", Number(socio.dataset.socio));
   const facturar = e.target.closest("[data-facturar]");
@@ -211,6 +291,20 @@ document.getElementById("cuotasFiltro").addEventListener("click", (e) => {
   pintar();
 });
 buscar.addEventListener("input", pintar);
+buscarVinieron.addEventListener("input", pintarVinieron);
+// Enter marca al primero que coincide, como en la lista de una clase.
+buscarVinieron.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const primero = listaVinieron.querySelector("[data-vino]");
+  if (primero) marcarVino(primero);
+});
+listaVinieron.addEventListener("click", (e) => {
+  const socio = e.target.closest("[data-socio]");
+  if (socio) return invocar("abrirFicha:socio", Number(socio.dataset.socio));
+  const vino = e.target.closest("[data-vino]");
+  if (vino) marcarVino(vino);
+});
 document.getElementById("btnCuotasMesAnterior").addEventListener("click", () => cambiarMes(-1));
 document.getElementById("btnCuotasMesSiguiente").addEventListener("click", () => cambiarMes(1));
 
