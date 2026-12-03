@@ -40,7 +40,7 @@ hermana de boxeo con Hermanos, Nicolás Cortez como BJJ con Hermanos
 ($30.000), Melisa ($100.000 en noviembre), Francisco Funes ($80.000 +
 $50.000), Ada ($55.000), Uriel Bergerio ($20.000), la fila sin nombre de
 $60.000 y los nombres de "hermano" y "hermana". Después: la encuesta de
-cinturón, antigüedad y última graduación de cada socio (pedido del usuario).
+cinturón, antigüedad y última graduación de cada socio (pedido del usuario). También después: las ventas de productos de la planilla (diciembre: remera Morro BJJ $25.000 y faixa $20.000; noviembre: guantes de box, tibiales y vendas), que piden crear los productos y saber cómo se cobraron. Fede Barroso ya no debe el short (pagó los $30.000; se anuló ese saldo anterior).
 
 **2 de diciembre, hist. §239: Lola sin talles y con ventas de Mercado Libre
 y Tienda Nube** (con su comisión y su envío, para Venta online). Falta
