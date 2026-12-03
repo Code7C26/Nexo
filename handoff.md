@@ -3083,8 +3083,9 @@ de balanza de ejemplo `2000001012505` (PLU 1, 1,250 kg, formato 20 + PLU de 5
 presentación (Bloc de notas: escribe el número y baja de renglón). Si no hay
 lector, la cámara del celular con Chrome en Android.
 
-**Para la oficial, lo que falta de §183:** los logos de la 33 (ver el 30 de
-noviembre; confirmar con cada negocio que se lo nombra) y confirmar el agradecimiento (ahora en la 34) a la mamá de Joaquín
+**Para la oficial, lo que falta de §183:** los ocho logos de los negocios ya
+están (el último, Brooka, el 2 de diciembre); falta confirmar con cada negocio
+que se lo nombra y confirmar el agradecimiento (ahora en la 34) a la mamá de Joaquín
 ("por ayudarnos con el IVA, las facturas y ARCA" es un supuesto). Después,
 `npm run presentacion` y `npm run guia` (en `redes/`). Probar en el tele
 grande, y si las capturas de la app (14 a 26) no se leen, recortarlas.
