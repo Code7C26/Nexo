@@ -12,3 +12,4 @@ El recorte redondo lo hace la diapositiva: no hace falta recortarlos antes.
 - `vrader.png` — Vrader
 - `santiago-romero.jpg` — Santiago Romero
 - `coquito-mates.jpg` — Coquito Mates
+- `brooka.jpg` — Brooka (recortado al cuadrado del original de 1920×1080)

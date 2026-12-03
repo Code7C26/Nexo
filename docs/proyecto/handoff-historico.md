@@ -16263,3 +16263,14 @@ servidor no tiene el modo). Vaciar Morro como el 30 de noviembre con los
 ejemplos (negocio nuevo con grilla, planes, combos y profes, y el viejo de
 baja 30 días), porque los socios de prueba tienen cuotas cobradas que no se
 anulan. Las dudas para el profe están en `handoff.md`.
+
+**Después, el mismo día:** publicado (PR #142, CI en verde). La cuenta del
+profe era Emprendedor (un solo negocio, y el que está de baja sigue contando
+30 días): el usuario la pasó a Pro. `pilotos/rehacer-morro.mjs` armó el
+negocio nuevo #503 desde `pilotos/morro-viejo.json` (lo del #235 bajado por la
+API: datos, logo y encuadre, color, funciones, medios de cobro, 6 actividades y
+43 horarios, los 7 planes que se ofrecen, 4 combos y descuentos, cinturones
+de BJJ), se cargó la planilla y el #235 quedó de baja (se borra el 1 de enero
+de 2027). Probado antes de punta a punta contra un servidor local. Ojo: tras
+la baja, el login caía en el negocio en baja (era el último usado): se entró
+al #503 para que quede como el último.

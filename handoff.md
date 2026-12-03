@@ -22,22 +22,25 @@
 ## Estado actual (19 de noviembre de 2026)
 
 **2 de diciembre, hist. §240: la cuota solo el mes que viene, y la planilla
-del profe** (sin publicar, sin commitear). Planes → "¿Cuándo se cobra la
-cuota?" → **Solo los meses que viene**: el mes arranca sin deudas y en Cuotas
-se marca **Vino** (o lo arma un ingreso o una clase). Test `cuota-si-viene`.
-Los 76 alumnos de la planilla del profe están en `pilotos/morro-planilla.json`
-y se cargan con `NEXO_DEMO_CLAVE=... node pilotos/cargar-planilla-morro.mjs
---email vrader.parfum@gmail.com --negocio "<nombre>"` (probado en local).
-**Falta, en orden:** 1) la contraseña buena de Morro (la que pasó el usuario
-da 401); 2) publicar; 3) vaciar Morro (negocio nuevo con grilla, planes,
-combos y profes, el viejo de baja) y correr la carga; 4) que el profe
+del profe** (publicado, PR #142). Planes → "¿Cuándo se cobra la cuota?" →
+**Solo los meses que viene**: el mes arranca sin deudas y en Cuotas se marca
+**Vino** (o lo arma un ingreso o una clase). Test `cuota-si-viene`.
+**Morro, rehecho y cargado en el servidor:** el negocio nuevo es el **#503**
+("Morro BJJ", con logo, color, funciones, medios de cobro, grilla, 7 planes,
+4 combos y descuentos y los cinturones de BJJ, copiados del viejo con
+`pilotos/rehacer-morro.mjs`). El viejo #235 está de baja (se borra el 1 de
+enero de 2027; el profe recibió el mail de la baja). Cargados los 76 alumnos
+de la planilla (`pilotos/cargar-planilla-morro.mjs --id 503`): noviembre, 6
+por cobrar ($342.500); diciembre, 23 que vinieron y 5 cobrados ($310.000).
+La cuenta del profe quedó en Pro (la pasó el usuario para tener dos negocios):
+puede volver a Emprendedor. **Falta:** que el profe
 confirme: si la columna L es lo que deben (el total de la planilla la suma
 como cobrada), los $20.000 de los juveniles en diciembre, Ignacio Gualda y la
 hermana de boxeo con Hermanos, Nicolás Cortez como BJJ con Hermanos
 ($30.000), Melisa ($100.000 en noviembre), Francisco Funes ($80.000 +
 $50.000), Ada ($55.000), Uriel Bergerio ($20.000), la fila sin nombre de
 $60.000 y los nombres de "hermano" y "hermana". Después: la encuesta de
-cinturón, antigüedad y última graduación de cada socio (pedido del usuario).
+cinturón, antigüedad y última graduación de cada socio (pedido del usuario). También después: las ventas de productos de la planilla (diciembre: remera Morro BJJ $25.000 y faixa $20.000; noviembre: guantes de box, tibiales y vendas), que piden crear los productos y saber cómo se cobraron. Fede Barroso ya no debe el short (pagó los $30.000; se anuló ese saldo anterior).
 
 **2 de diciembre, hist. §239: Lola sin talles y con ventas de Mercado Libre
 y Tienda Nube** (con su comisión y su envío, para Venta online). Falta
@@ -3080,8 +3083,9 @@ de balanza de ejemplo `2000001012505` (PLU 1, 1,250 kg, formato 20 + PLU de 5
 presentación (Bloc de notas: escribe el número y baja de renglón). Si no hay
 lector, la cámara del celular con Chrome en Android.
 
-**Para la oficial, lo que falta de §183:** los logos de la 33 (ver el 30 de
-noviembre; confirmar con cada negocio que se lo nombra) y confirmar el agradecimiento (ahora en la 34) a la mamá de Joaquín
+**Para la oficial, lo que falta de §183:** los ocho logos de los negocios ya
+están (el último, Brooka, el 2 de diciembre); falta confirmar con cada negocio
+que se lo nombra y confirmar el agradecimiento (ahora en la 34) a la mamá de Joaquín
 ("por ayudarnos con el IVA, las facturas y ARCA" es un supuesto). Después,
 `npm run presentacion` y `npm run guia` (en `redes/`). Probar en el tele
 grande, y si las capturas de la app (14 a 26) no se leen, recortarlas.
